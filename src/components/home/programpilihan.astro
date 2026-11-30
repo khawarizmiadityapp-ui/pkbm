@@ -42,7 +42,7 @@ const programs: ProgramItem[] = [
 
 <section id="program" class="bg-white text-slate-900 pt-24 pb-20 px-6 md:px-10">
   <div class="max-w-7xl mx-auto">
-    <div class="text-center max-w-2xl mx-auto mb-16">
+    <div data-gsap-reveal="up" class="text-center max-w-2xl mx-auto mb-16">
       <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
         Pilihan Program Pendidikan Kesetaraan
       </h2>
@@ -51,14 +51,15 @@ const programs: ProgramItem[] = [
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div data-gsap-stagger-group class="grid grid-cols-1 md:grid-cols-3 gap-8">
       {programs.map((item) => (
-        <div class="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col">
+        <div data-gsap-stagger-item data-motion-card class="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-xl transition-shadow duration-300 flex flex-col">
           <div class="relative h-52 overflow-hidden bg-slate-100">
             <img
               src={item.imageUrl}
               alt={item.title}
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              data-parallax-img
+              class="w-full h-full object-cover"
               loading="lazy"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
@@ -90,7 +91,8 @@ const programs: ProgramItem[] = [
               </a>
               <a
                 href="/konsultasi"
-                class="inline-flex items-center gap-2.5 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-sm px-7 py-3.5 rounded-full shadow-lg shadow-amber-500/20 transition-all"
+                data-motion-button
+                class="inline-flex items-center gap-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm px-7 py-3.5 rounded-full shadow-lg shadow-amber-500/20 transition-colors"
               >
                 Daftar
               </a>
