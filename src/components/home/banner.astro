@@ -1,145 +1,236 @@
 ---
-import { Image } from 'astro:assets';
-import bannerImage1 from '../../images/banner.webp';
-import bannerImage2 from '../../images/Banner-Menggunakan-Format-WebP-di-WordPress.webp';
-import { WHATSAPP_NUMBER } from '../../data/contact';
-
 interface StatItem {
   value: string;
   label: string;
+}
+
+interface SlideItem {
+  imageUrl: string;
+  alt: string;
 }
 
 interface Props {
   title1?: string;
   title2?: string;
   description?: string;
-  whatsappNumber?: string;
+  contactHref?: string;
   programHref?: string;
   stats?: StatItem[];
+  slides?: SlideItem[];
 }
 
 const {
   title1 = "Daftar Dari Mana",
   title2 = "Saja, Kapan Saja!",
   description = "Menerima pendaftaran warga belajar baru & pindahan dari seluruh nusantara bahkan luar negeri.",
-  whatsappNumber = WHATSAPP_NUMBER,
+  contactHref = "/kontak",
   programHref = "/program",
   stats = [
     { value: "1.450+", label: "ALUMNI LULUS" },
     { value: "24+", label: "TENAGA PENDIDIK" },
     { value: "15 Thn", label: "PENGALAMAN EDUKASI" },
   ],
+  slides = [
+    {
+      imageUrl: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80",
+      alt: "Suasana Belajar dan Akademik PKBM",
+    },
+    {
+      imageUrl: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80",
+      alt: "Kegiatan Pembelajaran Bersama Tenaga Pendidik",
+    },
+    {
+      imageUrl: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=80",
+      alt: "Diskusi Warga Belajar PKBM",
+    },
+    {
+      imageUrl: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1600&q=80",
+      alt: "Pembelajaran Fleksibel Daring dan Luring",
+    },
+  ],
 } = Astro.props;
+
+const totalSlides = slides.length;
+const totalSlidesPadded = String(totalSlides).padStart(2, '0');
+const title1Words = title1.trim().split(/\s+/);
+const title2Words = title2.trim().split(/\s+/);
+const descriptionWords = description.trim().split(/\s+/);
 ---
 
-<section class="relative">
-  <div class="relative min-h-[500px] lg:min-h-[570px] flex items-center overflow-hidden">
+<section class="relative bg-[#07192c]">
+  <div class="relative min-h-[540px] lg:min-h-[600px] flex flex-col justify-between overflow-hidden">
+    <!-- Background Image Carousel with Parallax & GSAP Ken Burns -->
     <div class="absolute -inset-y-12 inset-x-0 overflow-hidden" data-parallax="0.22">
-      <div id="banner-track" class="flex w-[300%] h-full">
-        <div class="w-1/3 h-full relative shrink-0">
-          <Image
-            src={bannerImage1}
-            alt="Warga Belajar PKBM"
-            class="w-full h-full object-cover object-center"
-            loading="eager"
-          />
-        </div>
-        <div class="w-1/3 h-full relative shrink-0">
-          <Image
-            src={bannerImage2}
-            alt="Kegiatan Belajar PKBM"
-            class="w-full h-full object-cover object-center"
-            loading="eager"
-          />
-        </div>
-        <div class="w-1/3 h-full relative shrink-0">
-          <Image
-            src={bannerImage1}
-            alt="Warga Belajar PKBM"
-            class="w-full h-full object-cover object-center"
-            loading="eager"
-          />
-        </div>
+      <div id="banner-track" class="relative w-full h-full">
+        {slides.map((slide, index) => (
+          <div
+            data-banner-slide={index}
+            class:list={[
+              "absolute inset-0 w-full h-full",
+              index === 0 ? "opacity-100 z-10" : "opacity-0 z-0",
+            ]}
+          >
+            <img
+              data-banner-slide-img
+              src={slide.imageUrl}
+              alt={slide.alt}
+              class="w-full h-full object-cover object-center will-change-transform"
+              loading={index === 0 ? "eager" : "lazy"}
+            />
+          </div>
+        ))}
       </div>
     </div>
 
+    <!-- Deep Blue Atmospheric Overlay -->
     <div
-      class="absolute inset-0 bg-gradient-to-r from-[#0a111c] via-[#0a111c]/95 md:via-[#0a111c]/80 to-[#0a111c]/40 md:to-transparent pointer-events-none"
+      class="absolute inset-0 bg-gradient-to-r from-[#06182c]/95 via-[#09233e]/85 to-[#0d3257]/65 pointer-events-none z-10"
+    ></div>
+    <div
+      class="absolute inset-0 bg-gradient-to-t from-[#06182c]/80 via-transparent to-[#06182c]/40 pointer-events-none z-10"
+    ></div>
+
+    <!-- Subtle Institutional Emblem Watermark on Right (GSAP Animated) -->
+    <div
+      aria-hidden="true"
+      data-hero-emblem
+      class="hidden lg:flex items-center justify-center absolute -right-20 top-1/2 -translate-y-1/2 w-[480px] h-[480px] pointer-events-none z-10 opacity-[0.14] text-sky-200 select-none will-change-transform"
     >
+      <svg viewBox="0 0 200 200" class="w-full h-full" fill="none" stroke="currentColor">
+        <circle cx="100" cy="100" r="92" stroke-width="3" />
+        <circle cx="100" cy="100" r="76" stroke-width="1.5" stroke-dasharray="4 4" />
+        <circle cx="100" cy="100" r="56" stroke-width="2" />
+        <path d="M100 54 62 72l38 18 38-18-38-18Z" stroke-width="2.5" fill="currentColor" fill-opacity="0.15" />
+        <path d="M74 78v24c0 10 12 18 26 18s26-8 26-18V78" stroke-width="2.5" />
+        <path d="M138 72v26" stroke-width="2.5" />
+        <path d="M68 134h64M78 144h44" stroke-width="2" stroke-linecap="round" />
+      </svg>
     </div>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-10 py-16 sm:py-20 w-full">
-      <div class="max-w-2xl space-y-6">
-        <!-- <div class="flex items-center gap-2.5">
-          <span class="w-8 h-0.5 bg-amber-400"></span>
-        
-        </div> -->
-
-        <h1 data-hero-stagger class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
-          {title1} <br />
-          <span class="text-white">{title2}</span>
+    <!-- Main Hero Content -->
+    <div data-hero-content class="relative z-20 max-w-7xl mx-auto px-6 md:px-10 pt-16 sm:pt-20 pb-6 w-full flex-1 flex items-center will-change-transform">
+      <div class="max-w-2xl space-y-5">
+        <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-black text-white tracking-tight leading-[1.12]">
+          <span class="block">
+            {title1Words.map((word) => (
+              <span class="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0">
+                <span data-hero-word class="inline-block will-change-transform">{word}</span>
+              </span>
+            ))}
+          </span>
+          <span class="block text-[#F5BA28]">
+            {title2Words.map((word) => (
+              <span class="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0">
+                <span data-hero-word class="inline-block will-change-transform">{word}</span>
+              </span>
+            ))}
+          </span>
         </h1>
 
-        <p data-hero-stagger class="text-slate-200 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
-          {description}
+        <p data-hero-desc class="text-slate-200/95 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
+          {descriptionWords.map((word) => (
+            <span class="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0">
+              <span data-hero-desc-word class="inline-block will-change-transform">{word}</span>
+            </span>
+          ))}
         </p>
 
-        <div data-hero-stagger class="flex flex-wrap items-center gap-4 pt-2">
+        <div data-hero-stagger class="flex flex-wrap items-center gap-3.5 pt-2">
           <a
-            href={`https://wa.me/${whatsappNumber}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={contactHref}
             data-motion-button
-            class="inline-flex items-center gap-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm px-7 py-3.5 rounded-full shadow-lg shadow-amber-500/20 transition-colors"
+            class="inline-flex items-center justify-center bg-[#F5A623] hover:bg-[#E59615] text-white font-semibold text-sm px-8 py-3 rounded-lg shadow-lg shadow-[#F5A623]/25 transition-colors"
           >
-            <svg class="w-5 h-5 fill-white shrink-0" viewBox="0 0 24 24">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-            </svg>
-            <span>Daftar via WhatsApp</span>
+            Kontak
           </a>
 
           <a
             href={programHref}
             data-motion-button
-            class="inline-flex items-center justify-center border border-white/40 hover:border-white/80 bg-white/5 hover:bg-white/15 text-white font-medium text-sm px-7 py-3.5 rounded-full transition-colors"
+            class="inline-flex items-center justify-center border border-white/50 hover:border-white/85 bg-[#091c30]/55 hover:bg-white/15 text-white font-medium text-sm px-7 py-3 rounded-lg backdrop-blur-xs transition-colors"
           >
             Lihat Program
           </a>
         </div>
 
-        <div data-hero-stagger class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-xs sm:text-sm text-slate-200">
-          <div class="flex items-center gap-2">
-            <span class="text-amber-400 font-bold">&#10003;</span>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 text-xs sm:text-sm text-slate-200">
+          <div data-hero-badge class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center shrink-0">
+              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
             <span>Terakreditasi A</span>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-amber-400 font-bold">&#10003;</span>
+
+          <div data-hero-badge class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center shrink-0">
+              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
             <span>NPSN P9948537</span>
           </div>
+
+          <div data-hero-badge class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center shrink-0">
+              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span>Belajar Fleksibel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Carousel Controls Row (01 / 04 + Progress Bar & Prev/Next Arrows) -->
+    <div data-hero-controls class="relative z-20 max-w-7xl mx-auto px-6 md:px-10 pb-20 sm:pb-24 w-full flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="text-xs font-bold tracking-widest tabular-nums">
+          <span id="banner-current-num" class="text-white">01</span>
+          <span class="text-slate-400 mx-1">/</span>
+          <span class="text-slate-400">{totalSlidesPadded}</span>
         </div>
 
-        <div class="flex items-center gap-2 pt-4">
-          <button
-            type="button"
-            aria-label="Slide 1"
-            data-index="0"
-            class="banner-dot h-2 w-7 rounded-full bg-amber-400 transition-all duration-300 cursor-pointer"
-          >
-          </button>
-          <button
-            type="button"
-            aria-label="Slide 2"
-            data-index="1"
-            class="banner-dot h-2 w-2.5 rounded-full bg-white/40 hover:bg-white/80 transition-all duration-300 cursor-pointer"
-          >
-          </button>
+        <div class="w-16 h-[3px] bg-white/25 rounded-full overflow-hidden">
+          <div
+            id="banner-progress-fill"
+            class="h-full bg-[#F5BA28] rounded-full transition-all duration-500 ease-out"
+            style={`width: ${100 / totalSlides}%`}
+          ></div>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          id="banner-prev"
+          type="button"
+          aria-label="Slide sebelumnya"
+          class="w-9 h-9 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+
+        <button
+          id="banner-next"
+          type="button"
+          aria-label="Slide berikutnya"
+          class="w-9 h-9 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
       </div>
     </div>
   </div>
 
-  <div class="absolute bottom-0 left-0 right-0 translate-y-1/2 z-20 px-4 sm:px-6 lg:px-10 pointer-events-none">
-    <div data-hero-stats class="max-w-[1528px] mx-auto bg-white border border-slate-200/80 rounded-xl sm:rounded-2xl shadow-[0_12px_36px_rgba(15,37,55,0.08)] py-4 sm:py-5 px-4 sm:px-8 pointer-events-auto">
+  <!-- Floating Stats Bar -->
+  <div class="absolute bottom-0 left-0 right-0 translate-y-1/2 z-30 px-4 sm:px-6 lg:px-10 pointer-events-none">
+    <div data-hero-stats class="max-w-[1528px] mx-auto bg-white border border-slate-200/80 rounded-2xl shadow-[0_14px_40px_rgba(15,37,55,0.10)] py-5 sm:py-6 px-4 sm:px-8 pointer-events-auto">
       <div class="grid grid-cols-3 divide-x divide-slate-200/80 text-center">
         {stats.map((item) => (
           <div class="px-2 sm:px-4 flex flex-col justify-center">
@@ -157,52 +248,108 @@ const {
 </section>
 
 <script>
-  const track = document.getElementById('banner-track');
-  const dots = document.querySelectorAll('.banner-dot');
+  import gsap from 'gsap';
+
+  const slideElements = Array.from(document.querySelectorAll<HTMLElement>('[data-banner-slide]'));
+  const currentNumEl = document.getElementById('banner-current-num');
+  const progressFillEl = document.getElementById('banner-progress-fill');
+  const prevBtn = document.getElementById('banner-prev');
+  const nextBtn = document.getElementById('banner-next');
+
+  const totalSlides = slideElements.length;
+  const SLIDE_DURATION = 5;
   let currentIndex = 0;
-  const totalSlides = 2;
+  let autoTimer: gsap.core.Tween | null = null;
 
-  function updateSlide(index: number, withTransition = true) {
-    if (!track) return;
-    if (!withTransition) {
-      track.style.transition = 'none';
-    } else {
-      track.style.transition = 'transform 1000ms cubic-bezier(0.4, 0, 0.2, 1)';
+  function playKenBurns(slideEl: HTMLElement) {
+    const img = slideEl.querySelector<HTMLElement>('[data-banner-slide-img]');
+    if (!img) return;
+    gsap.killTweensOf(img);
+    gsap.fromTo(
+      img,
+      { scale: 1.1 },
+      { scale: 1.01, duration: SLIDE_DURATION + 0.8, ease: 'power1.out' },
+    );
+  }
+
+  function updateSlide(nextIndex: number) {
+    if (totalSlides === 0) return;
+    const prevIndex = currentIndex;
+    currentIndex = ((nextIndex % totalSlides) + totalSlides) % totalSlides;
+
+    const prevSlide = slideElements[prevIndex];
+    const nextSlide = slideElements[currentIndex];
+
+    if (prevSlide && prevSlide !== nextSlide) {
+      gsap.to(prevSlide, {
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power2.inOut',
+        onStart: () => {
+          prevSlide.style.zIndex = '5';
+        },
+        onComplete: () => {
+          prevSlide.style.zIndex = '0';
+        },
+      });
     }
-    track.style.transform = `translateX(-${index * (100 / 3)}%)`;
 
-    dots.forEach((dot, i) => {
-      const active = index % totalSlides;
-      if (i === active) {
-        dot.classList.add('bg-amber-400', 'w-7');
-        dot.classList.remove('bg-white/40', 'w-2.5');
-      } else {
-        dot.classList.remove('bg-amber-400', 'w-7');
-        dot.classList.add('bg-white/40', 'w-2.5');
-      }
+    if (nextSlide) {
+      nextSlide.style.zIndex = '10';
+      gsap.fromTo(
+        nextSlide,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.9, ease: 'power2.out' },
+      );
+      playKenBurns(nextSlide);
+    }
+
+    if (currentNumEl) {
+      const nextText = String(currentIndex + 1).padStart(2, '0');
+      gsap.fromTo(
+        currentNumEl,
+        { y: -6, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.35,
+          ease: 'power2.out',
+          onStart: () => {
+            currentNumEl.textContent = nextText;
+          },
+        },
+      );
+    }
+
+    if (progressFillEl) {
+      gsap.to(progressFillEl, {
+        width: `${((currentIndex + 1) / totalSlides) * 100}%`,
+        duration: 0.55,
+        ease: 'power3.out',
+      });
+    }
+
+    scheduleNextSlide();
+  }
+
+  function scheduleNextSlide() {
+    autoTimer?.kill();
+    autoTimer = gsap.delayedCall(SLIDE_DURATION, () => {
+      updateSlide(currentIndex + 1);
     });
   }
 
-  function nextSlide() {
-    currentIndex++;
-    updateSlide(currentIndex, true);
-
-    if (currentIndex === totalSlides) {
-      setTimeout(() => {
-        currentIndex = 0;
-        updateSlide(0, false);
-      }, 1000);
-    }
+  if (slideElements[0]) {
+    playKenBurns(slideElements[0]);
+    scheduleNextSlide();
   }
 
-  let timer = setInterval(nextSlide, 5000);
-
-  dots.forEach((dot) => {
-    dot.addEventListener('click', () => {
-      clearInterval(timer);
-      currentIndex = parseInt(dot.getAttribute('data-index') || '0', 10);
-      updateSlide(currentIndex, true);
-      timer = setInterval(nextSlide, 5000);
-    });
+  prevBtn?.addEventListener('click', () => {
+    updateSlide(currentIndex - 1);
+    window.dispatchEvent(new CustomEvent('pkbm:hero-text-replay'));
+  });
+  nextBtn?.addEventListener('click', () => {
+    updateSlide(currentIndex + 1);
+    window.dispatchEvent(new CustomEvent('pkbm:hero-text-replay'));
   });
 </script>

@@ -1,127 +1,498 @@
 ---
-interface NewsItem {
+interface AgendaHighlightItem {
   id: string;
-  title: string;
-  date: string;
   category: string;
-  imageUrl: string;
+  title: string;
+  time: string;
+  date: string;
+  modeLocation: string;
+  statusLabel: string;
+  highlighted?: boolean;
+  thumbnail: string;
   href: string;
 }
 
-const articles: NewsItem[] = [
+interface CalendarDayItem {
+  dayName: string;
+  dateNum: string;
+  hasDot?: boolean;
+  dotColor?: 'amber' | 'white';
+  eventCategory: string;
+  eventTitle: string;
+  eventTime: string;
+  eventMode: string;
+  eventHref: string;
+}
+
+const agendaList: AgendaHighlightItem[] = [
   {
-    id: "1",
-    title: "Workshop Kewirausahaan dan Keterampilan Digital untuk Warga Belajar Paket C",
-    date: "14 Nov 2026",
-    category: "Kegiatan",
-    imageUrl: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=400&q=80",
-    href: "/blog",
+    id: 'agenda-barista',
+    category: 'KETERAMPILAN KHUSUS',
+    title: 'Pelatihan Barista & Manajemen Coffee Shop Warga Belajar Paket C',
+    time: '09:00 - 14:00 WIB',
+    date: 'Minggu, 29 Maret 2026',
+    modeLocation: 'Agenda Offline | Umum',
+    statusLabel: 'Pendaftaran Aktif',
+    highlighted: true,
+    thumbnail: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=240&q=80',
+    href: '/agenda/kelas-barista-batch-5',
   },
   {
-    id: "2",
-    title: "Pendaftaran Gelombang 2 Program Kesetaraan Paket A, B, dan C Resmi Dibuka",
-    date: "08 Nov 2026",
-    category: "Informasi",
-    imageUrl: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=400&q=80",
-    href: "/blog",
+    id: 'agenda-webinar',
+    category: 'BIMBINGAN KONSELING & KARIR',
+    title: 'Webinar Sukses Masuk PTN Melalui Jalur SNBP & SNBT Alumni Paket C',
+    time: '19:30 - 21:00 WIB',
+    date: 'Rabu, 01 April 2026',
+    modeLocation: 'Agenda Online via Zoom Meeting | Umum',
+    statusLabel: 'Segera Hadir',
+    highlighted: false,
+    thumbnail: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=240&q=80',
+    href: '/agenda/webinar-sosialisasi-persiapan-snpmb-2026',
   },
   {
-    id: "3",
-    title: "Kisah Inspiratif: Lulusan Paket C PKBM  Berhasil Lolos Masuk PTN Impian",
-    date: "28 Okt 2026",
-    category: "Prestasi",
-    imageUrl: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=400&q=80",
-    href: "/blog",
+    id: 'agenda-badminton',
+    category: 'SOSIAL & OLAHRAGA',
+    title: 'Fun Match Badminton & Temu Akrab Tenaga Pendidik dan Warga Belajar Semester Ganjil',
+    time: '08:00 - 12:00 WIB',
+    date: 'Sabtu, 21 Maret 2026',
+    modeLocation: 'GOR Lodaya Bandung | Selesai Terlaksana',
+    statusLabel: 'Telah Selesai',
+    highlighted: false,
+    thumbnail: 'https://images.unsplash.com/photo-1526676037777-05a232554f77?auto=format&fit=crop&w=240&q=80',
+    href: '/agenda/mabar-fun-sport-badminton',
   },
 ];
+
+const calendarDays: CalendarDayItem[] = [
+  {
+    dayName: 'Kam',
+    dateNum: '26',
+    eventCategory: 'LITERASI DIGITAL',
+    eventTitle: 'SOSIALISASI KEAMANAN DIGITAL WARGA BELAJAR',
+    eventTime: '10:00 - 12:00 WIB',
+    eventMode: 'Agenda Online | Umum',
+    eventHref: '/agenda/in-depth-learning-scam-ready-asean',
+  },
+  {
+    dayName: 'Jum',
+    dateNum: '27',
+    eventCategory: 'PERSIAPAN AKADEMIK',
+    eventTitle: 'SIMULASI TRYOUT & ASESMEN PAKET A, B, C',
+    eventTime: '13:30 - 16:00 WIB',
+    eventMode: 'Agenda Hybrid | Warga Belajar',
+    eventHref: '/agenda/tka-2026-paket-c',
+  },
+  {
+    dayName: 'Sab',
+    dateNum: '28',
+    hasDot: true,
+    dotColor: 'amber',
+    eventCategory: 'AKADEMIK & UJIAN',
+    eventTitle: 'UJIAN PENDIDIKAN (UPK) 2026 & GELAR KARYA VOKASI',
+    eventTime: '08:00 - 15:30 WIB',
+    eventMode: 'Agenda Hybrid | Terbuka Umum',
+    eventHref: '/agenda/tka-2026-paket-c',
+  },
+  {
+    dayName: 'MIN',
+    dateNum: '29',
+    hasDot: true,
+    dotColor: 'white',
+    eventCategory: 'VOKASI & WIRAUSAHA',
+    eventTitle: 'WORKSHOP PRAKTIK BARISTA & SEDUH MANUAL',
+    eventTime: '09:00 - 13:00 WIB',
+    eventMode: 'Agenda Offline | Umum',
+    eventHref: '/agenda/kelas-barista-batch-5',
+  },
+  {
+    dayName: 'Sen',
+    dateNum: '30',
+    eventCategory: 'BIMBINGAN KARIR',
+    eventTitle: 'KONSULTASI PENJURUSAN KULIAH & SNPMB 2026',
+    eventTime: '19:30 - 21:00 WIB',
+    eventMode: 'Agenda Online via Zoom | Umum',
+    eventHref: '/agenda/webinar-sosialisasi-persiapan-snpmb-2026',
+  },
+];
+
+const defaultActiveDayIndex = 3; // MIN 29
+const activeDay = calendarDays[defaultActiveDayIndex];
 ---
 
-<section id="kabar" class="bg-white text-slate-900 py-20 px-6 md:px-10 border-t border-slate-200/80">
+<section id="kabar" class="bg-[#F4F7FA] text-slate-900 py-16 sm:py-20 px-6 md:px-10 border-t border-slate-200/80">
   <div class="max-w-7xl mx-auto">
-    <div data-gsap-reveal="up" class="text-center max-w-2xl mx-auto mb-16">
-      <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-        Berita & Agenda Terbaru
+    <div data-gsap-reveal="up" class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0F2537] tracking-tight">
+        Agenda &amp; Kegiatan Terbaru
       </h2>
-      <p class="mt-4 text-base text-slate-600 leading-relaxed">
-        Ikuti perkembangan kegiatan belajar mengajar, pengumuman penting, dan kabar inspiratif dari PKBM .
-      </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <div data-gsap-reveal="left" class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
-            <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
-              Agenda Mendatang
-            </h3>
-            <a href="/agenda" class="text-xs font-semibold text-amber-600 hover:text-amber-700 transition">
-              Lihat Agenda &rarr;
-            </a>
-          </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Left Main Column: Featured Card + 3 Agenda List Cards -->
+      <div class="lg:col-span-8 space-y-4">
+        <!-- Featured Dark Event Card -->
+        <div
+          data-gsap-reveal="left"
+          class="relative rounded-2xl overflow-hidden bg-[#0b233d] text-white p-6 sm:p-8 shadow-md border border-slate-800/40"
+        >
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 bg-cover bg-center opacity-35 pointer-events-none"
+            style="background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=80');"
+          ></div>
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-r from-[#07182b]/95 via-[#0b233d]/85 to-[#0c2b4a]/75 pointer-events-none"
+          ></div>
 
-          <div class="mt-6 bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs">
-            <div class="flex gap-4">
-              <div class="w-14 h-14 rounded-xl bg-[#0f172a] text-white flex flex-col items-center justify-center shrink-0">
-                <span class="text-amber-400 font-black text-lg leading-none">15</span>
-                <span class="text-[10px] text-slate-300 font-medium uppercase mt-0.5">Des</span>
+          <div class="relative z-10">
+            <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug max-w-xl">
+              Ujian Pendidikan Paket A, B, C (UPK) 2026 &amp; Gelar Karya Vokasi Mandiri
+            </h3>
+
+            <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-200">
+              <div class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-[#F5BA28] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15 14" />
+                </svg>
+                <span>08:00 - 15:30 WIB</span>
               </div>
-              <div>
-                <span class="text-[11px] font-bold text-amber-600 uppercase">Asesmen Nasional</span>
-                <h4 class="font-bold text-slate-900 text-sm leading-snug mt-0.5">
-                  Simulasi & Ujian ANBK Berbasis Komputer Tahun Ajaran 2026
-                </h4>
-                <p class="text-xs text-slate-500 mt-2">
-                  Wajib diikuti oleh seluruh warga belajar Paket B & Paket C tingkat akhir.
-                </p>
+              <div class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-[#F5BA28] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Sabtu, 28 Maret 2026</span>
               </div>
             </div>
-          </div>
 
-          <div class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200/60 text-xs text-amber-900 leading-relaxed">
-            <strong>Catatan:</strong> Informasi ruang ujian dan kartu peserta dapat diambil di sekretariat atau melalui portal warga belajar.
-          </div>
-        </div>
+            <p class="mt-3.5 text-xs sm:text-[13px] text-slate-200/90 leading-relaxed max-w-2xl">
+              Pelaksanaan Ujian Pendidikan untuk seluruh Warga Belajar Paket A, B, dan C tahun ajaran 2025/2026. Dilanjutkan pameran kewirausahaan kuliner &amp; barista hasil program vokasi mandiri.
+            </p>
 
-        <div class="mt-8 pt-4 border-t border-slate-200 text-right">
-          <a href="/agenda" class="text-xs font-semibold text-slate-600 hover:text-amber-600 transition">
-            Lihat Kalender Akademik Lengkap &rarr;
-          </a>
-        </div>
-      </div>
+            <div class="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span class="bg-[#12b87a] text-white px-3 py-1 rounded-md">
+                Akademik &amp; Ujian
+              </span>
+              <span class="bg-white/15 border border-white/20 text-white px-3 py-1 rounded-md backdrop-blur-xs">
+                Agenda Hybrid (Offline + Zoom)
+              </span>
+              <span class="bg-white/15 border border-white/20 text-white px-3 py-1 rounded-md backdrop-blur-xs">
+                Paket A, B, C
+              </span>
+              <span class="bg-white/15 border border-white/20 text-white px-3 py-1 rounded-md backdrop-blur-xs">
+                Terbuka Umum
+              </span>
+            </div>
 
-      <div data-gsap-reveal="right" class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-200">
-          <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
-            Artikel & Kabar Terkini
-          </h3>
-          <a href="/blog" class="text-xs font-semibold text-amber-600 hover:text-amber-700 transition">
-            Lihat Semua Artikel &rarr;
-          </a>
-        </div>
-
-        <div data-gsap-stagger-group class="divide-y divide-slate-100 mt-2">
-          {articles.map((item) => (
-            <a href={item.href} data-gsap-stagger-item class="py-4 flex gap-4 group items-center transition">
-              <img
-                src={item.imageUrl}
-                alt={item.title}
-                class="w-20 h-20 sm:w-24 sm:h-20 rounded-xl object-cover shrink-0 bg-slate-100 group-hover:opacity-90 transition"
-                loading="lazy"
-              />
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 text-[11px] text-slate-500 mb-1">
-                  <span class="font-bold text-amber-600">{item.category}</span>
-                  <span>&bull;</span>
-                  <span>{item.date}</span>
-                </div>
-                <h4 class="font-bold text-sm sm:text-base text-slate-900 group-hover:text-amber-600 transition-colors line-clamp-2 leading-snug">
-                  {item.title}
-                </h4>
+            <div class="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-[11px] text-slate-300 truncate">
+                <svg class="w-3.5 h-3.5 text-[#F5BA28] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <span>https://pkbm.id/agenda/tka-2026-paket-c</span>
               </div>
+
+              <a
+                href="/agenda/tka-2026-paket-c"
+                data-motion-button
+                class="inline-flex items-center justify-center border border-white/45 bg-black/25 hover:bg-white/15 text-white text-xs font-semibold px-5 py-1.5 rounded-full transition-colors"
+              >
+                Selengkapnya
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Agenda Status Cards -->
+        <div data-gsap-stagger-group class="space-y-3.5">
+          {agendaList.map((item) => (
+            <a
+              href={item.href}
+              data-gsap-stagger-item
+              data-motion-card
+              class:list={[
+                "group rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all border",
+                item.highlighted
+                  ? "bg-[#12b87a] border-[#10a36c] text-white shadow-sm hover:bg-[#0fa970]"
+                  : "agenda-striped-card bg-white border-slate-200/90 text-[#0F2537] shadow-2xs hover:border-slate-300",
+              ]}
+            >
+              <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <img
+                  src={item.thumbnail}
+                  alt={item.title}
+                  class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover shrink-0 bg-slate-200 border border-white/20"
+                  loading="lazy"
+                />
+
+                <div class="min-w-0">
+                  <span
+                    class:list={[
+                      "inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded",
+                      item.highlighted
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-200/75 text-slate-600",
+                    ]}
+                  >
+                    {item.category}
+                  </span>
+
+                  <h4
+                    class:list={[
+                      "mt-1.5 text-sm sm:text-[15px] font-bold leading-snug",
+                      item.highlighted ? "text-white" : "text-[#0F2537] group-hover:text-[#006ce4] transition-colors",
+                    ]}
+                  >
+                    {item.title}
+                  </h4>
+
+                  <div
+                    class:list={[
+                      "mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]",
+                      item.highlighted ? "text-white/90" : "text-slate-500",
+                    ]}
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <polyline points="12 7 12 12 15 14" />
+                      </svg>
+                      {item.time}
+                    </span>
+                    <span>&bull;</span>
+                    <span>{item.date}</span>
+                  </div>
+
+                  <p
+                    class:list={[
+                      "mt-0.5 text-[11px]",
+                      item.highlighted ? "text-white/85" : "text-slate-400",
+                    ]}
+                  >
+                    {item.modeLocation}
+                  </p>
+                </div>
+              </div>
+
+              <span
+                class:list={[
+                  "self-start sm:self-center shrink-0 text-[11px] font-semibold px-3 py-1 rounded-md border",
+                  item.highlighted
+                    ? "bg-white/20 border-white/30 text-white"
+                    : "bg-slate-100 border-slate-200 text-slate-600",
+                ]}
+              >
+                {item.statusLabel}
+              </span>
             </a>
           ))}
         </div>
       </div>
+
+      <!-- Right Column: Kalender Kegiatan Card -->
+      <aside data-gsap-reveal="right" class="lg:col-span-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 h-full flex flex-col">
+          <div>
+            <h3 class="text-lg font-extrabold text-[#0F2537] tracking-tight">
+              Kalender Kegiatan
+            </h3>
+            <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+              Dapatkan informasi terkait semua agenda akademik dan vokasi di PKBM.
+            </p>
+
+            <div class="mt-4 border border-slate-200 rounded-lg py-2 px-4 text-center text-xs font-bold text-[#0F2537]">
+              Maret 2026
+            </div>
+
+            <!-- Date Strip -->
+            <div class="mt-4 flex items-center justify-between gap-1">
+              <button
+                id="cal-prev"
+                type="button"
+                aria-label="Tanggal sebelumnya"
+                class="w-7 h-7 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+
+              <div class="grid grid-cols-5 gap-1 flex-1 text-center">
+                {calendarDays.map((day, idx) => {
+                  const isSelected = idx === defaultActiveDayIndex;
+                  return (
+                    <button
+                      type="button"
+                      data-cal-day={idx}
+                      data-category={day.eventCategory}
+                      data-title={day.eventTitle}
+                      data-time={day.eventTime}
+                      data-mode={day.eventMode}
+                      data-href={day.eventHref}
+                      class:list={[
+                        "rounded-full py-2 px-1 flex flex-col items-center justify-center transition-all cursor-pointer",
+                        isSelected
+                          ? "bg-[#12b87a] text-white shadow-sm"
+                          : "hover:bg-slate-100 text-slate-600",
+                      ]}
+                    >
+                      <span
+                        class:list={[
+                          "text-[9px] font-semibold uppercase tracking-wide",
+                          isSelected ? "text-white/95" : "text-slate-400",
+                        ]}
+                      >
+                        {day.dayName}
+                      </span>
+
+                      <span class="h-1.5 flex items-center justify-center my-0.5">
+                        {day.hasDot && (
+                          <span
+                            class:list={[
+                              "w-1 h-1 rounded-full",
+                              isSelected ? "bg-white" : "bg-[#F5BA28]",
+                            ]}
+                          ></span>
+                        )}
+                      </span>
+
+                      <span
+                        class:list={[
+                          "text-xs font-extrabold leading-none",
+                          isSelected ? "text-white" : "text-[#0F2537]",
+                        ]}
+                      >
+                        {day.dateNum}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                id="cal-next"
+                type="button"
+                aria-label="Tanggal berikutnya"
+                class="w-7 h-7 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Selected Day Event Card -->
+            <a
+              id="cal-event-link"
+              href={activeDay.eventHref}
+              class="mt-5 block border-2 border-[#12b87a] rounded-xl p-4 hover:bg-emerald-50/40 transition-colors group"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span id="cal-event-category" class="text-[10px] font-extrabold text-[#12b87a] uppercase tracking-wider">
+                  {activeDay.eventCategory}
+                </span>
+                <span class="text-[#12b87a] group-hover:translate-x-0.5 transition-transform text-xs font-bold" aria-hidden="true">
+                  &rsaquo;
+                </span>
+              </div>
+
+              <h4 id="cal-event-title" class="mt-2 text-xs sm:text-[13px] font-extrabold text-[#0F2537] leading-snug uppercase">
+                {activeDay.eventTitle}
+              </h4>
+
+              <div class="mt-2.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+                <svg class="w-3.5 h-3.5 text-[#12b87a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15 14" />
+                </svg>
+                <span id="cal-event-time">{activeDay.eventTime}</span>
+              </div>
+
+              <p id="cal-event-mode" class="mt-2.5 text-[11px] font-medium text-[#12b87a]">
+                {activeDay.eventMode}
+              </p>
+            </a>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
+
+<style>
+  .agenda-striped-card {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(15, 37, 55, 0.018),
+      rgba(15, 37, 55, 0.018) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+  }
+</style>
+
+<script>
+  const dayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cal-day]'));
+  const prevBtn = document.getElementById('cal-prev');
+  const nextBtn = document.getElementById('cal-next');
+
+  const eventLink = document.getElementById('cal-event-link') as HTMLAnchorElement | null;
+  const eventCat = document.getElementById('cal-event-category');
+  const eventTitle = document.getElementById('cal-event-title');
+  const eventTime = document.getElementById('cal-event-time');
+  const eventMode = document.getElementById('cal-event-mode');
+
+  let activeIdx = 3;
+
+  function selectCalendarDay(nextIdx: number) {
+    if (dayButtons.length === 0) return;
+    activeIdx = ((nextIdx % dayButtons.length) + dayButtons.length) % dayButtons.length;
+
+    dayButtons.forEach((btn, idx) => {
+      const isSelected = idx === activeIdx;
+      btn.classList.toggle('bg-[#12b87a]', isSelected);
+      btn.classList.toggle('text-white', isSelected);
+      btn.classList.toggle('shadow-sm', isSelected);
+      btn.classList.toggle('hover:bg-slate-100', !isSelected);
+      btn.classList.toggle('text-slate-600', !isSelected);
+
+      const spans = btn.querySelectorAll('span');
+      const dayNameEl = spans[0];
+      const dotEl = spans[1]?.querySelector('span');
+      const numEl = spans[spans.length - 1];
+
+      if (dayNameEl) {
+        dayNameEl.classList.toggle('text-white/95', isSelected);
+        dayNameEl.classList.toggle('text-slate-400', !isSelected);
+      }
+      if (dotEl) {
+        dotEl.classList.toggle('bg-white', isSelected);
+        dotEl.classList.toggle('bg-[#F5BA28]', !isSelected);
+      }
+      if (numEl) {
+        numEl.classList.toggle('text-white', isSelected);
+        numEl.classList.toggle('text-[#0F2537]', !isSelected);
+      }
+
+      if (isSelected) {
+        if (eventLink && btn.dataset.href) eventLink.href = btn.dataset.href;
+        if (eventCat && btn.dataset.category) eventCat.textContent = btn.dataset.category;
+        if (eventTitle && btn.dataset.title) eventTitle.textContent = btn.dataset.title;
+        if (eventTime && btn.dataset.time) eventTime.textContent = btn.dataset.time;
+        if (eventMode && btn.dataset.mode) eventMode.textContent = btn.dataset.mode;
+      }
+    });
+  }
+
+  dayButtons.forEach((btn, idx) => {
+    btn.addEventListener('click', () => selectCalendarDay(idx));
+  });
+
+  prevBtn?.addEventListener('click', () => selectCalendarDay(activeIdx - 1));
+  nextBtn?.addEventListener('click', () => selectCalendarDay(activeIdx + 1));
+</script>
