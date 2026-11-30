@@ -1,13 +1,16 @@
 ---
-import CalonWargaConsultationFields from './CalonWargaConsultationFields.astro';
-import LembagaConsultationFields from './LembagaConsultationFields.astro';
+import { WHATSAPP_NUMBER } from '../../data/contact';
+
+interface Props {
+  whatsappNumber?: string;
+}
+
+const { whatsappNumber = WHATSAPP_NUMBER } = Astro.props;
 
 interface RoleOption {
   id: string;
   title: string;
   description: string;
-  compactDescription: string;
-  icon: 'cap' | 'family' | 'building';
 }
 
 const roleOptions: RoleOption[] = [
@@ -15,249 +18,1647 @@ const roleOptions: RoleOption[] = [
     id: 'calon-warga-belajar',
     title: 'Calon Warga Belajar',
     description: 'Konsultasi & daftar untuk diri sendiri',
-    compactDescription: 'Konsultasi & daftar untuk diri sendiri',
-    icon: 'cap',
   },
   {
     id: 'orang-tua-wali',
     title: 'Orang Tua / Wali',
-    description: 'Mendaftarkan anak atau keluarga',
-    compactDescription: 'Mendaftarkan anak atau anggota keluarga',
-    icon: 'family',
+    description: 'Mendaftarkan anak atau anggota keluarga',
   },
   {
     id: 'lembaga-mitra-alumni',
     title: 'Lembaga / Mitra / Alumni',
-    description: 'Instansi, kerja sama, atau alumni',
-    compactDescription: 'Instansi, kerja sama, atau alumni',
-    icon: 'building',
+    description: 'Instansi, Kerjasama atau Alumni',
   },
+];
+
+const specialNeedsOptions = [
+  'Tidak ada',
+  'Tunanetra',
+  'Tunarungu',
+  'Tunagrahita',
+  'Tunadaksa',
+  'Autisme / Spektrum',
+  'Lainnya',
+];
+
+const programOptions = [
+  'Paket A (Setara SD / MI)',
+  'Paket B (Setara SMP / MTs)',
+  'Paket C (Setara SMA / SMK)',
+  'Homeschooling',
+];
+
+const lastEducationOptions = [
+  'Belum Tamat SD / Sederajat',
+  'SD / MI / Paket A',
+  'SMP / MTs / Paket B',
+  'SMA / SMK / MA / Paket C',
+];
+
+const purposeOptions = [
+  'Penyetaraan Ijazah Karyawan (Paket A / B / C)',
+  'Kerja Sama Lembaga / Sekolah / Yayasan',
+  'Legalisir / Informasi Alumni',
+  'Kunjungan / Studi Banding',
+  'Lainnya',
 ];
 ---
 
 <section
-  class="lg:col-span-7 min-h-screen bg-[#FAF6EC] px-4 py-8 sm:px-8 sm:py-12 lg:px-12 flex flex-col items-center"
-  aria-label="Formulir Konsultasi"
+  class="lg:col-span-8 bg-[#EEF2F6] min-h-screen px-4 py-6 sm:px-8 sm:py-8 lg:px-12 flex flex-col"
+  aria-label="Formulir Pendaftaran Peserta Didik"
 >
-  <div id="consultation-card-wrapper" class="w-full max-w-[540px] my-auto transition-all duration-200">
-    <!-- Main Form Card -->
-    <div class="bg-white rounded-2xl border border-[#ECE8DE] shadow-[0_12px_36px_rgba(15,37,55,0.06)] p-6 sm:p-8 lg:p-9">
-      <p class="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#B4690E]">
-        FORMULIR KONSULTASI
-      </p>
+  <!-- Top Utility Bar (Beranda | Masuk) -->
+  <div class="w-full max-w-[780px] mx-auto flex items-center justify-end gap-4 pb-6">
+    <a
+      href="/"
+      class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2537] hover:text-[#2563EB] transition-colors"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
+      <span>Beranda</span>
+    </a>
 
-      <h2 class="mt-1.5 text-xl sm:text-2xl font-extrabold text-[#0F2537] tracking-tight">
-        Lengkapi informasi berikut
-      </h2>
+    <span class="h-4 w-px bg-slate-300" aria-hidden="true"></span>
 
-      <p class="mt-1.5 text-xs text-[#64748B] leading-relaxed">
-        Kolom bertanda <span class="text-[#DC2626] font-semibold">*</span> wajib diisi. Data yang sudah diisi mungkin tersimpan otomatis.
-      </p>
+    <a
+      href="/login"
+      class="inline-flex items-center gap-1.5 border border-slate-300 bg-white hover:border-[#0B2239] hover:bg-slate-50 text-[#0F2537] text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow-2xs transition-colors"
+    >
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+      <span>Masuk</span>
+    </a>
+  </div>
 
-      <!-- Official Institution Info Banner -->
-      <div class="mt-6 rounded-xl bg-[#FEF7E6] border border-[#F6E2B3] p-4 flex items-start gap-3.5">
-        <div
-          class="w-9 h-9 rounded-lg bg-[#F5E4BE] text-[#9A6310] inline-flex items-center justify-center shrink-0"
-          aria-hidden="true"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" />
-          </svg>
+  <!-- Main White Card -->
+  <div class="w-full max-w-[780px] mx-auto my-auto bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_40px_rgba(15,37,55,0.06)] p-6 sm:p-9 lg:p-10">
+    <!-- 3-Step Horizontal Stepper -->
+    <div class="max-w-lg mx-auto mb-8">
+      <div class="flex items-center justify-between">
+        <!-- Step 1 -->
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <div
+            data-stepper-circle="1"
+            class="w-8 h-8 rounded-full bg-[#0B2239] text-white text-xs font-bold flex items-center justify-center transition-all"
+          >
+            1
+          </div>
+          <span data-stepper-label="1" class="text-[11px] font-bold text-[#0F2537]">
+            Data Diri
+          </span>
         </div>
 
-        <div class="min-w-0">
-          <h3 class="text-xs sm:text-[13px] font-bold text-[#0F2537]">
-            Lembaga resmi terdaftar
-          </h3>
-          <p class="mt-0.5 text-[11.5px] text-[#475569]">
-            NPSN <strong class="font-bold text-[#0F2537]">P9948537</strong> &middot; Terakreditasi <strong class="font-bold text-[#0F2537]">A</strong>
+        <div data-stepper-line="1" class="flex-1 h-[2px] bg-slate-200 mx-3 -mt-5 rounded-full transition-colors"></div>
+
+        <!-- Step 2 -->
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <div
+            data-stepper-circle="2"
+            class="w-8 h-8 rounded-full border border-slate-300 bg-white text-slate-400 text-xs font-bold flex items-center justify-center transition-all"
+          >
+            2
+          </div>
+          <span data-stepper-label="2" class="text-[11px] font-medium text-slate-400">
+            Pendidikan
+          </span>
+        </div>
+
+        <div data-stepper-line="2" class="flex-1 h-[2px] bg-slate-200 mx-3 -mt-5 rounded-full transition-colors"></div>
+
+        <!-- Step 3 -->
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <div
+            data-stepper-circle="3"
+            class="w-8 h-8 rounded-full border border-slate-300 bg-white text-slate-400 text-xs font-bold flex items-center justify-center transition-all"
+          >
+            3
+          </div>
+          <span data-stepper-label="3" class="text-[11px] font-medium text-slate-400">
+            Konfirmasi
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Title (Dynamic per step) -->
+    <div class="mb-6">
+      <h2 id="reg-step-heading" class="text-xl sm:text-2xl font-extrabold text-[#0F2537] tracking-tight">
+        Pendaftaran <span class="text-[#2563EB]">Peserta Didik</span>
+      </h2>
+      <p id="reg-step-subheading" class="mt-1 text-xs text-slate-500">
+        Isi formulir berikut dengan data yang benar dan lengkap.
+      </p>
+    </div>
+
+    <!-- Inline Error Alert Banner -->
+    <div
+      id="reg-error-banner"
+      role="alert"
+      class="hidden mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 font-medium"
+    >
+      Mohon lengkapi kolom wajib bertanda <span class="font-bold">*</span> terlebih dahulu.
+    </div>
+
+    <form id="registration-wizard-form" data-wa-number={whatsappNumber} novalidate>
+      <!-- ==================== STEP 1: DATA DIRI ==================== -->
+      <div data-step-panel="1" class="space-y-5">
+        <!-- Saya menghubungi sebagai -->
+        <div>
+          <label class="block text-xs font-bold text-[#0F2537] mb-2.5">
+            Saya menghubungi sebagai <span class="text-[#DC2626]">*</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup">
+            {roleOptions.map((option, idx) => {
+              const isDefault = idx === 0;
+              return (
+                <label
+                  data-role-card
+                  class:list={[
+                    'relative rounded-xl border p-3.5 cursor-pointer transition-all flex flex-col justify-between',
+                    isDefault
+                      ? 'border-[#0B2239] ring-1 ring-[#0B2239] bg-white'
+                      : 'border-slate-200 bg-white hover:border-slate-300',
+                  ]}
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value={option.title}
+                    data-role-id={option.id}
+                    checked={isDefault}
+                    class="sr-only"
+                  />
+
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-xs font-bold text-[#0F2537] leading-snug">
+                      {option.title}
+                    </span>
+                    <span
+                      data-role-dot
+                      class:list={[
+                        'w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors',
+                        isDefault
+                          ? 'border-[#0B2239] bg-[#0B2239]'
+                          : 'border-slate-300 bg-white',
+                      ]}
+                      aria-hidden="true"
+                    >
+                      <span
+                        data-role-dot-inner
+                        class:list={[
+                          'w-1.5 h-1.5 rounded-full bg-white',
+                          isDefault ? 'block' : 'hidden',
+                        ]}
+                      ></span>
+                    </span>
+                  </div>
+
+                  <p class="mt-1 text-[10.5px] text-slate-500 leading-snug">
+                    {option.description}
+                  </p>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
+        <!-- Personal Fields (Calon Warga Belajar / Orang Tua) -->
+        <div id="step1-personal-fields" class="space-y-5">
+        <!-- Nama Lengkap & NIK -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-fullname" class="block text-xs font-bold text-[#0F2537]">
+              Nama Lengkap <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input
+                id="reg-fullname"
+                name="fullname"
+                type="text"
+                required
+                placeholder="Masukkan nama lengkap Anda"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-nik" class="block text-xs font-bold text-[#0F2537]">
+              NIK <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <circle cx="9" cy="10" r="2" />
+                  <path d="M15 8h2M15 12h2M7 16h10" />
+                </svg>
+              </span>
+              <input
+                id="reg-nik"
+                name="nik"
+                type="text"
+                inputmode="numeric"
+                required
+                placeholder="Masukkan No NIK Anda"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tempat Lahir & Tanggal Lahir -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-birthplace" class="block text-xs font-bold text-[#0F2537]">
+              Tempat Lahir <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
+                </svg>
+              </span>
+              <input
+                id="reg-birthplace"
+                name="birthplace"
+                type="text"
+                required
+                placeholder="Masukkan tempat lahir"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-birthdate" class="block text-xs font-bold text-[#0F2537]">
+              Tanggal Lahir <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+              <input
+                id="reg-birthdate"
+                name="birthdate"
+                type="date"
+                required
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Jenis Kelamin -->
+        <div>
+          <label class="block text-xs font-bold text-[#0F2537] mb-2">
+            Jenis Kelamin <span class="text-[#DC2626]">*</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-3">
+            <label
+              data-gender-pill
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#2563EB] bg-blue-50/70 text-[#0F2537] text-xs font-semibold cursor-pointer transition-all"
+            >
+              <input type="radio" name="gender" value="Laki-laki" checked class="sr-only" />
+              <span data-gender-check class="w-4 h-4 rounded-full bg-[#2563EB] text-white inline-flex items-center justify-center shrink-0">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+              <span class="text-[#2563EB] font-bold" aria-hidden="true">&male;</span>
+              <span>Laki-laki</span>
+            </label>
+
+            <label
+              data-gender-pill
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer hover:border-slate-300 transition-all"
+            >
+              <input type="radio" name="gender" value="Perempuan" class="sr-only" />
+              <span data-gender-check class="w-4 h-4 rounded-full border border-slate-300 bg-white inline-flex items-center justify-center shrink-0"></span>
+              <span class="text-slate-400 font-bold" aria-hidden="true">&female;</span>
+              <span>Perempuan</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Alamat Lengkap -->
+        <div>
+          <label for="reg-address" class="block text-xs font-bold text-[#0F2537]">
+            Alamat Lengkap <span class="text-[#DC2626]">*</span>
+          </label>
+          <div class="relative mt-1.5">
+            <span class="pointer-events-none absolute left-3 top-3 text-slate-400" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </span>
+            <textarea
+              id="reg-address"
+              name="address"
+              rows="3"
+              required
+              placeholder="Masukkan alamat lengkap Anda"
+              class="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 py-2.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- No. WhatsApp & Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-wa" class="block text-xs font-bold text-[#0F2537]">
+              No. WhatsApp <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <input
+                id="reg-wa"
+                name="whatsapp"
+                type="tel"
+                required
+                placeholder="Masukkan nomor WhatsApp"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-email" class="block text-xs font-bold text-[#0F2537]">
+              Email (Opsional)
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <input
+                id="reg-email"
+                name="email"
+                type="email"
+                placeholder="Masukkan email Anda"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Nama Orang Tua/Wali & No WhatsApp Orang Tua/Wali -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-parent-name" class="block text-xs font-bold text-[#0F2537]">
+              Nama Orang Tua/ Wali <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input
+                id="reg-parent-name"
+                name="parent_name"
+                type="text"
+                required
+                placeholder="Masukkan Nama Orang Tua"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-parent-wa" class="block text-xs font-bold text-[#0F2537]">
+              No WhatsApp Orang Tua/Wali (Opsional)
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <input
+                id="reg-parent-wa"
+                name="parent_whatsapp"
+                type="tel"
+                placeholder="Masukkan No Orang Tua/ Wali"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pendampingan Khusus -->
+        <div class="pt-1 space-y-4">
+          <p class="text-xs font-bold text-[#0F2537]">
+            Membantu kami menyiapkan pendampingan belajar yang sesuai.
           </p>
-          <p class="mt-1 text-[11px] text-[#64748B] leading-relaxed">
-            Jalan Pesona Raya, Perum Graha Pesona Blok A No. 6, Bandung. PKBM <strong class="font-bold text-[#0F2537]">tidak memiliki kantor cabang</strong> di kota lain.
-          </p>
+
+          <div>
+            <label for="reg-special-needs" class="block text-xs font-bold text-[#0F2537]">
+              Berkebutuhan Khusus (Opsional)
+            </label>
+            <div class="relative mt-1.5 max-w-sm">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M7 8h10M7 12h6" />
+                </svg>
+              </span>
+              <select
+                id="reg-special-needs"
+                name="special_needs"
+                class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
+              >
+                {specialNeedsOptions.map((opt) => (
+                  <option value={opt}>{opt}</option>
+                ))}
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-support-notes" class="block text-xs font-bold text-[#0F2537]">
+              Catatan Pendampingan (Opsional)
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-3 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </span>
+              <textarea
+                id="reg-support-notes"
+                name="support_notes"
+                rows="3"
+                placeholder="Butuh duduk di depan, akses kursi roda, atau pendampingan khusus lainnya"
+                class="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 py-2.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Lembaga / Mitra / Alumni Fields -->
+        <div id="step1-lembaga-fields" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-lembaga-sender" class="block text-xs font-bold text-[#0F2537]">
+                Nama Pengirim <span class="text-[#DC2626]">*</span>
+              </label>
+              <div class="relative mt-1.5">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                <input
+                  id="reg-lembaga-sender"
+                  name="lembaga_sender"
+                  type="text"
+                  required
+                  disabled
+                  placeholder="Masukkan nama pengirim"
+                  class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-lembaga-wa" class="block text-xs font-bold text-[#0F2537]">
+                No WhatsApp Pengirim <span class="text-[#DC2626]">*</span>
+              </label>
+              <div class="relative mt-1.5">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </span>
+                <input
+                  id="reg-lembaga-wa"
+                  name="lembaga_wa"
+                  type="tel"
+                  required
+                  disabled
+                  placeholder="Masukkan nomor WhatsApp pengirim"
+                  class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-lembaga-position" class="block text-xs font-bold text-[#0F2537]">
+                Jabatan/Posisi di Lembaga <span class="text-[#DC2626]">*</span>
+              </label>
+              <div class="relative mt-1.5">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <circle cx="9" cy="10" r="2" />
+                    <path d="M15 8h2M15 12h2M7 16h10" />
+                  </svg>
+                </span>
+                <input
+                  id="reg-lembaga-position"
+                  name="lembaga_position"
+                  type="text"
+                  required
+                  disabled
+                  placeholder="Masukkan Jabatan"
+                  class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-org-name" class="block text-xs font-bold text-[#0F2537]">
+                Nama Lembaga <span class="text-[#DC2626]">*</span>
+              </label>
+              <div class="relative mt-1.5">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
+                  </svg>
+                </span>
+                <input
+                  id="reg-org-name"
+                  name="org_name"
+                  type="text"
+                  required
+                  disabled
+                  placeholder="Masukkan Nama Lembaga"
+                  class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-lembaga-address" class="block text-xs font-bold text-[#0F2537]">
+              Alamat Lengkap Lembaga <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-3 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              </span>
+              <textarea
+                id="reg-lembaga-address"
+                name="lembaga_address"
+                rows="3"
+                required
+                disabled
+                placeholder="Masukkan alamat lengkap lembaga"
+                class="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 py-2.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1 Actions -->
+        <div class="pt-4 flex items-center justify-between gap-4 border-t border-slate-100">
+          <a
+            href="/"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F2537] hover:text-[#2563EB] transition-colors"
+          >
+            <span aria-hidden="true">&larr;</span>
+            <span>Kembali</span>
+          </a>
+
+          <button
+            type="button"
+            data-next-step="2"
+            class="inline-flex items-center gap-2 bg-[#0B2239] hover:bg-[#133252] active:scale-[0.98] text-white text-xs font-bold px-6 py-3 rounded-full shadow-md shadow-[#0B2239]/15 transition-all cursor-pointer"
+          >
+            <span>Lanjut ke Pendidikan</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
         </div>
       </div>
 
-      <!-- Step 1 Role Question -->
-      <fieldset class="mt-6">
-        <legend class="flex items-center gap-2 text-xs sm:text-[13px] font-bold text-[#0F2537]">
-          <span
-            id="step-1-badge"
-            class="hidden w-5 h-5 rounded-full bg-[#0F2537] text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0"
-          >
-            1
-          </span>
-          <span>
-            <span id="step-1-number-prefix">1. </span>Saya menghubungi sebagai <span class="text-[#DC2626]">*</span>
-          </span>
-        </legend>
+      <!-- ==================== STEP 2: PENDIDIKAN ==================== -->
+      <div data-step-panel="2" class="hidden space-y-4">
+        <div id="step2-personal-fields" class="space-y-4">
+        <!-- Row 1: Program Paket Yang Dituju & Nama Sekolah Asal -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-program" class="block text-xs font-bold text-[#0F2537]">
+              Program Paket Yang Dituju <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+              </span>
+              <select
+                id="reg-program"
+                name="program"
+                required
+                class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
+              >
+                <option value="" disabled selected>Pilih program paket</option>
+                {programOptions.map((opt) => (
+                  <option value={opt}>{opt}</option>
+                ))}
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
 
-        <div id="role-options-group" class="mt-3.5 space-y-3" role="radiogroup">
-          {roleOptions.map((option) => (
-            <label
-              data-role-option
-              data-role-id={option.id}
-              class="group relative flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#E9A820] hover:bg-[#FFFDF7] px-4 py-3.5 cursor-pointer transition-all shadow-[0_1px_2px_rgba(15,37,55,0.02)]"
-            >
+          <div>
+            <label for="reg-prev-school" class="block text-xs font-bold text-[#0F2537]">
+              Nama Sekolah Asal <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
+                </svg>
+              </span>
               <input
-                type="radio"
-                name="consultation_role"
-                value={option.id}
-                class="sr-only"
+                id="reg-prev-school"
+                name="prev_school"
+                type="text"
+                required
+                placeholder="Contoh: SMP Negeri 1 Bandung"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
               />
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Tahun Lulus / Tahun Terakhir Sekolah & Pendidikan Terakhir -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-grad-year" class="block text-xs font-bold text-[#0F2537]">
+              Tahun Lulus / Tahun Terakhir Sekolah <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+              <input
+                id="reg-grad-year"
+                name="grad_year"
+                type="text"
+                inputmode="numeric"
+                required
+                placeholder="Contoh: 2021"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-last-edu" class="block text-xs font-bold text-[#0F2537]">
+              Pendidikan Terakhir <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M7 8h10M7 12h6" />
+                </svg>
+              </span>
+              <select
+                id="reg-last-edu"
+                name="last_education"
+                required
+                class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
+              >
+                <option value="" disabled selected>Pilih jenjang terakhir</option>
+                {lastEducationOptions.map((opt) => (
+                  <option value={opt}>{opt}</option>
+                ))}
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Nomor Ijazah Terakhir / SKL (Opsional) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-diploma-no" class="block text-xs font-bold text-[#0F2537]">
+              Nomor Ijazah Terakhir / SKL (Opsional)
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <circle cx="9" cy="10" r="2" />
+                  <path d="M15 8h2M15 12h2M7 16h10" />
+                </svg>
+              </span>
+              <input
+                id="reg-diploma-no"
+                name="diploma_no"
+                type="text"
+                placeholder="kosongkan jika belum ada"
+                class="w-full h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Alasan Melanjutkan Pendidikan / Kebutuhan Belajar -->
+        <div>
+          <label for="reg-reason" class="block text-xs font-bold text-[#0F2537]">
+            Alasan Melanjutkan Pendidikan / Kebutuhan Belajar <span class="text-[#DC2626]">*</span>
+          </label>
+          <div class="relative mt-1.5">
+            <span class="pointer-events-none absolute left-3 top-3 text-slate-400" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <textarea
+              id="reg-reason"
+              name="learning_reason"
+              rows="3"
+              required
+              placeholder="Jelaskan kebutuhan Anda (misal: menyesuaikan jadwal kerja, homeschooling, persiapan karir, dll.)"
+              class="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 py-2.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors resize-y"
+            ></textarea>
+          </div>
+        </div>
+        </div>
+
+        <!-- Step 2 Lembaga Fields when Lembaga Role is selected -->
+        <div id="step2-lembaga-fields" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-purpose" class="block text-xs font-bold text-[#0F2537]">
+                Keperluan Kerja Sama / Layanan <span class="text-[#DC2626]">*</span>
+              </label>
+              <div class="relative mt-1.5">
+                <select
+                  id="reg-purpose"
+                  name="purpose"
+                  required
+                  disabled
+                  class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-3.5 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
+                >
+                  {purposeOptions.map((opt) => (
+                    <option value={opt}>{opt}</option>
+                  ))}
+                </select>
+                <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-lembaga-program" class="block text-xs font-bold text-[#0F2537]">
+                Program Paket Terkait (Opsional)
+              </label>
+              <div class="relative mt-1.5">
+                <select
+                  id="reg-lembaga-program"
+                  name="lembaga_program"
+                  disabled
+                  class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-3.5 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
+                >
+                  <option value="Semua Program (Paket A / B / C)">Semua Program (Paket A / B / C)</option>
+                  {programOptions.map((opt) => (
+                    <option value={opt}>{opt}</option>
+                  ))}
+                </select>
+                <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-lembaga-notes" class="block text-xs font-bold text-[#0F2537]">
+              Detail Kebutuhan / Rencana Kerja Sama <span class="text-[#DC2626]">*</span>
+            </label>
+            <textarea
+              id="reg-lembaga-notes"
+              name="lembaga_notes"
+              rows="3"
+              required
+              disabled
+              placeholder="Jelaskan keperluan, perkiraan jumlah peserta, atau rencana kerja sama..."
+              class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white p-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Row 5: Unggah Dokumen Pendukung (Dropzone) -->
+        <div class="pt-1">
+          <label for="reg-doc-upload" class="block text-xs font-bold text-[#0F2537]">
+            Unggah Dokumen Pendukung (Ijazah / Rapor Terakhir) (bisa menyusul)
+          </label>
+
+          <div
+            id="reg-dropzone"
+            class="mt-2 relative rounded-2xl border-2 border-dashed border-slate-200 hover:border-[#2563EB]/60 bg-slate-50/40 hover:bg-blue-50/30 p-6 text-center transition-colors cursor-pointer"
+          >
+            <input
+              id="reg-doc-upload"
+              name="supporting_doc"
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png"
+              class="sr-only"
+            />
+
+            <div class="w-10 h-10 mx-auto rounded-full bg-blue-50 text-[#2563EB] flex items-center justify-center mb-2.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+
+            <p id="reg-dropzone-text" class="text-xs text-slate-600">
+              <span class="font-bold text-[#2563EB] underline underline-offset-2">Klik untuk unggah</span> atau seret file ke sini
+            </p>
+            <p id="reg-dropzone-hint" class="mt-1 text-[11px] text-slate-400">
+              Format PDF, JPG, atau PNG (Maks. 5MB)
+            </p>
+
+            <div id="reg-file-preview" class="hidden mt-3 inline-flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-[#0F2537] shadow-2xs">
+              <span id="reg-file-name" class="font-semibold truncate max-w-[220px]"></span>
+              <button
+                id="reg-file-clear"
+                type="button"
+                class="text-red-500 hover:text-red-700 font-bold text-[11px] ml-1 cursor-pointer"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 Actions -->
+        <div class="pt-4 flex items-center justify-between gap-4 border-t border-slate-100">
+          <button
+            type="button"
+            data-prev-step="1"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F2537] hover:text-[#2563EB] transition-colors cursor-pointer"
+          >
+            <span aria-hidden="true">&larr;</span>
+            <span>Kembali ke Data Diri</span>
+          </button>
+
+          <button
+            type="button"
+            data-next-step="3"
+            class="inline-flex items-center gap-2 bg-[#0B2239] hover:bg-[#133252] active:scale-[0.98] text-white text-xs font-bold px-6 py-3 rounded-full shadow-md shadow-[#0B2239]/15 transition-all cursor-pointer"
+          >
+            <span>Lanjut ke Konfirmasi</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 3: KONFIRMASI ==================== -->
+      <div data-step-panel="3" class="hidden space-y-5">
+        <!-- Tahap 1 Summary Card -->
+        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200/70">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-blue-100/80 text-[#2563EB] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <circle cx="9" cy="10" r="2" />
+                  <path d="M15 8h2M15 12h2M7 16h10" />
+                </svg>
+              </span>
+              <div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-[#0F2537]">
+                  Tahap 1: Data Pribadi
+                </h3>
+                <p class="text-[11px] text-slate-500">Biodata calon peserta didik</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-jump-step="1"
+              class="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <span>Ubah</span>
+            </button>
+          </div>
+
+          <dl id="sum-step1-personal" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 text-xs">
+            <div>
+              <dt class="text-[11px] text-slate-400">Nama Lengkap Sesuai Akta</dt>
+              <dd id="sum-fullname" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Nomor Induk Kependudukan (NIK)</dt>
+              <dd id="sum-nik" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Tempat, Tanggal Lahir</dt>
+              <dd id="sum-ttl" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Jenis Kelamin</dt>
+              <dd id="sum-gender" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Nomor WhatsApp Aktif</dt>
+              <dd id="sum-wa" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Alamat Email</dt>
+              <dd id="sum-email" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Nama Orang Tua/Wali</dt>
+              <dd id="sum-parent-name" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Nomor WhatsApp Aktif Orang Tua/Wali</dt>
+              <dd id="sum-parent-wa" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="text-[11px] text-slate-400">Alamat Domisili Lengkap</dt>
+              <dd id="sum-address" class="font-bold text-[#0F2537] mt-0.5 leading-relaxed">-</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="text-[11px] text-slate-400">Berkebutuhan Khusus</dt>
+              <dd id="sum-special-needs" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+          </dl>
+
+          <dl id="sum-step1-lembaga" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 text-xs">
+            <div>
+              <dt class="text-[11px] text-slate-400">Nama Pengirim</dt>
+              <dd id="sum-lembaga-sender" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">No WhatsApp Pengirim</dt>
+              <dd id="sum-lembaga-wa" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Jabatan / Posisi di Lembaga</dt>
+              <dd id="sum-lembaga-position" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Nama Lembaga</dt>
+              <dd id="sum-lembaga-org" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="text-[11px] text-slate-400">Alamat Lengkap Lembaga</dt>
+              <dd id="sum-lembaga-address" class="font-bold text-[#0F2537] mt-0.5 leading-relaxed">-</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Tahap 2 Summary Card -->
+        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200/70">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-emerald-100/80 text-[#10B981] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </span>
+              <div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-[#0F2537]">
+                  Tahap 2: Jalur Pendidikan &amp; Dokumen
+                </h3>
+                <p class="text-[11px] text-slate-500">Program pendidikan yang dipilih</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-jump-step="2"
+              class="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <span>Ubah</span>
+            </button>
+          </div>
+
+          <!-- Highlighted Blue Program Banner -->
+          <div class="mt-4 rounded-xl bg-blue-50/90 border border-blue-200/70 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                Program Pendidikan Dituju
+              </span>
+              <span id="sum-program" class="block mt-1 text-sm sm:text-[15px] font-extrabold text-[#0F2537]">
+                -
+              </span>
+            </div>
+
+            <span class="bg-[#2563EB] text-white text-[10.5px] font-bold px-3.5 py-1 rounded-full shrink-0">
+              Tahun Ajaran 2026/2027
+            </span>
+          </div>
+
+          <dl id="sum-step2-personal" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 text-xs">
+            <div>
+              <dt class="text-[11px] text-slate-400">Pendidikan Terakhir</dt>
+              <dd id="sum-last-edu" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Asal Sekolah Sebelumnya</dt>
+              <dd id="sum-prev-school" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Tahun Lulus / Terakhir Sekolah</dt>
+              <dd id="sum-grad-year" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Alasan Melanjutkan Pendidikan</dt>
+              <dd id="sum-reason" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+          </dl>
+
+          <dl id="sum-step2-lembaga" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 text-xs">
+            <div>
+              <dt class="text-[11px] text-slate-400">Keperluan Kerja Sama / Layanan</dt>
+              <dd id="sum-lembaga-purpose" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-400">Detail Kebutuhan / Rencana Kerja Sama</dt>
+              <dd id="sum-lembaga-notes" class="font-bold text-[#0F2537] mt-0.5">-</dd>
+            </div>
+          </dl>
+
+          <!-- Uploaded Document Row -->
+          <div class="mt-4 pt-4 border-t border-slate-200/70">
+            <span class="block text-[11px] text-slate-400 mb-2">Berkas Dokumen Terlampir</span>
+
+            <div class="bg-white border border-slate-200/80 rounded-xl p-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-red-50 text-red-500 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p id="sum-file-name" class="text-xs font-bold text-[#0F2537] truncate">
+                    Belum ada dokumen diunggah
+                  </p>
+                  <p id="sum-file-meta" class="text-[10.5px] text-slate-400">
+                    Dapat dikirim menyusul via WhatsApp
+                  </p>
+                </div>
+              </div>
 
               <span
-                data-role-icon
-                class="w-10 h-10 rounded-lg bg-[#FBF2DC] text-[#9A6310] inline-flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#F7E7BE]"
-                aria-hidden="true"
+                id="sum-file-badge"
+                class="shrink-0 inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 text-[10.5px] font-bold px-2.5 py-1 rounded-full"
               >
-                {option.icon === 'cap' && (
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16l7 3.82L19 16v-3.82l-7 3.82-7-3.82z" />
-                  </svg>
-                )}
-                {option.icon === 'family' && (
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-                  </svg>
-                )}
-                {option.icon === 'building' && (
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" />
-                  </svg>
-                )}
+                Menyusul
               </span>
-
-              <span class="min-w-0 flex-1">
-                <span class="flex items-start justify-between gap-1.5">
-                  <span class="block text-[11px] font-bold text-[#0F2537] leading-snug">
-                    {option.title}
-                  </span>
-                  <span
-                    data-role-radio-dot
-                    class="hidden mt-0.5 w-3.5 h-3.5 rounded-full border border-[#CBD5E1] shrink-0 items-center justify-center"
-                    aria-hidden="true"
-                  >
-                    <span class="w-1.5 h-1.5 rounded-full bg-white hidden" data-role-radio-inner></span>
-                  </span>
-                </span>
-                <span class="block mt-0.5 text-[10px] text-[#64748B] leading-snug">
-                  {option.compactDescription}
-                </span>
-              </span>
-            </label>
-          ))}
+            </div>
+          </div>
         </div>
-      </fieldset>
 
-      <!-- Step 2+ Forms by Selected Role -->
-      <CalonWargaConsultationFields />
-      <LembagaConsultationFields />
-    </div>
+        <!-- 2 Declaration Checkboxes -->
+        <div class="space-y-3 pt-1">
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              id="reg-consent-truth"
+              name="consent_truth"
+              type="checkbox"
+              required
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 accent-[#0B2239] cursor-pointer shrink-0"
+            />
+            <span class="text-xs text-slate-600 leading-relaxed">
+              Saya menyatakan bahwa semua data dan dokumen yang saya kirimkan adalah <strong class="font-bold text-[#0F2537]">benar, asli, dan dapat dipertanggungjawabkan</strong> secara hukum untuk administrasi PKBM.
+            </span>
+          </label>
 
-    <!-- Bottom Caption -->
-    <p class="mt-6 text-center text-[11px] text-[#94A3B8]">
-      &copy; 2026 PKBM Bandung &ndash; Sistem Layanan Informasi Cepat
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              id="reg-consent-contact"
+              name="consent_contact"
+              type="checkbox"
+              required
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 accent-[#0B2239] cursor-pointer shrink-0"
+            />
+            <span class="text-xs text-slate-600 leading-relaxed">
+              Saya bersedia dihubungi oleh petugas / admin konselor PKBM via WhatsApp atau telepon untuk <strong class="font-bold text-[#0F2537]">jadwal orientasi belajar dan verifikasi berkas fisik.</strong>
+            </span>
+          </label>
+        </div>
+
+        <!-- Step 3 Actions -->
+        <div class="pt-4 flex items-center justify-between gap-4 border-t border-slate-100">
+          <button
+            type="button"
+            data-prev-step="2"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F2537] hover:text-[#2563EB] transition-colors cursor-pointer"
+          >
+            <span aria-hidden="true">&larr;</span>
+            <span>Kembali ke Pendidikan</span>
+          </button>
+
+          <button
+            type="submit"
+            class="inline-flex items-center gap-2 bg-[#0B2239] hover:bg-[#133252] active:scale-[0.98] text-white text-xs font-bold px-6 py-3 rounded-full shadow-md shadow-[#0B2239]/20 transition-all cursor-pointer"
+          >
+            <span>Kirim Pendaftaran Sekarang</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <!-- Privacy Security Note -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400 text-center">
+          <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Data pribadi Anda aman dan hanya digunakan untuk keperluan Dapodik Kemdikbudristek RI.</span>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bottom Support Footer -->
+  <div class="w-full max-w-[780px] mx-auto pt-5 pb-2 text-center text-[11px] text-slate-500 space-y-0.5">
+    <p>
+      Butuh bantuan? Hubungi CS PKBM di
+      <a
+        href={`https://wa.me/${whatsappNumber}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-bold text-[#0F2537] hover:text-[#2563EB] transition-colors"
+      >
+        0857-2245-9994
+      </a>
+    </p>
+    <p class="text-[10.5px] text-slate-400">
+      Jam Operasional: Senin - Sabtu (08.00 - 17.00 WIB)
     </p>
   </div>
 </section>
 
 <script>
-  const wrapper = document.getElementById('consultation-card-wrapper');
-  const step1Badge = document.getElementById('step-1-badge');
-  const step1Prefix = document.getElementById('step-1-number-prefix');
-  const roleGroup = document.getElementById('role-options-group');
-  const roleCards = Array.from(document.querySelectorAll<HTMLLabelElement>('[data-role-option]'));
-  const calonWargaForm = document.getElementById('calon-warga-consultation-form');
-  const cwProgramSelect = document.getElementById('cw-program') as HTMLSelectElement | null;
-  const lembagaForm = document.getElementById('lembaga-consultation-form');
+  const form = document.getElementById('registration-wizard-form') as HTMLFormElement | null;
+  const errorBanner = document.getElementById('reg-error-banner');
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-step-panel]'));
+  const circles = Array.from(document.querySelectorAll<HTMLElement>('[data-stepper-circle]'));
+  const labels = Array.from(document.querySelectorAll<HTMLElement>('[data-stepper-label]'));
+  const lines = Array.from(document.querySelectorAll<HTMLElement>('[data-stepper-line]'));
 
-  function updateRoleUI(selectedRole: string) {
-    const isExpanded = Boolean(selectedRole);
-    const isPersonalRole =
-      selectedRole === 'calon-warga-belajar' || selectedRole === 'orang-tua-wali';
-    const isLembaga = selectedRole === 'lembaga-mitra-alumni';
+  const roleCards = Array.from(document.querySelectorAll<HTMLLabelElement>('[data-role-card]'));
+  const genderPills = Array.from(document.querySelectorAll<HTMLLabelElement>('[data-gender-pill]'));
+  const step1PersonalFields = document.getElementById('step1-personal-fields');
+  const step1LembagaFields = document.getElementById('step1-lembaga-fields');
+  const step2PersonalFields = document.getElementById('step2-personal-fields');
+  const step2LembagaFields = document.getElementById('step2-lembaga-fields');
+  const sumStep1Personal = document.getElementById('sum-step1-personal');
+  const sumStep1Lembaga = document.getElementById('sum-step1-lembaga');
+  const sumStep2Personal = document.getElementById('sum-step2-personal');
+  const sumStep2Lembaga = document.getElementById('sum-step2-lembaga');
+  const stepHeadingEl = document.getElementById('reg-step-heading');
+  const stepSubheadingEl = document.getElementById('reg-step-subheading');
 
-    wrapper?.classList.toggle('max-w-[640px]', isExpanded);
-    wrapper?.classList.toggle('max-w-[540px]', !isExpanded);
+  const dropzone = document.getElementById('reg-dropzone');
+  const fileInput = document.getElementById('reg-doc-upload') as HTMLInputElement | null;
+  const filePreview = document.getElementById('reg-file-preview');
+  const fileNameEl = document.getElementById('reg-file-name');
+  const fileClearBtn = document.getElementById('reg-file-clear');
 
-    step1Badge?.classList.toggle('hidden', !isExpanded);
-    step1Prefix?.classList.toggle('hidden', isExpanded);
+  const STEP_META: Record<number, { prefix: string; accent: string; sub: string }> = {
+    1: {
+      prefix: 'Pendaftaran ',
+      accent: 'Peserta Didik',
+      sub: 'Isi formulir berikut dengan data yang benar dan lengkap.',
+    },
+    2: {
+      prefix: 'Riwayat & ',
+      accent: 'Pilihan Pendidikan',
+      sub: 'Lengkapi informasi latar belakang pendidikan terakhir dan program yang ingin Anda tuju.',
+    },
+    3: {
+      prefix: 'Konfirmasi & ',
+      accent: 'Ringkasan Data',
+      sub: 'Periksa kembali data diri dan pilihan pendidikan Anda sebelum mengirim pendaftaran resmi.',
+    },
+  };
 
-    if (roleGroup) {
-      roleGroup.classList.toggle('space-y-3', !isExpanded);
-      roleGroup.classList.toggle('grid', isExpanded);
-      roleGroup.classList.toggle('grid-cols-1', isExpanded);
-      roleGroup.classList.toggle('sm:grid-cols-3', isExpanded);
-      roleGroup.classList.toggle('gap-3', isExpanded);
-    }
+  let currentStep = 1;
+  let isLembagaRole = false;
 
-    for (const item of roleCards) {
-      const input = item.querySelector<HTMLInputElement>('input[type="radio"]');
-      const iconBox = item.querySelector<HTMLElement>('[data-role-icon]');
-      const radioDot = item.querySelector<HTMLElement>('[data-role-radio-dot]');
-      const radioInner = item.querySelector<HTMLElement>('[data-role-radio-inner]');
-      const isChecked = Boolean(input?.checked);
-
-      if (iconBox) {
-        iconBox.classList.toggle('w-8', isExpanded);
-        iconBox.classList.toggle('h-8', isExpanded);
-        iconBox.classList.toggle('w-10', !isExpanded);
-        iconBox.classList.toggle('h-10', !isExpanded);
-      }
-
-      if (radioDot) {
-        radioDot.classList.toggle('hidden', !isExpanded);
-        radioDot.classList.toggle('inline-flex', isExpanded);
-        radioDot.classList.toggle('border-[#0F2537]', isExpanded && isChecked);
-        radioDot.classList.toggle('bg-[#0F2537]', isExpanded && isChecked);
-        radioDot.classList.toggle('border-[#CBD5E1]', isExpanded && !isChecked);
-        radioDot.classList.toggle('bg-white', isExpanded && !isChecked);
-      }
-
-      if (radioInner) {
-        radioInner.classList.toggle('hidden', !(isExpanded && isChecked));
-      }
-
-      if (isExpanded) {
-        item.classList.remove('border-[#E9A820]', 'bg-[#FFFDF7]', 'ring-2', 'ring-[#E9A820]/25', 'gap-3.5');
-        item.classList.add('gap-2.5', 'p-3');
-        item.classList.toggle('items-start', true);
-        item.classList.toggle('items-center', false);
-        item.classList.toggle('px-4', false);
-        item.classList.toggle('py-3.5', false);
-        item.classList.toggle('border-[#0F2537]', isChecked);
-        item.classList.toggle('ring-1', isChecked);
-        item.classList.toggle('ring-[#0F2537]', isChecked);
-        item.classList.toggle('bg-[#F8FAFC]', isChecked);
-        item.classList.toggle('border-[#E2E8F0]', !isChecked);
-        item.classList.toggle('bg-white', !isChecked);
-      } else {
-        item.classList.remove('border-[#0F2537]', 'ring-1', 'ring-[#0F2537]', 'bg-[#F8FAFC]', 'items-start', 'p-3', 'gap-2.5');
-        item.classList.add('items-center', 'gap-3.5', 'px-4', 'py-3.5');
-        item.classList.toggle('border-[#E9A820]', isChecked);
-        item.classList.toggle('bg-[#FFFDF7]', isChecked);
-        item.classList.toggle('ring-2', isChecked);
-        item.classList.toggle('ring-[#E9A820]/25', isChecked);
-        item.classList.toggle('border-[#E2E8F0]', !isChecked);
-        item.classList.toggle('bg-white', !isChecked);
-      }
-    }
-
-    calonWargaForm?.classList.toggle('hidden', !isPersonalRole);
-    if (calonWargaForm && isPersonalRole) {
-      calonWargaForm.dataset.selectedRole = selectedRole;
-      if (cwProgramSelect) {
-        cwProgramSelect.value = selectedRole === 'calon-warga-belajar' ? 'Paket A (SD)' : '';
-      }
-    }
-    lembagaForm?.classList.toggle('hidden', !isLembaga);
+  function setContainerDisabled(container: HTMLElement | null, disabled: boolean) {
+    if (!container) return;
+    container
+      .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')
+      .forEach((el) => {
+        el.disabled = disabled;
+      });
   }
+
+  function syncRoleCards() {
+    for (const card of roleCards) {
+      const radio = card.querySelector<HTMLInputElement>('input[type="radio"]');
+      const dot = card.querySelector<HTMLElement>('[data-role-dot]');
+      const dotInner = card.querySelector<HTMLElement>('[data-role-dot-inner]');
+      const checked = Boolean(radio?.checked);
+
+      card.classList.toggle('border-[#0B2239]', checked);
+      card.classList.toggle('ring-1', checked);
+      card.classList.toggle('ring-[#0B2239]', checked);
+      card.classList.toggle('border-slate-200', !checked);
+
+      if (dot) {
+        dot.classList.toggle('border-[#0B2239]', checked);
+        dot.classList.toggle('bg-[#0B2239]', checked);
+        dot.classList.toggle('border-slate-300', !checked);
+        dot.classList.toggle('bg-white', !checked);
+      }
+
+      if (dotInner) {
+        dotInner.classList.toggle('block', checked);
+        dotInner.classList.toggle('hidden', !checked);
+      }
+
+      if (checked && radio) {
+        isLembagaRole = radio.dataset.roleId === 'lembaga-mitra-alumni';
+
+        step1PersonalFields?.classList.toggle('hidden', isLembagaRole);
+        step1LembagaFields?.classList.toggle('hidden', !isLembagaRole);
+        step2PersonalFields?.classList.toggle('hidden', isLembagaRole);
+        step2LembagaFields?.classList.toggle('hidden', !isLembagaRole);
+
+        setContainerDisabled(step1PersonalFields, isLembagaRole);
+        setContainerDisabled(step1LembagaFields, !isLembagaRole);
+        setContainerDisabled(step2PersonalFields, isLembagaRole);
+        setContainerDisabled(step2LembagaFields, !isLembagaRole);
+      }
+    }
+    errorBanner?.classList.add('hidden');
+  }
+
+  function syncGenderPills() {
+    for (const pill of genderPills) {
+      const radio = pill.querySelector<HTMLInputElement>('input[type="radio"]');
+      const checkBox = pill.querySelector<HTMLElement>('[data-gender-check]');
+      const checked = Boolean(radio?.checked);
+
+      pill.classList.toggle('border-[#2563EB]', checked);
+      pill.classList.toggle('bg-blue-50/70', checked);
+      pill.classList.toggle('text-[#0F2537]', checked);
+      pill.classList.toggle('border-slate-200', !checked);
+      pill.classList.toggle('bg-white', !checked);
+      pill.classList.toggle('text-slate-600', !checked);
+
+      if (checkBox) {
+        if (checked) {
+          checkBox.className = 'w-4 h-4 rounded-full bg-[#2563EB] text-white inline-flex items-center justify-center shrink-0';
+          checkBox.innerHTML = '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>';
+        } else {
+          checkBox.className = 'w-4 h-4 rounded-full border border-slate-300 bg-white inline-flex items-center justify-center shrink-0';
+          checkBox.innerHTML = '';
+        }
+      }
+    }
+  }
+
+  function updateStepper(step: number) {
+    currentStep = step;
+
+    panels.forEach((panel) => {
+      const panelStep = Number(panel.dataset.stepPanel);
+      panel.classList.toggle('hidden', panelStep !== step);
+    });
+
+    circles.forEach((circle) => {
+      const s = Number(circle.dataset.stepperCircle);
+      const isDone = s < step;
+      const isActive = s === step;
+
+      circle.classList.remove(
+        'bg-[#0B2239]', 'bg-[#2563EB]', 'bg-white', 'text-white', 'text-slate-400', 'border', 'border-slate-300',
+      );
+
+      if (isDone) {
+        circle.classList.add('bg-[#2563EB]', 'text-white');
+        circle.innerHTML = '&#10003;';
+      } else if (isActive) {
+        circle.classList.add('bg-[#0B2239]', 'text-white');
+        circle.textContent = String(s);
+      } else {
+        circle.classList.add('border', 'border-slate-300', 'bg-white', 'text-slate-400');
+        circle.textContent = String(s);
+      }
+    });
+
+    labels.forEach((lbl) => {
+      const s = Number(lbl.dataset.stepperLabel);
+      const activeOrDone = s <= step;
+      lbl.classList.toggle('font-bold', activeOrDone);
+      lbl.classList.toggle('text-[#0F2537]', activeOrDone);
+      lbl.classList.toggle('font-medium', !activeOrDone);
+      lbl.classList.toggle('text-slate-400', !activeOrDone);
+    });
+
+    lines.forEach((line) => {
+      const s = Number(line.dataset.stepperLine);
+      const isDone = s < step;
+      line.classList.toggle('bg-[#2563EB]', isDone);
+      line.classList.toggle('bg-slate-200', !isDone);
+    });
+
+    const meta = STEP_META[step];
+    if (meta && stepHeadingEl && stepSubheadingEl) {
+      stepHeadingEl.innerHTML = `${meta.prefix}<span class="text-[#2563EB]">${meta.accent}</span>`;
+      stepSubheadingEl.textContent = meta.sub;
+    }
+
+    if (step === 3) {
+      populateSummary();
+    }
+
+    errorBanner?.classList.add('hidden');
+  }
+
+  function validateStep(step: number): boolean {
+    const activePanel = panels.find((p) => Number(p.dataset.stepPanel) === step);
+    if (!activePanel) return true;
+
+    const fields = Array.from(
+      activePanel.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea'),
+    );
+
+    let firstInvalid: HTMLElement | null = null;
+
+    for (const field of fields) {
+      if (field.type === 'radio' || field.disabled) continue;
+      const isValid = field.checkValidity();
+      field.classList.toggle('!border-[#DC2626]', !isValid);
+      if (!isValid && !firstInvalid) {
+        firstInvalid = field;
+      }
+    }
+
+    if (firstInvalid) {
+      errorBanner?.classList.remove('hidden');
+      firstInvalid.focus({ preventScroll: true });
+      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+
+    errorBanner?.classList.add('hidden');
+    return true;
+  }
+
+  function setSummaryText(id: string, text: string) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function populateSummary() {
+    if (!form) return;
+    const fd = new FormData(form);
+
+    sumStep1Personal?.classList.toggle('hidden', isLembagaRole);
+    sumStep1Lembaga?.classList.toggle('hidden', !isLembagaRole);
+    sumStep2Personal?.classList.toggle('hidden', isLembagaRole);
+    sumStep2Lembaga?.classList.toggle('hidden', !isLembagaRole);
+
+    if (isLembagaRole) {
+      setSummaryText('sum-lembaga-sender', String(fd.get('lembaga_sender') || '-'));
+      setSummaryText('sum-lembaga-wa', String(fd.get('lembaga_wa') || '-'));
+      setSummaryText('sum-lembaga-position', String(fd.get('lembaga_position') || '-'));
+      setSummaryText('sum-lembaga-org', String(fd.get('org_name') || '-'));
+      setSummaryText('sum-lembaga-address', String(fd.get('lembaga_address') || '-'));
+
+      setSummaryText('sum-program', String(fd.get('lembaga_program') || 'Semua Program (Paket A / B / C)'));
+      setSummaryText('sum-lembaga-purpose', String(fd.get('purpose') || '-'));
+      setSummaryText('sum-lembaga-notes', String(fd.get('lembaga_notes') || '-'));
+    } else {
+      const genderVal = String(fd.get('gender') || '-');
+      const genderPrefix = genderVal === 'Perempuan' ? '♀ ' : genderVal === 'Laki-laki' ? '♂ ' : '';
+      const waVal = String(fd.get('whatsapp') || '-');
+      const parentWaVal = String(fd.get('parent_whatsapp') || '').trim();
+      const specialNeeds = String(fd.get('special_needs') || 'Tidak ada');
+      const supportNotes = String(fd.get('support_notes') || '').trim();
+
+      setSummaryText('sum-fullname', String(fd.get('fullname') || '-'));
+      setSummaryText('sum-nik', String(fd.get('nik') || '-'));
+      setSummaryText('sum-ttl', `${fd.get('birthplace') || '-'}, ${fd.get('birthdate') || '-'}`);
+      setSummaryText('sum-gender', `${genderPrefix}${genderVal}`);
+      setSummaryText('sum-wa', waVal);
+      setSummaryText('sum-email', String(fd.get('email') || '').trim() || '-');
+      setSummaryText('sum-parent-name', String(fd.get('parent_name') || '-'));
+      setSummaryText('sum-parent-wa', parentWaVal || '-');
+      setSummaryText('sum-address', String(fd.get('address') || '-'));
+      setSummaryText(
+        'sum-special-needs',
+        supportNotes ? `${specialNeeds} (${supportNotes})` : specialNeeds,
+      );
+
+      setSummaryText('sum-program', String(fd.get('program') || '-'));
+      setSummaryText('sum-last-edu', String(fd.get('last_education') || '-'));
+      setSummaryText('sum-prev-school', String(fd.get('prev_school') || '-'));
+      setSummaryText('sum-grad-year', String(fd.get('grad_year') || '-'));
+      setSummaryText('sum-reason', String(fd.get('learning_reason') || '-'));
+    }
+
+    const uploadedFile = fileInput?.files?.[0];
+    const sumFileName = document.getElementById('sum-file-name');
+    const sumFileMeta = document.getElementById('sum-file-meta');
+    const sumFileBadge = document.getElementById('sum-file-badge');
+
+    if (uploadedFile && sumFileName && sumFileMeta && sumFileBadge) {
+      const sizeText =
+        uploadedFile.size >= 1024 * 1024
+          ? `${(uploadedFile.size / (1024 * 1024)).toFixed(1)} MB`
+          : `${Math.max(1, Math.round(uploadedFile.size / 1024))} KB`;
+      sumFileName.textContent = uploadedFile.name;
+      sumFileMeta.textContent = `${sizeText} • Terunggah Lengkap`;
+      sumFileBadge.className =
+        'shrink-0 inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10.5px] font-bold px-2.5 py-1 rounded-full';
+      sumFileBadge.innerHTML = '&#10003; Valid';
+    } else if (sumFileName && sumFileMeta && sumFileBadge) {
+      sumFileName.textContent = 'Belum ada dokumen diunggah';
+      sumFileMeta.textContent = 'Dapat dikirim menyusul via WhatsApp';
+      sumFileBadge.className =
+        'shrink-0 inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 text-[10.5px] font-bold px-2.5 py-1 rounded-full';
+      sumFileBadge.textContent = 'Menyusul';
+    }
+  }
+
+  function handleSelectedFile(file: File | undefined) {
+    if (!file || !filePreview || !fileNameEl) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ukuran file maksimal 5MB.');
+      if (fileInput) fileInput.value = '';
+      return;
+    }
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    fileNameEl.textContent = `${file.name} (${sizeKb} KB)`;
+    filePreview.classList.remove('hidden');
+  }
+
+  dropzone?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement)?.closest('#reg-file-clear')) return;
+    fileInput?.click();
+  });
+
+  dropzone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('border-[#2563EB]', 'bg-blue-50/50');
+  });
+
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList.remove('border-[#2563EB]', 'bg-blue-50/50');
+  });
+
+  dropzone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('border-[#2563EB]', 'bg-blue-50/50');
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0 && fileInput) {
+      fileInput.files = files;
+      handleSelectedFile(files[0]);
+    }
+  });
+
+  fileInput?.addEventListener('change', () => {
+    handleSelectedFile(fileInput.files?.[0]);
+  });
+
+  fileClearBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (fileInput) fileInput.value = '';
+    filePreview?.classList.add('hidden');
+  });
 
   for (const card of roleCards) {
     const radio = card.querySelector<HTMLInputElement>('input[type="radio"]');
-    radio?.addEventListener('change', () => {
-      updateRoleUI(radio.value);
-    });
+    radio?.addEventListener('change', syncRoleCards);
   }
+
+  for (const pill of genderPills) {
+    const radio = pill.querySelector<HTMLInputElement>('input[type="radio"]');
+    radio?.addEventListener('change', syncGenderPills);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-next-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!validateStep(currentStep)) return;
+      const nextStep = Number(btn.dataset.nextStep || currentStep + 1);
+      updateStepper(nextStep);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-prev-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prevStep = Number(btn.dataset.prevStep || currentStep - 1);
+      updateStepper(prevStep);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-jump-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetStep = Number(btn.dataset.jumpStep || 1);
+      updateStepper(targetStep);
+    });
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!validateStep(3)) return;
+
+    const fd = new FormData(form);
+    const waNumber = form.dataset.waNumber ?? '6285722459994';
+    const message = isLembagaRole
+      ? [
+          '*Pendaftaran Lembaga / Mitra / Alumni PKBM*',
+          `Kategori: ${fd.get('role') || '-'}`,
+          `Nama Pengirim: ${fd.get('lembaga_sender') || '-'}`,
+          `No. WhatsApp: ${fd.get('lembaga_wa') || '-'}`,
+          `Jabatan: ${fd.get('lembaga_position') || '-'}`,
+          `Nama Lembaga: ${fd.get('org_name') || '-'}`,
+          `Alamat Lembaga: ${fd.get('lembaga_address') || '-'}`,
+          `Keperluan: ${fd.get('purpose') || '-'}`,
+          `Program Terkait: ${fd.get('lembaga_program') || '-'}`,
+          `Detail Kebutuhan: ${fd.get('lembaga_notes') || '-'}`,
+        ].join('\n')
+      : [
+          '*Pendaftaran Peserta Didik PKBM*',
+          `Kategori: ${fd.get('role') || '-'}`,
+          `Nama: ${fd.get('fullname') || '-'}`,
+          `NIK: ${fd.get('nik') || '-'}`,
+          `TTL: ${fd.get('birthplace') || '-'}, ${fd.get('birthdate') || '-'}`,
+          `Jenis Kelamin: ${fd.get('gender') || '-'}`,
+          `No. WhatsApp: ${fd.get('whatsapp') || '-'}`,
+          `Alamat: ${fd.get('address') || '-'}`,
+          `Orang Tua/Wali: ${fd.get('parent_name') || '-'}`,
+          `Program Paket: ${fd.get('program') || '-'}`,
+          `Sekolah Asal: ${fd.get('prev_school') || '-'}`,
+          `Tahun Lulus/Terakhir: ${fd.get('grad_year') || '-'}`,
+          `Pendidikan Terakhir: ${fd.get('last_education') || '-'}`,
+          `No. Ijazah/SKL: ${fd.get('diploma_no') || '-'}`,
+          `Alasan/Kebutuhan: ${fd.get('learning_reason') || '-'}`,
+        ].join('\n');
+
+    window.open(
+      `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  });
+
+  syncRoleCards();
+  syncGenderPills();
 </script>
