@@ -17,7 +17,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,6 +26,11 @@ const {
     <title>{title}</title>
   </head>
   <body class="bg-[#F5F7F9] text-[#102F4D] min-h-screen flex flex-col antialiased overflow-x-clip selection:bg-[#E9A820]/25 selection:text-[#102F4D]">
+    <div
+      id="scroll-progress-bar"
+      aria-hidden="true"
+      class="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-amber-400 via-[#e5a823] to-sky-400 origin-left scale-x-0 z-[60] pointer-events-none"
+    ></div>
     {!hideChrome && <Header />}
 
     <main class="flex-1">
@@ -33,5 +38,8 @@ const {
     </main>
 
     {!hideChrome && <Footer />}
+    <script>
+      import '../scripts/animations';
+    </script>
   </body>
 </html>
