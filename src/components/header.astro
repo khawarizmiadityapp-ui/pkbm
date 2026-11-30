@@ -16,6 +16,8 @@ interface Props {
   brandName?: string;
   tagline?: string;
   navLinks?: NavItem[];
+  loginLabel?: string;
+  loginHref?: string;
 }
 
 const {
@@ -65,15 +67,15 @@ const {
     },
     { label: "Blog", href: "/blog" },
     { label: "Agenda", href: "/agenda" },
-    { label: "Kontak", href: "/kontak" },
   ],
+  loginLabel = "Login",
+  loginHref = "/login",
 } = Astro.props;
 
-const mainLinks = navLinks.filter((item) => item.label.toLowerCase() !== "kontak");
-const contactLink = navLinks.find((item) => item.label.toLowerCase() === "kontak") ?? {
-  label: "Kontak",
-  href: "/kontak",
-};
+const mainLinks = navLinks.filter((item) => {
+  const lower = item.label.toLowerCase();
+  return lower !== "kontak" && lower !== "login";
+});
 
 const currentPath = Astro.url.pathname;
 
@@ -250,10 +252,10 @@ function isRouteActive(item: NavItem): boolean {
 
   <div class="flex items-center gap-2.5">
     <a
-      href={contactLink.href}
+      href={loginHref}
       class="inline-flex items-center justify-center bg-[#F5A623] hover:bg-[#E59615] active:scale-95 text-white font-semibold text-sm px-6 py-2 rounded-lg shadow-xs transition-all"
     >
-      {contactLink.label}
+      {loginLabel}
     </a>
 
     <button

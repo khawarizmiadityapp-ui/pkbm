@@ -50,39 +50,155 @@ function initScrollProgress() {
   scroll(animate(bar, { scaleX: [0, 1] }, { ease: 'linear' }));
 }
 
-function initHeroAnimations() {
+function playHeroTextTimeline(replayOnly = false) {
+  const heroWords = document.querySelectorAll<HTMLElement>('[data-hero-word]');
+  const heroDescWords = document.querySelectorAll<HTMLElement>('[data-hero-desc-word]');
   const heroItems = document.querySelectorAll<HTMLElement>('[data-hero-stagger]');
+  const heroBadges = document.querySelectorAll<HTMLElement>('[data-hero-badge]');
+  const heroControls = document.querySelector<HTMLElement>('[data-hero-controls]');
   const heroStats = document.querySelector<HTMLElement>('[data-hero-stats]');
 
-  if (heroItems.length > 0) {
-    gsap.fromTo(
-      heroItems,
-      { y: 28, opacity: 0 },
+  gsap.killTweensOf([heroWords, heroDescWords]);
+
+  const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+  if (heroWords.length > 0) {
+    tl.fromTo(
+      heroWords,
+      { yPercent: 115, opacity: 0 },
       {
-        y: 0,
+        yPercent: 0,
         opacity: 1,
         duration: 0.85,
-        stagger: 0.1,
-        ease: 'power3.out',
+        stagger: 0.065,
         clearProps: 'transform',
       },
     );
   }
 
-  if (heroStats) {
-    gsap.fromTo(
-      heroStats,
-      { y: 32, opacity: 0, scale: 0.98 },
+  if (heroDescWords.length > 0) {
+    tl.fromTo(
+      heroDescWords,
+      { yPercent: 100, opacity: 0 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.65,
+        stagger: 0.025,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      },
+      heroWords.length > 0 ? '-=0.5' : 0,
+    );
+  }
+
+  if (replayOnly) return tl;
+
+  if (heroItems.length > 0) {
+    tl.fromTo(
+      heroItems,
+      { y: 26, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      },
+      '-=0.45',
+    );
+  }
+
+  if (heroBadges.length > 0) {
+    tl.fromTo(
+      heroBadges,
+      { y: 16, opacity: 0, scale: 0.92 },
       {
         y: 0,
         opacity: 1,
         scale: 1,
-        duration: 0.9,
-        delay: 0.35,
+        duration: 0.55,
+        stagger: 0.08,
+        ease: 'back.out(1.6)',
+        clearProps: 'transform',
+      },
+      '-=0.4',
+    );
+  }
+
+  if (heroControls) {
+    tl.fromTo(
+      heroControls,
+      { y: 18, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.65,
         ease: 'power3.out',
         clearProps: 'transform',
       },
+      '-=0.35',
     );
+  }
+
+  if (heroStats) {
+    tl.fromTo(
+      heroStats,
+      { y: 36, opacity: 0, scale: 0.97 },
+      {
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.85,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      },
+      '-=0.45',
+    );
+  }
+
+  return tl;
+}
+
+function initHeroAnimations() {
+  const heroEmblem = document.querySelector<HTMLElement>('[data-hero-emblem]');
+  const heroContent = document.querySelector<HTMLElement>('[data-hero-content]');
+  const heroSection = heroContent?.closest('section') ?? null;
+
+  playHeroTextTimeline(false);
+
+  window.addEventListener('pkbm:hero-text-replay', () => {
+    playHeroTextTimeline(true);
+  });
+
+  if (heroEmblem) {
+    gsap.fromTo(
+      heroEmblem,
+      { scale: 0.85, opacity: 0 },
+      { scale: 1, opacity: 0.14, duration: 1.2, ease: 'power2.out' },
+    );
+    gsap.to(heroEmblem, {
+      rotation: 360,
+      duration: 90,
+      repeat: -1,
+      ease: 'none',
+    });
+  }
+
+  // Multi-layer scroll parallax on hero foreground
+  if (heroContent && heroSection) {
+    gsap.to(heroContent, {
+      y: 42,
+      opacity: 0.3,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: heroSection,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
   }
 }
 
