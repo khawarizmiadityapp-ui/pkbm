@@ -91,6 +91,7 @@ const faqs: FaqItem[] = [
   const faqItems = Array.from(
     document.querySelectorAll<HTMLDetailsElement>('[data-faq-item]'),
   );
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const animations = new WeakMap<HTMLDetailsElement, Animation>();
   const closingState = new WeakMap<HTMLDetailsElement, boolean>();
 
@@ -103,6 +104,10 @@ const faqs: FaqItem[] = [
   }
 
   function shrinkItem(details: HTMLDetailsElement) {
+    if (prefersReducedMotion) {
+      details.open = false;
+      return;
+    }
     const summary = details.querySelector<HTMLElement>('[data-faq-summary]');
     const content = details.querySelector<HTMLElement>('[data-faq-content]');
     if (!summary || !details.open) return;
@@ -146,6 +151,10 @@ const faqs: FaqItem[] = [
   }
 
   function expandItem(details: HTMLDetailsElement) {
+    if (prefersReducedMotion) {
+      details.open = true;
+      return;
+    }
     const summary = details.querySelector<HTMLElement>('[data-faq-summary]');
     const content = details.querySelector<HTMLElement>('[data-faq-content]');
     if (!summary) return;
