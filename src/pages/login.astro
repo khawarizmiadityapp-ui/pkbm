@@ -1,0 +1,387 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { WHATSAPP_NUMBER } from '../data/contact';
+
+const resetWaMessage = encodeURIComponent(
+  'Halo Admin PKBM, saya lupa kata sandi akun Ruang Belajar saya. Mohon bantuannya untuk reset kata sandi.',
+);
+---
+
+<MainLayout
+  title="Masuk ke Ruang Belajar | PKBM"
+  description="Masuk ke akun Ruang Belajar PKBM untuk mengakses materi pembelajaran, jadwal, dan informasi akademik."
+  hideChrome={true}
+>
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
+    <!-- Left Visual Panel -->
+    <aside
+      class="relative hidden lg:flex flex-col items-center justify-center overflow-hidden bg-[#081C32] p-12 select-none"
+      aria-hidden="true"
+    >
+      <!-- Subtle Perspective Grid Lines -->
+      <div class="login-grid-bg absolute -inset-12 opacity-30 pointer-events-none"></div>
+
+      <!-- Warm Corner Radial Glows (No heavy blur filter) -->
+      <div
+        class="absolute -top-24 -left-24 w-96 h-96 rounded-full pointer-events-none"
+        style="background: radial-gradient(circle, rgba(245, 158, 11, 0.55) 0%, rgba(245, 158, 11, 0.12) 45%, transparent 72%);"
+      ></div>
+      <div
+        class="absolute -bottom-24 -right-20 w-96 h-96 rounded-full pointer-events-none"
+        style="background: radial-gradient(circle, rgba(245, 158, 11, 0.50) 0%, rgba(245, 158, 11, 0.10) 45%, transparent 72%);"
+      ></div>
+
+      <!-- Flat Vector Student + Stacked Books + Trophy Illustration -->
+      <div data-gsap-reveal="up" class="relative z-10 w-full max-w-[360px]">
+        <svg viewBox="0 0 360 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-2xl">
+          <!-- Ground Shadow -->
+          <ellipse cx="180" cy="264" rx="115" ry="12" fill="#04101D" fill-opacity="0.55" />
+
+          <!-- Stacked Books Behind Student -->
+          <!-- Bottom Red Book -->
+          <rect x="66" y="200" width="222" height="32" rx="10" fill="#D92D4B" />
+          <rect x="84" y="205" width="186" height="22" rx="4" fill="#F8FAFC" />
+          <path d="M236 200h42a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-42v-32Z" fill="#B91C3B" />
+
+          <!-- Second Brown/Orange Book -->
+          <rect x="82" y="168" width="208" height="32" rx="8" fill="#8C5332" />
+          <rect x="96" y="173" width="180" height="22" rx="4" fill="#F1F5F9" />
+          <rect x="82" y="168" width="30" height="32" rx="6" fill="#6F3E22" />
+
+          <!-- Third Yellow Book -->
+          <rect x="58" y="138" width="210" height="30" rx="8" fill="#F5B82E" />
+          <rect x="74" y="143" width="176" height="20" rx="4" fill="#FFFBEB" />
+          <rect x="58" y="138" width="26" height="30" rx="6" fill="#D99816" />
+
+          <!-- Top Red Book -->
+          <rect x="88" y="106" width="194" height="32" rx="8" fill="#E13654" />
+          <rect x="104" y="111" width="164" height="22" rx="4" fill="#FFFFFF" />
+          <path d="M238 130v26l8-6 8 6v-26h-16Z" fill="#10B981" />
+
+          <!-- Gold Trophy #1 -->
+          <g transform="translate(212, 34)">
+            <path d="M16 14h42v16c0 13-9 23-21 23s-21-10-21-23V14Z" fill="#FBBF24" stroke="#F59E0B" stroke-width="2" />
+            <path d="M16 18H8c0 12 4 19 10 21" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <path d="M58 18h8c0 12-4 19-10 21" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <rect x="33" y="53" width="8" height="14" fill="#F59E0B" />
+            <rect x="23" y="67" width="28" height="6" rx="3" fill="#FBBF24" />
+            <text x="37" y="40" text-anchor="middle" fill="#B45309" font-size="18" font-weight="900" font-family="sans-serif">1</text>
+          </g>
+
+          <!-- Sitting Student -->
+          <!-- Crossed Legs -->
+          <path d="M126 232c14-14 40-16 54-8 14-8 40-6 54 8 6 6 2 18-10 18h-88c-12 0-16-12-10-18Z" fill="#1E293B" />
+          <!-- Shoes -->
+          <ellipse cx="122" cy="248" rx="16" ry="8" fill="#78350F" />
+          <rect x="106" y="251" width="32" height="5" rx="2.5" fill="#F8FAFC" />
+          <ellipse cx="238" cy="248" rx="16" ry="8" fill="#78350F" />
+          <rect x="222" y="251" width="32" height="5" rx="2.5" fill="#F8FAFC" />
+
+          <!-- Orange Shirt Torso -->
+          <path d="M148 164c0-14 14-24 32-24s32 10 32 24v64h-64v-64Z" fill="#F97316" />
+          <path d="M165 142h30l-15 18-15-18Z" fill="#FED7AA" />
+
+          <!-- Head & Neck -->
+          <rect x="171" y="132" width="18" height="16" rx="6" fill="#FDBA8C" />
+          <circle cx="180" cy="112" r="22" fill="#FDBA8C" />
+          <!-- Hair & Ears -->
+          <circle cx="158" cy="112" r="5" fill="#FDBA8C" />
+          <circle cx="202" cy="112" r="5" fill="#FDBA8C" />
+          <path d="M160 105c4-14 36-14 40 0-8-5-32-5-40 0Z" fill="#451A03" />
+          <!-- Face -->
+          <circle cx="172" cy="112" r="2" fill="#1E293B" />
+          <circle cx="188" cy="112" r="2" fill="#1E293B" />
+          <path d="M174 121c3 3 9 3 12 0" stroke="#9A3412" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Graduation Cap -->
+          <path d="M180 76 144 90l36 14 36-14-36-14Z" fill="#1E293B" />
+          <path d="M160 96v10c0 5 9 9 20 9s20-4 20-9V96l-20 8-20-8Z" fill="#334155" />
+          <path d="M150 92v20" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="150" cy="114" r="3.5" fill="#FBBF24" />
+
+          <!-- Open Blue Book Held in Front -->
+          <path d="M114 168l66 10v56l-62-12-4-54Z" fill="#2563EB" stroke="#93C5FD" stroke-width="2" />
+          <path d="M246 168l-66 10v56l62-12 4-54Z" fill="#1D4ED8" stroke="#93C5FD" stroke-width="2" />
+          <line x1="180" y1="178" x2="180" y2="234" stroke="#DBEAFE" stroke-width="2" />
+
+          <!-- Hands Holding Book -->
+          <circle cx="116" cy="196" r="8" fill="#FDBA8C" />
+          <circle cx="244" cy="196" r="8" fill="#FDBA8C" />
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Right Login Form Panel -->
+    <section
+      class="relative flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16 bg-white"
+      aria-label="Form Masuk Ruang Belajar"
+    >
+      <!-- Top Right Back Link -->
+      <div class="flex items-center justify-end">
+        <a
+          href="/"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0B1628] transition-colors"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span>Kembali ke Beranda</span>
+        </a>
+      </div>
+
+      <!-- Centered Form Container -->
+      <div data-gsap-reveal="up" class="w-full max-w-[400px] mx-auto my-auto py-8">
+        <!-- Brand Mark -->
+        <div class="flex flex-col items-center mb-9">
+          <a href="/" class="inline-flex items-center gap-3 group">
+            <div class="w-12 h-12 rounded-2xl bg-[#F5BA28] flex items-center justify-center text-[#0B1628] shadow-md shadow-[#F5BA28]/25 group-hover:scale-105 transition-transform">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-7 h-7"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path>
+                <path d="M22 10v6"></path>
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <span class="block font-black text-2xl text-[#0B1628] tracking-wide">PKBM</span>
+              <span class="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Ruang Belajar</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Heading -->
+        <div>
+          <h1 class="text-2xl sm:text-[26px] font-extrabold text-[#0B1628] tracking-tight">
+            Masuk ke Ruang Belajar
+          </h1>
+          <p class="mt-1.5 text-xs sm:text-[13px] text-slate-500 leading-relaxed">
+            Masukkan email dan kata sandi yang Anda buat untuk masuk ke akun Anda.
+          </p>
+        </div>
+
+        <!-- Status / Error Alert -->
+        <div
+          id="login-alert"
+          role="alert"
+          class="hidden mt-5 rounded-xl px-4 py-3 text-xs font-medium leading-relaxed"
+        ></div>
+
+        <!-- Login Form -->
+        <form id="login-form" novalidate class="mt-6 space-y-4">
+          <!-- Gmail / Email -->
+          <div>
+            <label for="login-email" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+              GMAIL
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <input
+                id="login-email"
+                name="email"
+                type="text"
+                autocomplete="username"
+                required
+                placeholder="Contoh: 19827364... atau nama@pkbm.id"
+                class="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-4 text-xs sm:text-[13px] text-[#0B1628] placeholder:text-slate-400 focus:outline-none focus:border-[#0B1628] focus:ring-2 focus:ring-[#0B1628]/10 transition-colors"
+              />
+            </div>
+          </div>
+
+          <!-- Kata Sandi -->
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <label for="login-password" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                KATA SANDI
+              </label>
+              <button
+                id="forgot-password-btn"
+                type="button"
+                class="text-[11px] font-semibold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
+              >
+                Lupa Kata Sandi?
+              </button>
+            </div>
+
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="••••••••••"
+                class="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-11 text-xs sm:text-[13px] text-[#0B1628] placeholder:text-slate-400 focus:outline-none focus:border-[#0B1628] focus:ring-2 focus:ring-[#0B1628]/10 transition-colors"
+              />
+              <button
+                id="toggle-password-btn"
+                type="button"
+                aria-label="Tampilkan kata sandi"
+                aria-pressed="false"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 transition-colors cursor-pointer"
+              >
+                <svg id="eye-open-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg id="eye-closed-icon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Forgot Password Inline Notice -->
+          <div
+            id="forgot-password-box"
+            class="hidden rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2.5 text-[11.5px] text-slate-700 leading-relaxed"
+          >
+            Untuk reset kata sandi akun Ruang Belajar, silakan hubungi admin PKBM melalui
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${resetWaMessage}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-bold text-[#2563EB] hover:underline"
+            >
+              WhatsApp Admin
+            </a>.
+          </div>
+
+          <!-- Remember Me -->
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none pt-0.5">
+            <input
+              id="login-remember"
+              name="remember"
+              type="checkbox"
+              class="w-4 h-4 rounded border-slate-300 accent-[#0B1628] cursor-pointer"
+            />
+            <span class="text-xs text-slate-600">Ingat saya di perangkat ini</span>
+          </label>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            data-motion-button
+            class="mt-2 w-full inline-flex items-center justify-center gap-2 bg-[#0B1628] hover:bg-[#142542] text-white font-bold text-xs sm:text-sm py-3.5 px-6 rounded-xl shadow-md shadow-[#0B1628]/15 transition-colors cursor-pointer"
+          >
+            <span>Masuk ke Ruang Belajar</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative my-6 flex items-center justify-center">
+          <div class="w-full border-t border-slate-200"></div>
+          <span class="bg-white px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+            Atau
+          </span>
+          <div class="w-full border-t border-slate-200"></div>
+        </div>
+
+        <!-- Register CTA Box -->
+        <a
+          href="/konsultasi"
+          class="block rounded-xl border border-slate-200/90 bg-slate-50/60 hover:bg-slate-100/70 hover:border-slate-300 px-4 py-4 text-center transition-colors group"
+        >
+          <p class="text-[11.5px] text-slate-500">
+            Belum terdaftar sebagai warga belajar di PKBM ini?
+          </p>
+          <p class="mt-1 text-xs font-extrabold text-[#0B1628] group-hover:text-[#2563EB] inline-flex items-center justify-center gap-1 transition-colors">
+            <span>Daftar Calon Warga Belajar Baru Sekarang</span>
+            <span class="group-hover:translate-x-0.5 transition-transform" aria-hidden="true">&rsaquo;</span>
+          </p>
+        </a>
+      </div>
+
+      <!-- Bottom Spacer / Subtle Copyright -->
+      <p class="text-center text-[11px] text-slate-400">
+        &copy; {new Date().getFullYear()} PKBM &mdash; Ruang Belajar Digital
+      </p>
+    </section>
+  </div>
+</MainLayout>
+
+<style>
+  .login-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    background-size: 96px 96px;
+    transform: rotate(-2deg);
+  }
+</style>
+
+<script>
+  const loginForm = document.getElementById('login-form') as HTMLFormElement | null;
+  const emailInput = document.getElementById('login-email') as HTMLInputElement | null;
+  const passwordInput = document.getElementById('login-password') as HTMLInputElement | null;
+  const toggleBtn = document.getElementById('toggle-password-btn');
+  const eyeOpen = document.getElementById('eye-open-icon');
+  const eyeClosed = document.getElementById('eye-closed-icon');
+  const forgotBtn = document.getElementById('forgot-password-btn');
+  const forgotBox = document.getElementById('forgot-password-box');
+  const alertBox = document.getElementById('login-alert');
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!passwordInput) return;
+    const showing = passwordInput.type === 'text';
+    passwordInput.type = showing ? 'password' : 'text';
+    toggleBtn.setAttribute('aria-pressed', String(!showing));
+    toggleBtn.setAttribute('aria-label', showing ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
+    eyeOpen?.classList.toggle('hidden', !showing);
+    eyeClosed?.classList.toggle('hidden', showing);
+  });
+
+  forgotBtn?.addEventListener('click', () => {
+    forgotBox?.classList.toggle('hidden');
+  });
+
+  function showAlert(message: string, variant: 'error' | 'info') {
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    alertBox.className =
+      variant === 'error'
+        ? 'mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 leading-relaxed'
+        : 'mt-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-medium text-[#0B1628] leading-relaxed';
+  }
+
+  loginForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const emailVal = emailInput?.value.trim() ?? '';
+    const passVal = passwordInput?.value.trim() ?? '';
+
+    emailInput?.classList.toggle('!border-[#DC2626]', !emailVal);
+    passwordInput?.classList.toggle('!border-[#DC2626]', !passVal);
+
+    if (!emailVal || !passVal) {
+      showAlert('Mohon masukkan email/ID dan kata sandi Anda terlebih dahulu.', 'error');
+      (!emailVal ? emailInput : passwordInput)?.focus();
+      return;
+    }
+
+    showAlert(
+      'Sistem autentikasi Ruang Belajar sedang dalam tahap integrasi. Hubungi admin PKBM jika membutuhkan akses akun.',
+      'info',
+    );
+  });
+</script>
