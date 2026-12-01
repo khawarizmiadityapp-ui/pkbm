@@ -826,72 +826,6 @@ const purposeOptions = [
             ></textarea>
           </div>
         </div>
-        </div>
-
-        <!-- Step 2 Lembaga Fields when Lembaga Role is selected -->
-        <div id="step2-lembaga-fields" class="hidden space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="reg-purpose" class="block text-xs font-bold text-[#0F2537]">
-                Keperluan Kerja Sama / Layanan <span class="text-[#DC2626]">*</span>
-              </label>
-              <div class="relative mt-1.5">
-                <select
-                  id="reg-purpose"
-                  name="purpose"
-                  required
-                  disabled
-                  class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-3.5 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
-                >
-                  {purposeOptions.map((opt) => (
-                    <option value={opt}>{opt}</option>
-                  ))}
-                </select>
-                <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </div>
-            </div>
-
-            <div>
-              <label for="reg-lembaga-program" class="block text-xs font-bold text-[#0F2537]">
-                Program Paket Terkait (Opsional)
-              </label>
-              <div class="relative mt-1.5">
-                <select
-                  id="reg-lembaga-program"
-                  name="lembaga_program"
-                  disabled
-                  class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-3.5 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
-                >
-                  <option value="Semua Program (Paket A / B / C)">Semua Program (Paket A / B / C)</option>
-                  {programOptions.map((opt) => (
-                    <option value={opt}>{opt}</option>
-                  ))}
-                </select>
-                <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label for="reg-lembaga-notes" class="block text-xs font-bold text-[#0F2537]">
-              Detail Kebutuhan / Rencana Kerja Sama <span class="text-[#DC2626]">*</span>
-            </label>
-            <textarea
-              id="reg-lembaga-notes"
-              name="lembaga_notes"
-              rows="3"
-              required
-              disabled
-              placeholder="Jelaskan keperluan, perkiraan jumlah peserta, atau rencana kerja sama..."
-              class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white p-3.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors resize-y"
-            ></textarea>
-          </div>
-        </div>
-
         <!-- Row 5: Unggah Dokumen Pendukung (Dropzone) -->
         <div class="pt-1">
           <label for="reg-doc-upload" class="block text-xs font-bold text-[#0F2537]">
@@ -933,6 +867,62 @@ const purposeOptions = [
               >
                 Hapus
               </button>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Step 2 Lembaga Fields when Lembaga Role is selected -->
+        <div id="step2-lembaga-fields" class="hidden space-y-5 min-h-[320px]">
+          <div class="max-w-xs">
+            <label for="reg-purpose" class="block text-xs font-bold text-[#0F2537]">
+              Tujuan Kerjasama / Kebutuhan Utama <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+              </span>
+              <select
+                id="reg-purpose"
+                name="purpose"
+                required
+                disabled
+                class="w-full h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-xs text-[#0F2537] focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors cursor-pointer"
+              >
+                <option value="" disabled selected>Pilih tujuan kerjasama</option>
+                {purposeOptions.map((opt) => (
+                  <option value={opt}>{opt}</option>
+                ))}
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-lembaga-notes" class="block text-xs font-bold text-[#0F2537]">
+              Catatan / Pesan Tambahan <span class="text-[#DC2626]">*</span>
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3 top-3 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <textarea
+                id="reg-lembaga-notes"
+                name="lembaga_notes"
+                rows="4"
+                required
+                disabled
+                placeholder="Tuliskan ringkasan kebutuhan, jumlah calon siswa jika ada, atau jadwal yang ingin diajukan."
+                class="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3.5 py-2.5 text-xs text-[#0F2537] placeholder:text-slate-400 focus:outline-none focus:border-[#0B2239] focus:ring-2 focus:ring-[#0B2239]/10 transition-colors resize-y"
+              ></textarea>
             </div>
           </div>
         </div>
@@ -1138,7 +1128,7 @@ const purposeOptions = [
           </dl>
 
           <!-- Uploaded Document Row -->
-          <div class="mt-4 pt-4 border-t border-slate-200/70">
+          <div id="sum-doc-wrapper" class="mt-4 pt-4 border-t border-slate-200/70">
             <span class="block text-[11px] text-slate-400 mb-2">Berkas Dokumen Terlampir</span>
 
             <div class="bg-white border border-slate-200/80 rounded-xl p-3 flex items-center justify-between gap-3">
@@ -1267,6 +1257,7 @@ const purposeOptions = [
   const sumStep1Lembaga = document.getElementById('sum-step1-lembaga');
   const sumStep2Personal = document.getElementById('sum-step2-personal');
   const sumStep2Lembaga = document.getElementById('sum-step2-lembaga');
+  const sumDocWrapper = document.getElementById('sum-doc-wrapper');
   const stepHeadingEl = document.getElementById('reg-step-heading');
   const stepSubheadingEl = document.getElementById('reg-step-subheading');
 
@@ -1473,6 +1464,7 @@ const purposeOptions = [
     sumStep1Lembaga?.classList.toggle('hidden', !isLembagaRole);
     sumStep2Personal?.classList.toggle('hidden', isLembagaRole);
     sumStep2Lembaga?.classList.toggle('hidden', !isLembagaRole);
+    sumDocWrapper?.classList.toggle('hidden', isLembagaRole);
 
     if (isLembagaRole) {
       setSummaryText('sum-lembaga-sender', String(fd.get('lembaga_sender') || '-'));
@@ -1481,7 +1473,7 @@ const purposeOptions = [
       setSummaryText('sum-lembaga-org', String(fd.get('org_name') || '-'));
       setSummaryText('sum-lembaga-address', String(fd.get('lembaga_address') || '-'));
 
-      setSummaryText('sum-program', String(fd.get('lembaga_program') || 'Semua Program (Paket A / B / C)'));
+      setSummaryText('sum-program', String(fd.get('purpose') || '-'));
       setSummaryText('sum-lembaga-purpose', String(fd.get('purpose') || '-'));
       setSummaryText('sum-lembaga-notes', String(fd.get('lembaga_notes') || '-'));
     } else {
@@ -1630,9 +1622,8 @@ const purposeOptions = [
           `Jabatan: ${fd.get('lembaga_position') || '-'}`,
           `Nama Lembaga: ${fd.get('org_name') || '-'}`,
           `Alamat Lembaga: ${fd.get('lembaga_address') || '-'}`,
-          `Keperluan: ${fd.get('purpose') || '-'}`,
-          `Program Terkait: ${fd.get('lembaga_program') || '-'}`,
-          `Detail Kebutuhan: ${fd.get('lembaga_notes') || '-'}`,
+          `Tujuan Kerjasama: ${fd.get('purpose') || '-'}`,
+          `Catatan / Pesan: ${fd.get('lembaga_notes') || '-'}`,
         ].join('\n')
       : [
           '*Pendaftaran Peserta Didik PKBM*',
