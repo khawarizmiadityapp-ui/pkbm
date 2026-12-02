@@ -41,100 +41,166 @@ const items: AtmosphereItem[] = [
 
 <section class="bg-white pb-16 pt-2" aria-labelledby="suasana-pkbm-heading">
   <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
-    <div data-gsap-reveal="up" class="mb-6">
-      <h2 id="suasana-pkbm-heading" class="text-2xl sm:text-3xl font-extrabold text-[#0F2537] tracking-tight">
-        Suasana PKBM
-      </h2>
-      <p class="mt-1 text-xs sm:text-[13px] text-slate-500">
-        Dokumentasi Suasana di PKBM
-      </p>
-    </div>
-
-    <div class="relative">
-      <!-- Left Arrow -->
-      <button
-        id="suasana-prev"
-        type="button"
-        aria-label="Sebelumnya"
-        class="hidden sm:flex items-center justify-center absolute -left-4 top-[42%] -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 hover:text-[#0F2537] hover:border-slate-300 shadow-md transition-all cursor-pointer active:scale-95"
-      >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="m15 18-6-6 6-6" />
-        </svg>
-      </button>
-
-      <!-- Cards Track -->
-      <div class="overflow-hidden">
-        <div
-          id="suasana-track"
-          data-total-items={items.length}
-          class="flex transition-transform duration-500 ease-out"
-        >
-          {items.map((item) => (
-            <div class="w-full sm:w-1/2 lg:w-1/4 shrink-0 px-2 first:pl-0 last:pr-0">
-              <div class="group">
-                <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.alt}
-                    loading="lazy"
-                    decoding="async"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <p class="mt-2.5 text-xs font-bold text-[#0F2537]">
-                  {item.title}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+    <!-- Section Header + Always-Accessible Mobile/Desktop Arrow Controls -->
+    <div data-gsap-reveal="up" class="flex items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 id="suasana-pkbm-heading" class="text-2xl sm:text-3xl font-extrabold text-[#0F2537] tracking-tight">
+          Suasana PKBM
+        </h2>
+        <p class="mt-1 text-xs sm:text-[13px] text-slate-500">
+          Dokumentasi Suasana di PKBM ({items.length} foto)
+        </p>
       </div>
 
-      <!-- Right Arrow -->
-      <button
-        id="suasana-next"
-        type="button"
-        aria-label="Berikutnya"
-        class="hidden sm:flex items-center justify-center absolute -right-4 top-[42%] -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 hover:text-[#0F2537] hover:border-slate-300 shadow-md transition-all cursor-pointer active:scale-95"
-      >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="m9 18 6-6-6-6" />
-        </svg>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="suasana-counter" class="text-xs font-bold text-slate-500 tabular-nums mr-1">
+          1 / {items.length}
+        </span>
+        <button
+          id="suasana-prev"
+          type="button"
+          aria-label="Foto sebelumnya"
+          class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-[#0F2537] hover:border-slate-300 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          id="suasana-next"
+          type="button"
+          aria-label="Foto berikutnya"
+          class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-[#0F2537] hover:border-slate-300 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scroll-Snap Track (Swipeable on Mobile, Card Peek Clearly Shows Multiple Photos) -->
+    <div
+      id="suasana-scroller"
+      class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 no-scrollbar"
+      tabindex="0"
+      aria-label="Galeri foto suasana PKBM"
+    >
+      {items.map((item, index) => (
+        <div
+          data-suasana-slide={index}
+          class="w-[78%] xs:w-[68%] sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)] shrink-0 snap-start group"
+        >
+          <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs">
+            <img
+              src={item.imageUrl}
+              alt={item.alt}
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <span class="absolute top-2.5 right-2.5 bg-[#0F2537]/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+              {index + 1}/{items.length}
+            </span>
+          </div>
+          <p class="mt-2.5 text-xs sm:text-[13px] font-bold text-[#0F2537]">
+            {item.title}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <!-- Indicator Dots -->
+    <div class="mt-4 flex items-center justify-center gap-1.5" role="tablist" aria-label="Pilih foto suasana PKBM">
+      {items.map((item, idx) => (
+        <button
+          type="button"
+          data-suasana-dot={idx}
+          aria-label={`Lihat ${item.title}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          class:list={[
+            'h-2 rounded-full transition-all duration-300 cursor-pointer',
+            idx === 0 ? 'w-6 bg-[#0F2537]' : 'w-2 bg-slate-300 hover:bg-slate-400',
+          ]}
+        ></button>
+      ))}
     </div>
   </div>
 </section>
 
+<style>
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+
 <script>
-  const track = document.getElementById('suasana-track');
+  const scroller = document.getElementById('suasana-scroller');
+  const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-suasana-slide]'));
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-suasana-dot]'));
   const prevBtn = document.getElementById('suasana-prev');
   const nextBtn = document.getElementById('suasana-next');
-  const totalItems = Number(track?.dataset.totalItems || '0');
-  let startIndex = 0;
+  const counterEl = document.getElementById('suasana-counter');
 
-  function getVisibleCount(): number {
-    if (window.innerWidth >= 1024) return 4;
-    if (window.innerWidth >= 640) return 2;
-    return 1;
-  }
+  let activeIndex = 0;
 
-  function updateSuasanaSlider(nextIdx: number) {
-    if (!track || totalItems === 0) return;
-    const visible = getVisibleCount();
-    const maxStart = Math.max(0, totalItems - visible);
-    if (nextIdx > maxStart) {
-      startIndex = 0;
-    } else if (nextIdx < 0) {
-      startIndex = maxStart;
-    } else {
-      startIndex = nextIdx;
+  function updateIndicators(idx: number) {
+    activeIndex = idx;
+    if (counterEl) {
+      counterEl.textContent = `${idx + 1} / ${slides.length}`;
     }
-    const offsetPercent = (startIndex * 100) / visible;
-    track.style.transform = `translateX(-${offsetPercent}%)`;
+    dots.forEach((dot, i) => {
+      const active = i === idx;
+      dot.setAttribute('aria-selected', String(active));
+      dot.classList.toggle('w-6', active);
+      dot.classList.toggle('bg-[#0F2537]', active);
+      dot.classList.toggle('w-2', !active);
+      dot.classList.toggle('bg-slate-300', !active);
+    });
   }
 
-  prevBtn?.addEventListener('click', () => updateSuasanaSlider(startIndex - 1));
-  nextBtn?.addEventListener('click', () => updateSuasanaSlider(startIndex + 1));
-  window.addEventListener('resize', () => updateSuasanaSlider(startIndex));
+  function scrollToSlide(idx: number) {
+    if (!scroller || slides.length === 0) return;
+    const targetIdx = ((idx % slides.length) + slides.length) % slides.length;
+    const targetSlide = slides[targetIdx];
+    if (!targetSlide) return;
+
+    scroller.scrollTo({
+      left: targetSlide.offsetLeft - scroller.offsetLeft,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+    updateIndicators(targetIdx);
+  }
+
+  let scrollRaf = 0;
+  scroller?.addEventListener('scroll', () => {
+    window.cancelAnimationFrame(scrollRaf);
+    scrollRaf = window.requestAnimationFrame(() => {
+      if (!scroller) return;
+      const scrollLeft = scroller.scrollLeft;
+      let closestIdx = 0;
+      let minDist = Infinity;
+
+      slides.forEach((slide, i) => {
+        const dist = Math.abs(slide.offsetLeft - scroller.offsetLeft - scrollLeft);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = i;
+        }
+      });
+
+      updateIndicators(closestIdx);
+    });
+  }, { passive: true });
+
+  prevBtn?.addEventListener('click', () => scrollToSlide(activeIndex - 1));
+  nextBtn?.addEventListener('click', () => scrollToSlide(activeIndex + 1));
+
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => scrollToSlide(i));
+  });
 </script>

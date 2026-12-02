@@ -175,10 +175,10 @@ const { program, whatsappNumber = WHATSAPP_NUMBER } = Astro.props;
           </div>
 
           <!-- CTA Daftar Sekarang & Masuk Kelas -->
-          <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <a
               href="/konsultasi"
-              class="inline-flex items-center gap-2 bg-[#DDA027] hover:bg-[#c88d19] text-[#0F2537] font-bold text-xs sm:text-[13px] px-5 py-2.5 rounded-lg transition-colors shadow-xs"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#DDA027] hover:bg-[#c88d19] text-[#0F2537] font-bold text-xs sm:text-[13px] px-6 py-3 rounded-xl transition-colors shadow-xs"
             >
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -187,13 +187,13 @@ const { program, whatsappNumber = WHATSAPP_NUMBER } = Astro.props;
               <span>Daftar Sekarang</span>
             </a>
 
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="text-xs sm:text-[13px] font-medium text-slate-600">
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+              <span class="text-xs sm:text-[13px] font-medium text-slate-500 text-center sm:text-left">
                 Sudah Punya Kelas?
               </span>
               <a
                 href="/login"
-                class="inline-flex items-center gap-2.5 bg-[#0B192C] hover:bg-[#132844] text-white font-semibold text-xs sm:text-[13px] px-5 py-2.5 rounded-lg transition-colors shadow-xs"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#0B192C] hover:bg-[#132844] text-white font-semibold text-xs sm:text-[13px] px-5 py-3 rounded-xl transition-colors shadow-xs"
               >
                 <span>Masuk Kelas</span>
                 <span class="w-4 h-4 rounded-full bg-white text-[#0B192C] inline-flex items-center justify-center shrink-0" aria-hidden="true">
