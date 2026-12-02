@@ -229,7 +229,7 @@ const purposeOptions = [
         </div>
 
         <!-- Personal Fields (Calon Warga Belajar / Orang Tua) -->
-        <div id="step1-personal-fields" class="space-y-5">
+        <div id="step1-personal-fields" class="flex flex-col gap-5">
         <!-- Nama Lengkap & NIK -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -427,7 +427,7 @@ const purposeOptions = [
         </div>
 
         <!-- Nama Orang Tua/Wali & No WhatsApp Orang Tua/Wali -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div id="reg-parent-row" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="reg-parent-name" class="block text-xs font-bold text-[#0F2537]">
               Nama Orang Tua/ Wali <span class="text-[#DC2626]">*</span>
@@ -1323,7 +1323,11 @@ const purposeOptions = [
       }
 
       if (checked && radio) {
+        const isParentRole = radio.dataset.roleId === 'orang-tua-wali';
         isLembagaRole = radio.dataset.roleId === 'lembaga-mitra-alumni';
+
+        const parentRow = document.getElementById('reg-parent-row');
+        parentRow?.classList.toggle('order-first', isParentRole);
 
         step1PersonalFields?.classList.toggle('hidden', isLembagaRole);
         step1LembagaFields?.classList.toggle('hidden', !isLembagaRole);
