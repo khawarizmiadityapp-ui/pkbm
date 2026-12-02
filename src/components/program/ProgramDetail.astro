@@ -174,18 +174,36 @@ const { program, whatsappNumber = WHATSAPP_NUMBER } = Astro.props;
             </div>
           </div>
 
-          <!-- CTA Daftar Sekarang -->
-          <div class="mt-8">
+          <!-- CTA Daftar Sekarang & Masuk Kelas -->
+          <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
             <a
               href="/konsultasi"
-              class="inline-flex items-center gap-2 bg-[#DDA027] hover:bg-[#c88d19] text-[#0F2537] font-bold text-xs px-5 py-2.5 rounded-lg transition-colors shadow-2xs"
+              class="inline-flex items-center gap-2 bg-[#DDA027] hover:bg-[#c88d19] text-[#0F2537] font-bold text-xs sm:text-[13px] px-5 py-2.5 rounded-lg transition-colors shadow-xs"
             >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
               </svg>
               <span>Daftar Sekarang</span>
             </a>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-xs sm:text-[13px] font-medium text-slate-600">
+                Sudah Punya Kelas?
+              </span>
+              <a
+                href="/login"
+                class="inline-flex items-center gap-2.5 bg-[#0B192C] hover:bg-[#132844] text-white font-semibold text-xs sm:text-[13px] px-5 py-2.5 rounded-lg transition-colors shadow-xs"
+              >
+                <span>Masuk Kelas</span>
+                <span class="w-4 h-4 rounded-full bg-white text-[#0B192C] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
