@@ -269,23 +269,8 @@ function initGsapScrollReveals(isMobile: boolean) {
 }
 
 function initDesktopParallax() {
-  const heroEmblem = document.querySelector<HTMLElement>('[data-hero-emblem]');
   const heroContent = document.querySelector<HTMLElement>('[data-hero-content]');
   const heroSection = heroContent?.closest('section') ?? null;
-
-  if (heroEmblem) {
-    gsap.fromTo(
-      heroEmblem,
-      { scale: 0.85, opacity: 0 },
-      { scale: 1, opacity: 0.14, duration: 1.2, ease: 'power2.out' },
-    );
-    gsap.to(heroEmblem, {
-      rotation: 360,
-      duration: 90,
-      repeat: -1,
-      ease: 'none',
-    });
-  }
 
   if (heroContent && heroSection) {
     gsap.to(heroContent, {
