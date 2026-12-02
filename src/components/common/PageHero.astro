@@ -104,39 +104,13 @@ const heroSlides = [
         </span>
       </nav>
     </div>
-
-    {variant === 'photo' && (
-      <div class="hidden sm:flex items-center gap-2 shrink-0">
-        <button
-          id="pagehero-prev"
-          type="button"
-          aria-label="Foto sebelumnya"
-          class="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
-        <button
-          id="pagehero-next"
-          type="button"
-          aria-label="Foto berikutnya"
-          class="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
-      </div>
-    )}
   </div>
 </section>
 
 {variant === 'photo' && (
   <script>
     const heroSlides = Array.from(document.querySelectorAll<HTMLElement>('[data-pagehero-slide]'));
-    const prevBtn = document.getElementById('pagehero-prev');
-    const nextBtn = document.getElementById('pagehero-next');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let current = 0;
 
     function showHeroSlide(index: number) {
@@ -151,7 +125,8 @@ const heroSlides = [
       });
     }
 
-    prevBtn?.addEventListener('click', () => showHeroSlide(current - 1));
-    nextBtn?.addEventListener('click', () => showHeroSlide(current + 1));
+    if (heroSlides.length > 1 && !prefersReducedMotion) {
+      window.setInterval(() => showHeroSlide(current + 1), 5000);
+    }
   </script>
 )}
