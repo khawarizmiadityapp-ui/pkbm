@@ -6,12 +6,14 @@ interface Props {
   title: string;
   currentPage: string;
   description?: string;
+  heroVariant?: 'default' | 'photo';
 }
 
 const {
   title,
   currentPage,
   description = 'Profil PKBM — Tentang PKBM dan Visi & Misi.',
+  heroVariant = 'photo',
 } = Astro.props;
 ---
 
@@ -20,6 +22,7 @@ const {
     title={title}
     currentPage={currentPage}
     parentPage={{ label: 'Profile', href: '/profil' }}
+    variant={heroVariant}
   />
   <slot />
 </MainLayout>

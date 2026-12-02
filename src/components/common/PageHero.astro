@@ -9,50 +9,164 @@ interface Props {
   currentPage: string;
   parentPage?: BreadcrumbItem;
   badge?: string;
+  variant?: 'default' | 'photo';
 }
 
-const { title, currentPage, parentPage, badge } = Astro.props;
+const { title, currentPage, parentPage, badge, variant = 'default' } = Astro.props;
+
+const heroSlides = [
+  {
+    src: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80',
+    alt: 'Suasana lingkungan akademik PKBM',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80',
+    alt: 'Kegiatan belajar bersama tenaga pendidik PKBM',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=80',
+    alt: 'Diskusi warga belajar PKBM',
+  },
+];
 ---
 
-<section class="bg-gradient-to-b from-[#091E32] to-[#0D253E] border-b-2 border-[#E9A820]">
-  <div class="max-w-[1528px] mx-auto px-4 sm:px-6 lg:px-10 py-11 sm:py-14 lg:py-16">
-    {badge && (
-      <span class="inline-block bg-[#E9A820] text-white text-xs sm:text-[13px] font-semibold px-4 py-1.5 rounded-md mb-4 shadow-xs">
-        {badge}
-      </span>
-    )}
+<section
+  class:list={[
+    'relative overflow-hidden border-b-2 border-[#E9A820]',
+    variant === 'photo' ? 'bg-[#07192c]' : 'bg-gradient-to-b from-[#091E32] to-[#0D253E]',
+  ]}
+>
+  {variant === 'photo' && (
+    <>
+      <div class="absolute inset-0 overflow-hidden" aria-hidden="true">
+        {heroSlides.map((slide, idx) => (
+          <div
+            data-pagehero-slide={idx}
+            class:list={[
+              'absolute inset-0 transition-opacity duration-700',
+              idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0',
+            ]}
+          >
+            <img
+              src={slide.src}
+              alt={slide.alt}
+              class="w-full h-full object-cover object-center"
+              loading={idx === 0 ? 'eager' : 'lazy'}
+            />
+          </div>
+        ))}
+      </div>
 
-    <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-      {title}
-    </h1>
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 bg-gradient-to-r from-[#06182c]/90 via-[#09233e]/80 to-[#0d3257]/60 z-10 pointer-events-none"
+      ></div>
 
-    <nav aria-label="Breadcrumb" class="mt-2.5 flex items-center flex-wrap text-sm">
-      <a
-        href="/"
-        class="text-slate-300 hover:text-white transition-colors"
+      <!-- Subtle Institutional Watermark -->
+      <div
+        aria-hidden="true"
+        class="hidden md:flex items-center justify-center absolute -right-12 top-1/2 -translate-y-1/2 w-[320px] h-[320px] text-sky-200 opacity-[0.14] z-10 pointer-events-none select-none"
       >
-        Beranda
-      </a>
-      {parentPage && (
-        <>
-          <span class="mx-2 text-slate-400" aria-hidden="true">/</span>
-          {parentPage.href ? (
-            <a
-              href={parentPage.href}
-              class="text-slate-300 hover:text-white transition-colors"
-            >
-              {parentPage.label}
-            </a>
-          ) : (
-            <span class="text-slate-300">{parentPage.label}</span>
-          )}
-        </>
+        <svg viewBox="0 0 200 200" class="w-full h-full" fill="none" stroke="currentColor">
+          <circle cx="100" cy="100" r="92" stroke-width="3" />
+          <circle cx="100" cy="100" r="76" stroke-width="1.5" stroke-dasharray="4 4" />
+          <circle cx="100" cy="100" r="56" stroke-width="2" />
+          <path d="M100 54 62 72l38 18 38-18-38-18Z" stroke-width="2.5" fill="currentColor" fill-opacity="0.15" />
+          <path d="M74 78v24c0 10 12 18 26 18s26-8 26-18V78" stroke-width="2.5" />
+          <path d="M138 72v26" stroke-width="2.5" />
+        </svg>
+      </div>
+    </>
+  )}
+
+  <div class="relative z-20 max-w-[1528px] mx-auto px-4 sm:px-6 lg:px-10 py-11 sm:py-14 lg:py-16 flex items-end justify-between gap-4">
+    <div>
+      {badge && (
+        <span class="inline-block bg-[#E9A820] text-white text-xs sm:text-[13px] font-semibold px-4 py-1.5 rounded-md mb-4 shadow-xs">
+          {badge}
+        </span>
       )}
-      <span class="mx-2 text-slate-400" aria-hidden="true">/</span>
-      <span aria-current="page" class="text-[#E9A820] font-medium">
-        {currentPage}
-      </span>
-    </nav>
+
+      <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        {title}
+      </h1>
+
+      <nav aria-label="Breadcrumb" class="mt-2.5 flex items-center flex-wrap text-sm">
+        <a
+          href="/"
+          class="text-slate-300 hover:text-white transition-colors"
+        >
+          Beranda
+        </a>
+        {parentPage && (
+          <>
+            <span class="mx-2 text-slate-400" aria-hidden="true">/</span>
+            {parentPage.href ? (
+              <a
+                href={parentPage.href}
+                class="text-slate-300 hover:text-white transition-colors"
+              >
+                {parentPage.label}
+              </a>
+            ) : (
+              <span class="text-slate-300">{parentPage.label}</span>
+            )}
+          </>
+        )}
+        <span class="mx-2 text-slate-400" aria-hidden="true">/</span>
+        <span aria-current="page" class="text-[#E9A820] font-medium">
+          {currentPage}
+        </span>
+      </nav>
+    </div>
+
+    {variant === 'photo' && (
+      <div class="hidden sm:flex items-center gap-2 shrink-0">
+        <button
+          id="pagehero-prev"
+          type="button"
+          aria-label="Foto sebelumnya"
+          class="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          id="pagehero-next"
+          type="button"
+          aria-label="Foto berikutnya"
+          class="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    )}
   </div>
 </section>
 
+{variant === 'photo' && (
+  <script>
+    const heroSlides = Array.from(document.querySelectorAll<HTMLElement>('[data-pagehero-slide]'));
+    const prevBtn = document.getElementById('pagehero-prev');
+    const nextBtn = document.getElementById('pagehero-next');
+    let current = 0;
+
+    function showHeroSlide(index: number) {
+      if (heroSlides.length === 0) return;
+      current = ((index % heroSlides.length) + heroSlides.length) % heroSlides.length;
+      heroSlides.forEach((slide, idx) => {
+        const active = idx === current;
+        slide.classList.toggle('opacity-100', active);
+        slide.classList.toggle('z-10', active);
+        slide.classList.toggle('opacity-0', !active);
+        slide.classList.toggle('z-0', !active);
+      });
+    }
+
+    prevBtn?.addEventListener('click', () => showHeroSlide(current - 1));
+    nextBtn?.addEventListener('click', () => showHeroSlide(current + 1));
+  </script>
+)}

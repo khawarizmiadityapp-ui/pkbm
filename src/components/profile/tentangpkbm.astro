@@ -1,5 +1,6 @@
 ---
 import ProfileDetail from './ProfileDetail.astro';
+import SuasanaPkbm from './SuasanaPkbm.astro';
 import { PROFILE_DATA } from '../../data/profile';
 
 const programPhases = [
@@ -7,19 +8,19 @@ const programPhases = [
     phase: 'Fase 01',
     title: 'Paket A',
     description:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.',
+      'Program pendidikan dasar setara SD/MI untuk membangun kompetensi literasi, numerasi, dan karakter.',
   },
   {
     phase: 'Fase 02',
     title: 'Paket B',
     description:
-      'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.',
+      'Program pendidikan menengah pertama setara SMP/MTs dengan pembelajaran kontekstual dan fleksibel.',
   },
   {
     phase: 'Fase 03',
     title: 'Paket C',
     description:
-      'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.',
+      'Program pendidikan menengah atas setara SMA/SMK yang mempersiapkan warga belajar ke dunia kerja maupun kuliah.',
   },
 ];
 
@@ -27,12 +28,12 @@ const commitments = [
   {
     icon: 'check',
     title: 'Akreditasi Terstandar',
-    description: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur.',
+    description: 'Terakreditasi A dan terdaftar resmi dengan NPSN P9948537 sesuai standar mutu pendidikan nasional.',
   },
   {
     icon: 'clock',
     title: 'Jadwal Fleksibel',
-    description: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit.',
+    description: 'Tersedia metode belajar daring (online) dan tatap muka yang menyesuaikan ritme warga belajar.',
   },
 ];
 ---
@@ -45,18 +46,18 @@ const commitments = [
         PROFIL LEMBAGA
       </p>
       <h2 class="mt-1.5 text-lg sm:text-xl font-extrabold text-[#0F2537] tracking-tight">
-        Lorem Ipsum Dolor Sit Amet
+        Pusat Kegiatan Belajar Masyarakat (PKBM)
       </h2>
       <div class="mt-3.5 space-y-3.5 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
         <p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero.
-          Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis
-          sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa.
+          PKBM hadir sebagai lembaga pendidikan nonformal yang memberikan akses belajar berkualitas,
+          adaptif, dan inklusif bagi seluruh lapisan masyarakat. Kami melayani warga belajar dari berbagai
+          latar belakang usia, profesi, maupun domisili di seluruh Indonesia hingga luar negeri.
         </p>
         <p>
-          Vestibulum lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent per conubia
-          nostra, per inceptos himenaeos. Curabitur sodales ligula in libero. Sed dignissim lacinia
-          nunc.
+          Didukung oleh tenaga pendidik berpengalaman serta sistem pembelajaran terpadu daring dan luring,
+          PKBM berkomitmen mendampingi setiap warga belajar untuk menuntaskan pendidikannya dengan nyaman
+          tanpa terkendala jarak maupun waktu.
         </p>
       </div>
     </div>
@@ -69,10 +70,10 @@ const commitments = [
         PROGRAM &amp; LAYANAN
       </p>
       <h2 class="mt-1.5 text-lg sm:text-xl font-extrabold text-[#0F2537] tracking-tight">
-        Consectetur Adipiscing Elit
+        Jalur Pendidikan Bertahap &amp; Terstruktur
       </h2>
       <p class="mt-1.5 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-        Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor. Maecenas mattis.
+        Menyediakan layanan pendidikan berjenjang yang dilengkapi pembinaan keterampilan vokasi dan kewirausahaan.
       </p>
 
       <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -100,12 +101,11 @@ const commitments = [
         KOMITMEN &amp; KUALITAS
       </p>
       <h2 class="mt-1.5 text-lg sm:text-xl font-extrabold text-[#0F2537] tracking-tight">
-        Tempor Incididunt Ut Labore
+        Mendampingi Langkah Belajar Anda Hingga Tuntas
       </h2>
       <p class="mt-3 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-        Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque
-        laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi
-        architecto beatae vitae dicta sunt explicabo.
+        Seluruh proses administrasi, pembelajaran, dan pendampingan evaluasi diselenggarakan secara
+        transparan, ramah, dan terarah demi keberhasilan setiap warga belajar.
       </p>
 
       <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -138,3 +138,5 @@ const commitments = [
     </div>
   </div>
 </ProfileDetail>
+
+<SuasanaPkbm />
