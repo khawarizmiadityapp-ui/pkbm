@@ -15,8 +15,10 @@ interface CommentItem {
   id: string;
   author: string;
   timeAgo: string;
+  subject?: string;
   body: string;
   likes: number;
+  isLiked?: boolean;
   dislikes: number;
   initials: string;
   avatarBg: string;
@@ -28,8 +30,10 @@ const comments: CommentItem[] = [
     id: 'c-1',
     author: 'Rizky Pratama',
     timeAgo: '4 jam lalu',
+    subject: 'Antusias Belajar',
     body: 'Besok saya mulai belajar di PKBM ini, semoga lancar!',
     likes: 12,
+    isLiked: true,
     dislikes: 0,
     initials: 'RP',
     avatarBg: 'bg-sky-100 text-sky-700',
@@ -38,6 +42,7 @@ const comments: CommentItem[] = [
     id: 'c-2',
     author: 'Siti Nurhaliza',
     timeAgo: '14 Nov 2026',
+    subject: 'Tanya Rekomendasi Vokasi',
     body: 'Bisa rekomendasikan program keterampilan vokasi yang cocok untuk pemula? Saya ingin tahu mulai dari mana.',
     likes: 0,
     dislikes: 0,
@@ -61,6 +66,7 @@ const comments: CommentItem[] = [
     id: 'c-3',
     author: 'Bagus Santoso',
     timeAgo: '12 Nov 2026',
+    subject: 'Pertanyaan Administrasi',
     body: 'Bagaimana alur menyelesaikan administrasi pendaftaran untuk warga belajar pindahan?',
     likes: 2,
     dislikes: 1,
@@ -71,6 +77,7 @@ const comments: CommentItem[] = [
     id: 'c-4',
     author: 'Dewi Lestari',
     timeAgo: '10 Nov 2026',
+    subject: 'Informasi Warga Belajar',
     body: 'Berapa jumlah warga belajar aktif di PKBM pada tahun ajaran ini?',
     likes: 0,
     dislikes: 0,
@@ -91,12 +98,21 @@ const comments: CommentItem[] = [
   </div>
 
   <div id="contact-comments-list" class="mt-6 space-y-6">
-    {comments.map((item) => (
-      <article data-comment-item class="space-y-4">
+    {comments.map((item) => {
+      const adminReplies = (item.replies ?? []).filter((reply) => reply.isAdmin);
+      return (
+      <article data-comment-item class="relative">
+        {adminReplies.length > 0 && (
+          <div
+            aria-hidden="true"
+            class="absolute left-[18px] top-11 bottom-3 w-px bg-slate-200 pointer-events-none"
+          ></div>
+        )}
+
         <div class="flex items-start gap-3.5">
           <div
             class:list={[
-              'w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 select-none',
+              'relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 select-none',
               item.avatarBg,
             ]}
             aria-hidden="true"
@@ -109,6 +125,9 @@ const comments: CommentItem[] = [
               <span class="font-bold text-[#102F4D]">{item.author}</span>
               <span class="text-slate-400">&bull;</span>
               <span class="text-[11px] text-slate-400">{item.timeAgo}</span>
+              {item.subject && (
+                <span class="font-bold text-[#102F4D] ml-0.5">{item.subject}</span>
+              )}
             </div>
 
             <p class="mt-1.5 text-xs sm:text-[13px] text-[#334155] leading-relaxed">
@@ -119,9 +138,13 @@ const comments: CommentItem[] = [
               <button
                 type="button"
                 data-like-btn
-                class="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors cursor-pointer"
+                data-liked={item.isLiked ? 'true' : 'false'}
+                class:list={[
+                  'inline-flex items-center gap-1 hover:text-[#6D28D9] transition-colors cursor-pointer',
+                  item.isLiked && 'text-[#6D28D9] font-bold',
+                ]}
               >
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill={item.isLiked ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M7 10v12" />
                   <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" />
                 </svg>
@@ -139,25 +162,13 @@ const comments: CommentItem[] = [
                 </svg>
                 <span data-dislike-count>{item.dislikes}</span>
               </button>
-
-              <button
-                type="button"
-                data-reply-toggle
-                class="inline-flex items-center gap-1 text-slate-500 hover:text-[#102F4D] font-medium transition-colors cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <polyline points="9 17 4 12 9 7" />
-                  <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
-                </svg>
-                <span>Reply{item.replies && item.replies.length > 0 ? ` (${item.replies.length})` : ''}</span>
-              </button>
             </div>
           </div>
         </div>
 
-        {item.replies && item.replies.length > 0 && (
-          <div class="pl-11 space-y-4">
-            {item.replies.map((reply) => (
+        {adminReplies.length > 0 && (
+          <div class="pl-11 mt-4 space-y-4">
+            {adminReplies.map((reply) => (
               <div class="flex items-start gap-3">
                 <div
                   class:list={[
@@ -216,7 +227,8 @@ const comments: CommentItem[] = [
           </div>
         )}
       </article>
-    ))}
+      );
+    })}
   </div>
 </div>
 
@@ -232,8 +244,10 @@ const comments: CommentItem[] = [
       const liked = likeBtn.dataset.liked === 'true';
       const current = Number(countEl.textContent || '0');
       likeBtn.dataset.liked = String(!liked);
-      likeBtn.classList.toggle('text-[#2563EB]', !liked);
+      likeBtn.classList.toggle('text-[#6D28D9]', !liked);
       likeBtn.classList.toggle('font-bold', !liked);
+      const svg = likeBtn.querySelector('svg');
+      if (svg) svg.setAttribute('fill', !liked ? 'currentColor' : 'none');
       countEl.textContent = String(liked ? Math.max(0, current - 1) : current + 1);
       return;
     }
@@ -249,20 +263,6 @@ const comments: CommentItem[] = [
       dislikeBtn.classList.toggle('font-bold', !disliked);
       countEl.textContent = String(disliked ? Math.max(0, current - 1) : current + 1);
       return;
-    }
-
-    const replyBtn = target?.closest<HTMLButtonElement>('[data-reply-toggle]');
-    if (replyBtn) {
-      const messageInput = document.getElementById('contact-message') as HTMLTextAreaElement | null;
-      const authorName =
-        replyBtn.closest('[data-comment-item]')?.querySelector('.font-bold')?.textContent?.trim() ?? '';
-      if (messageInput) {
-        if (authorName) {
-          messageInput.value = `@${authorName} `;
-        }
-        messageInput.focus();
-        messageInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
     }
   });
 
@@ -305,11 +305,37 @@ const comments: CommentItem[] = [
     timeSpan.textContent = 'Baru saja';
     meta.append(nameSpan, dotSpan, timeSpan);
 
+    if (detail.subject) {
+      const subjectSpan = document.createElement('span');
+      subjectSpan.className = 'font-bold text-[#102F4D] ml-0.5';
+      subjectSpan.textContent = detail.subject;
+      meta.append(subjectSpan);
+    }
+
     const body = document.createElement('p');
     body.className = 'mt-1.5 text-xs sm:text-[13px] text-[#334155] leading-relaxed';
-    body.textContent = detail.subject ? `[${detail.subject}] ${detail.message}` : detail.message;
+    body.textContent = detail.message;
 
-    content.append(meta, body);
+    const actions = document.createElement('div');
+    actions.className = 'mt-2.5 flex items-center gap-4 text-[11px] text-slate-500';
+    actions.innerHTML = `
+      <button type="button" data-like-btn data-liked="false" class="inline-flex items-center gap-1 hover:text-[#6D28D9] transition-colors cursor-pointer">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M7 10v12" />
+          <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" />
+        </svg>
+        <span data-like-count>0</span>
+      </button>
+      <button type="button" data-dislike-btn class="inline-flex items-center gap-1 hover:text-red-500 transition-colors cursor-pointer">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M17 14V2" />
+          <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z" />
+        </svg>
+        <span data-dislike-count>0</span>
+      </button>
+    `;
+
+    content.append(meta, body, actions);
     row.append(avatar, content);
     article.appendChild(row);
     listEl.prepend(article);
