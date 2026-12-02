@@ -15,99 +15,45 @@ const resetWaMessage = encodeURIComponent(
   <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
     <!-- Left Visual Panel -->
     <aside
-      class="relative hidden lg:flex flex-col items-center justify-center overflow-hidden bg-[#081C32] p-12 select-none"
+      class="relative hidden lg:flex flex-col items-center justify-center overflow-hidden bg-[#0B2038] p-12 select-none"
       aria-hidden="true"
     >
-      <!-- Subtle Perspective Grid Lines -->
-      <div class="login-grid-bg absolute -inset-12 opacity-30 pointer-events-none"></div>
-
-      <!-- Warm Corner Radial Glows (No heavy blur filter) -->
+      <!-- Blurred Corner Ellipses -->
       <div
-        class="absolute -top-24 -left-24 w-96 h-96 rounded-full pointer-events-none"
-        style="background: radial-gradient(circle, rgba(245, 158, 11, 0.55) 0%, rgba(245, 158, 11, 0.12) 45%, transparent 72%);"
+        class="absolute -top-20 -left-20 w-[200px] h-[200px] rounded-full bg-[#F59300]  pointer-events-none z-[1]"
       ></div>
       <div
-        class="absolute -bottom-24 -right-20 w-96 h-96 rounded-full pointer-events-none"
-        style="background: radial-gradient(circle, rgba(245, 158, 11, 0.50) 0%, rgba(245, 158, 11, 0.10) 45%, transparent 72%);"
+        class="absolute -bottom-20 -right-16 w-[200px] h-[200px] rounded-full bg-[#F59300]  pointer-events-none z-[1]"
       ></div>
 
-      <!-- Flat Vector Student + Stacked Books + Trophy Illustration -->
-      <div data-gsap-reveal="up" class="relative z-10 w-full max-w-[360px]">
-        <svg viewBox="0 0 360 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-2xl">
-          <!-- Ground Shadow -->
-          <ellipse cx="180" cy="264" rx="115" ry="12" fill="#04101D" fill-opacity="0.55" />
+      <!-- Perspective Grid Lines -->
+      <div class="login-grid-bg absolute -inset-24 pointer-events-none z-[2]"></div>
 
-          <!-- Stacked Books Behind Student -->
-          <!-- Bottom Red Book -->
-          <rect x="66" y="200" width="222" height="32" rx="10" fill="#D92D4B" />
-          <rect x="84" y="205" width="186" height="22" rx="4" fill="#F8FAFC" />
-          <path d="M236 200h42a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-42v-32Z" fill="#B91C3B" />
+      <!-- Layered Carousel Illustration: BUKU.svg + PIala.svg + Char.svg -->
+      <div data-gsap-reveal="up" class="relative z-10 w-full max-w-[360px] h-[370px]">
+        <!-- Back Layer: Stacked Books (cropped to artwork bounds 328x192 inside 4027.18x868.79 viewBox) -->
+        <div class="absolute left-0 right-0 top-[96px] w-full aspect-[328/192] overflow-hidden drop-shadow-2xl">
+          <img
+            src="/images/carosel/BUKU.svg"
+            alt=""
+            class="max-w-none absolute top-0 left-0 pointer-events-none"
+            style="width: 1227.8%; height: 452.5%;"
+          />
+        </div>
 
-          <!-- Second Brown/Orange Book -->
-          <rect x="82" y="168" width="208" height="32" rx="8" fill="#8C5332" />
-          <rect x="96" y="173" width="180" height="22" rx="4" fill="#F1F5F9" />
-          <rect x="82" y="168" width="30" height="32" rx="6" fill="#6F3E22" />
+        <!-- Middle Layer: Trophy on Top Right of Books -->
+        <img
+          src="/images/carosel/PIala.svg"
+          alt=""
+          class="absolute top-[10px] left-[55%] w-[23%] h-auto z-10 pointer-events-none drop-shadow-xl"
+        />
 
-          <!-- Third Yellow Book -->
-          <rect x="58" y="138" width="210" height="30" rx="8" fill="#F5B82E" />
-          <rect x="74" y="143" width="176" height="20" rx="4" fill="#FFFBEB" />
-          <rect x="58" y="138" width="26" height="30" rx="6" fill="#D99816" />
-
-          <!-- Top Red Book -->
-          <rect x="88" y="106" width="194" height="32" rx="8" fill="#E13654" />
-          <rect x="104" y="111" width="164" height="22" rx="4" fill="#FFFFFF" />
-          <path d="M238 130v26l8-6 8 6v-26h-16Z" fill="#10B981" />
-
-          <!-- Gold Trophy #1 -->
-          <g transform="translate(212, 34)">
-            <path d="M16 14h42v16c0 13-9 23-21 23s-21-10-21-23V14Z" fill="#FBBF24" stroke="#F59E0B" stroke-width="2" />
-            <path d="M16 18H8c0 12 4 19 10 21" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none" />
-            <path d="M58 18h8c0 12-4 19-10 21" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none" />
-            <rect x="33" y="53" width="8" height="14" fill="#F59E0B" />
-            <rect x="23" y="67" width="28" height="6" rx="3" fill="#FBBF24" />
-            <text x="37" y="40" text-anchor="middle" fill="#B45309" font-size="18" font-weight="900" font-family="sans-serif">1</text>
-          </g>
-
-          <!-- Sitting Student -->
-          <!-- Crossed Legs -->
-          <path d="M126 232c14-14 40-16 54-8 14-8 40-6 54 8 6 6 2 18-10 18h-88c-12 0-16-12-10-18Z" fill="#1E293B" />
-          <!-- Shoes -->
-          <ellipse cx="122" cy="248" rx="16" ry="8" fill="#78350F" />
-          <rect x="106" y="251" width="32" height="5" rx="2.5" fill="#F8FAFC" />
-          <ellipse cx="238" cy="248" rx="16" ry="8" fill="#78350F" />
-          <rect x="222" y="251" width="32" height="5" rx="2.5" fill="#F8FAFC" />
-
-          <!-- Orange Shirt Torso -->
-          <path d="M148 164c0-14 14-24 32-24s32 10 32 24v64h-64v-64Z" fill="#F97316" />
-          <path d="M165 142h30l-15 18-15-18Z" fill="#FED7AA" />
-
-          <!-- Head & Neck -->
-          <rect x="171" y="132" width="18" height="16" rx="6" fill="#FDBA8C" />
-          <circle cx="180" cy="112" r="22" fill="#FDBA8C" />
-          <!-- Hair & Ears -->
-          <circle cx="158" cy="112" r="5" fill="#FDBA8C" />
-          <circle cx="202" cy="112" r="5" fill="#FDBA8C" />
-          <path d="M160 105c4-14 36-14 40 0-8-5-32-5-40 0Z" fill="#451A03" />
-          <!-- Face -->
-          <circle cx="172" cy="112" r="2" fill="#1E293B" />
-          <circle cx="188" cy="112" r="2" fill="#1E293B" />
-          <path d="M174 121c3 3 9 3 12 0" stroke="#9A3412" stroke-width="2" stroke-linecap="round" />
-
-          <!-- Graduation Cap -->
-          <path d="M180 76 144 90l36 14 36-14-36-14Z" fill="#1E293B" />
-          <path d="M160 96v10c0 5 9 9 20 9s20-4 20-9V96l-20 8-20-8Z" fill="#334155" />
-          <path d="M150 92v20" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" />
-          <circle cx="150" cy="114" r="3.5" fill="#FBBF24" />
-
-          <!-- Open Blue Book Held in Front -->
-          <path d="M114 168l66 10v56l-62-12-4-54Z" fill="#2563EB" stroke="#93C5FD" stroke-width="2" />
-          <path d="M246 168l-66 10v56l62-12 4-54Z" fill="#1D4ED8" stroke="#93C5FD" stroke-width="2" />
-          <line x1="180" y1="178" x2="180" y2="234" stroke="#DBEAFE" stroke-width="2" />
-
-          <!-- Hands Holding Book -->
-          <circle cx="116" cy="196" r="8" fill="#FDBA8C" />
-          <circle cx="244" cy="196" r="8" fill="#FDBA8C" />
-        </svg>
+        <!-- Front Layer: Student Character -->
+        <img
+          src="/images/carosel/Char.svg"
+          alt=""
+          class="absolute top-0 left-1/2 -translate-x-1/2 w-[76%] h-auto z-20 pointer-events-none drop-shadow-2xl"
+        />
       </div>
     </aside>
 
@@ -324,10 +270,10 @@ const resetWaMessage = encodeURIComponent(
 <style>
   .login-grid-bg {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-    background-size: 96px 96px;
-    transform: rotate(-2deg);
+      linear-gradient(to right, rgba(255, 255, 255, 0.34) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.34) 1px, transparent 1px);
+    background-size: 136px 136px;
+    transform: rotate(-3deg);
   }
 </style>
 
