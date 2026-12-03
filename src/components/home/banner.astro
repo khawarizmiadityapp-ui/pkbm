@@ -35,6 +35,18 @@ const {
       imageUrl: "/images/carosel/MIT_Banner.jpg",
       alt: "Suasana Belajar dan Akademik PKBM",
     },
+    {
+      imageUrl: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80",
+      alt: "Kegiatan Pembelajaran Bersama Tenaga Pendidik",
+    },
+    {
+      imageUrl: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=80",
+      alt: "Diskusi Warga Belajar PKBM",
+    },
+    {
+      imageUrl: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1600&q=80",
+      alt: "Pembelajaran Fleksibel Daring dan Luring",
+    },
   ],
 } = Astro.props;
 
@@ -63,7 +75,9 @@ const descriptionWords = description.trim().split(/\s+/);
               src={slide.imageUrl}
               alt={slide.alt}
               class="w-full h-full object-cover object-center will-change-transform"
-              loading={index === 0 ? "eager" : "lazy"}
+              loading="eager"
+              decoding="async"
+              onerror="this.onerror=null;this.src='/images/carosel/MIT_Banner.jpg';"
             />
           </div>
         ))}
