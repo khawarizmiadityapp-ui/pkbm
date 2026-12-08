@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { WHATSAPP_NUMBER } from '../data/contact';
+import { DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
 
 const resetWaMessage = encodeURIComponent(
   'Halo Admin PKBM, saya lupa kata sandi akun Ruang Belajar saya. Mohon bantuannya untuk reset kata sandi.',
@@ -233,6 +234,23 @@ const resetWaMessage = encodeURIComponent(
             <span>Masuk ke Ruang Belajar</span>
             <span aria-hidden="true">&rarr;</span>
           </button>
+
+          <!-- Mockup Admin Account Helper -->
+          <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-600">
+            <div class="min-w-0">
+              <span class="font-bold text-[#0B1628]">Demo Admin:</span>
+              <span class="ml-1 font-mono text-[10.5px] text-slate-500">
+                {DUMMY_ADMIN_ACCOUNT.email} / {DUMMY_ADMIN_ACCOUNT.password}
+              </span>
+            </div>
+            <button
+              id="fill-admin-demo-btn"
+              type="button"
+              class="shrink-0 font-bold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
+            >
+              Isi Otomatis
+            </button>
+          </div>
         </form>
 
         <!-- Divider -->
@@ -278,15 +296,68 @@ const resetWaMessage = encodeURIComponent(
 </style>
 
 <script>
+  import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
+
   const loginForm = document.getElementById('login-form') as HTMLFormElement | null;
   const emailInput = document.getElementById('login-email') as HTMLInputElement | null;
   const passwordInput = document.getElementById('login-password') as HTMLInputElement | null;
+  const rememberInput = document.getElementById('login-remember') as HTMLInputElement | null;
+  const fillDemoBtn = document.getElementById('fill-admin-demo-btn');
   const toggleBtn = document.getElementById('toggle-password-btn');
   const eyeOpen = document.getElementById('eye-open-icon');
   const eyeClosed = document.getElementById('eye-closed-icon');
   const forgotBtn = document.getElementById('forgot-password-btn');
   const forgotBox = document.getElementById('forgot-password-box');
   const alertBox = document.getElementById('login-alert');
+
+  function showAlert(message: string, variant: 'error' | 'info' | 'success') {
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    if (variant === 'error') {
+      alertBox.className =
+        'mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 leading-relaxed';
+    } else if (variant === 'success') {
+      alertBox.className =
+        'mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 leading-relaxed';
+    } else {
+      alertBox.className =
+        'mt-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-medium text-[#0B1628] leading-relaxed';
+    }
+  }
+
+  // If already logged in as Admin, redirect straight to /admin
+  const existingSession =
+    localStorage.getItem(ADMIN_SESSION_KEY) ?? sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if (existingSession) {
+    try {
+      const parsed = JSON.parse(existingSession);
+      if (parsed?.email === DUMMY_ADMIN_ACCOUNT.email) {
+        window.location.replace('/admin');
+      }
+    } catch {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('auth') === 'required') {
+    showAlert('Silakan masuk menggunakan akun Admin PKBM untuk membuka Dashboard.', 'info');
+  } else if (params.get('logout') === '1') {
+    showAlert('Anda telah keluar dari Panel Admin PKBM.', 'info');
+  }
+
+  fillDemoBtn?.addEventListener('click', () => {
+    if (emailInput) {
+      emailInput.value = DUMMY_ADMIN_ACCOUNT.email;
+      emailInput.classList.remove('!border-[#DC2626]');
+    }
+    if (passwordInput) {
+      passwordInput.value = DUMMY_ADMIN_ACCOUNT.password;
+      passwordInput.classList.remove('!border-[#DC2626]');
+    }
+    emailInput?.focus();
+  });
 
   toggleBtn?.addEventListener('click', () => {
     if (!passwordInput) return;
@@ -302,15 +373,6 @@ const resetWaMessage = encodeURIComponent(
     forgotBox?.classList.toggle('hidden');
   });
 
-  function showAlert(message: string, variant: 'error' | 'info') {
-    if (!alertBox) return;
-    alertBox.textContent = message;
-    alertBox.className =
-      variant === 'error'
-        ? 'mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 leading-relaxed'
-        : 'mt-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-medium text-[#0B1628] leading-relaxed';
-  }
-
   loginForm?.addEventListener('submit', (event) => {
     event.preventDefault();
     const emailVal = emailInput?.value.trim() ?? '';
@@ -325,9 +387,41 @@ const resetWaMessage = encodeURIComponent(
       return;
     }
 
+    const isAdminEmailMatch =
+      emailVal.toLowerCase() === DUMMY_ADMIN_ACCOUNT.email.toLowerCase() ||
+      emailVal.toLowerCase() === DUMMY_ADMIN_ACCOUNT.username.toLowerCase();
+
+    if (isAdminEmailMatch && passVal === DUMMY_ADMIN_ACCOUNT.password) {
+      const sessionPayload = JSON.stringify({
+        id: DUMMY_ADMIN_ACCOUNT.id,
+        email: DUMMY_ADMIN_ACCOUNT.email,
+        name: DUMMY_ADMIN_ACCOUNT.name,
+        role: DUMMY_ADMIN_ACCOUNT.role,
+        initials: DUMMY_ADMIN_ACCOUNT.initials,
+        loggedInAt: new Date().toISOString(),
+      });
+
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+
+      if (rememberInput?.checked) {
+        localStorage.setItem(ADMIN_SESSION_KEY, sessionPayload);
+      } else {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, sessionPayload);
+      }
+
+      showAlert('Login berhasil! Mengarahkan ke Dashboard Admin PKBM...', 'success');
+      window.setTimeout(() => {
+        window.location.href = '/admin';
+      }, 350);
+      return;
+    }
+
+    emailInput?.classList.add('!border-[#DC2626]');
+    passwordInput?.classList.add('!border-[#DC2626]');
     showAlert(
-      'Sistem autentikasi Ruang Belajar sedang dalam tahap integrasi. Hubungi admin PKBM jika membutuhkan akses akun.',
-      'info',
+      `Email atau kata sandi tidak sesuai. Untuk mockup ini, gunakan akun Admin (${DUMMY_ADMIN_ACCOUNT.email} / ${DUMMY_ADMIN_ACCOUNT.password}).`,
+      'error',
     );
   });
 </script>
