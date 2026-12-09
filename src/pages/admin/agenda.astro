@@ -1,0 +1,532 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
+---
+
+<AdminLayout
+  activeNav="agenda"
+  pageTitle="Kelola Agenda"
+  searchPlaceholder="Cari agenda atau lokasi kegiatan..."
+>
+  <section class="space-y-5">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-[22px] font-extrabold text-[#0F172A] tracking-tight">
+          Kelola Agenda
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Atur jadwal ujian, pelatihan keterampilan, dan kegiatan warga belajar PKBM.
+        </p>
+      </div>
+      <button
+        id="ag-new-btn"
+        type="button"
+        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer shadow-xs"
+      >
+        + Buat Agenda Baru
+      </button>
+    </div>
+
+    <!-- 2-Column Layout: Left List (2fr) + Right Editor Agenda (1fr) -->
+    <div class="admin-dashboard-grid">
+      <!-- Left Column: Filter Bar + Agenda Cards -->
+      <div class="space-y-4">
+        <div
+          class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter status agenda"
+        >
+          {agendaStatusTabs.map((tab, idx) => (
+            <button
+              type="button"
+              data-ag-filter={tab}
+              class:list={[
+                'px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer',
+                idx === 0
+                  ? 'admin-btn-primary'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]',
+              ]}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        <div id="ag-list" class="space-y-4"></div>
+      </div>
+
+      <!-- Right Column: Editor Agenda -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+        <div class="flex items-start justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-[15px] font-bold text-[#0F172A]">Editor Agenda</h3>
+            <p class="mt-0.5 text-[11px] text-slate-400">
+              Buat atau perbarui detail agenda PKBM
+            </p>
+          </div>
+          <span
+            id="ag-editor-mode"
+            class="px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#4F6AF5] text-[10.5px] font-bold whitespace-nowrap shrink-0"
+          >
+            Mode Buat Baru
+          </span>
+        </div>
+
+        <form id="ag-editor-form" class="mt-4 space-y-4">
+          <input id="ag-input-id" type="hidden" name="id" value="" />
+
+          <div>
+            <label for="ag-input-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Judul Agenda
+            </label>
+            <input
+              id="ag-input-title"
+              name="title"
+              type="text"
+              required
+              placeholder="Contoh: Ujian Pendidikan Paket A, B, C 2026"
+              class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ag-input-status" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+                Status
+              </label>
+              <select
+                id="ag-input-status"
+                name="status"
+                class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+              >
+                <option value="Terjadwal">Terjadwal</option>
+                <option value="Pendaftaran">Pendaftaran</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="ag-input-date" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+                Tanggal
+              </label>
+              <input
+                id="ag-input-date"
+                name="date"
+                type="date"
+                required
+                class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ag-input-time" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+                Jam Pelaksanaan
+              </label>
+              <input
+                id="ag-input-time"
+                name="time"
+                type="text"
+                placeholder="08.00 - 15.00 WIB"
+                class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+              />
+            </div>
+
+            <div>
+              <label for="ag-input-location" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+                Lokasi
+              </label>
+              <input
+                id="ag-input-location"
+                name="location"
+                type="text"
+                placeholder="Ruang Kelas Utama"
+                class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="ag-input-desc" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Deskripsi Agenda
+            </label>
+            <textarea
+              id="ag-input-desc"
+              name="description"
+              rows="3"
+              placeholder="Tuliskan rincian kegiatan, persyaratan peserta, atau catatan penting..."
+              class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Konten Artikel + Image Upload Box -->
+          <div>
+            <label class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Konten Artikel
+            </label>
+            <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+              <div class="bg-[#F8FAFC] border-b border-slate-200 px-3 py-2 flex items-center gap-3 text-slate-600 text-xs select-none" aria-hidden="true">
+                <span class="font-bold">B</span>
+                <span class="italic font-serif">I</span>
+                <span class="underline">U</span>
+                <span class="w-px h-3.5 bg-slate-200"></span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="15" y2="12" />
+                  <line x1="3" y1="18" x2="18" y2="18" />
+                </svg>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="m21 15-5-5L5 21" />
+                </svg>
+              </div>
+
+              <label
+                for="ag-input-image"
+                class="block p-4 cursor-pointer hover:bg-slate-50/70 transition-colors"
+              >
+                <input
+                  id="ag-input-image"
+                  name="image"
+                  type="file"
+                  accept="image/*"
+                  class="sr-only"
+                />
+                <div id="ag-image-placeholder" class="py-5 text-center">
+                  <p class="text-xs text-slate-400">
+                    Mohon Masukan Gambar Agenda yang Akan di Publikasikan...
+                  </p>
+                  <div class="mt-4 w-12 h-12 mx-auto rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                  </div>
+                </div>
+                <img
+                  id="ag-image-preview"
+                  src=""
+                  alt="Pratinjau gambar agenda"
+                  class="hidden w-full aspect-[16/9] object-cover rounded-lg border border-slate-200"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2.5">
+            <button
+              id="ag-reset-btn"
+              type="button"
+              class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+            >
+              Reset
+            </button>
+            <button
+              id="ag-submit-btn"
+              type="submit"
+              class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+            >
+              Publikasikan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import {
+    escapeHtml,
+    loadAgendas,
+    saveAgendas,
+    type AdminAgendaItem,
+    type AgendaStatusType,
+  } from '../../data/adminStore';
+
+  const MONTH_SHORT_ID = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+
+  let adminAgendas: AdminAgendaItem[] = loadAgendas();
+  let agActiveFilter = 'Semua';
+  let agPendingImageDataUrl = '';
+
+  const agFilterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ag-filter]'));
+  const agListEl = document.getElementById('ag-list');
+  const agNewBtn = document.getElementById('ag-new-btn');
+  const agEditorForm = document.getElementById('ag-editor-form') as HTMLFormElement | null;
+  const agEditorMode = document.getElementById('ag-editor-mode');
+  const agSubmitBtn = document.getElementById('ag-submit-btn');
+  const agResetBtn = document.getElementById('ag-reset-btn');
+
+  const agInputId = document.getElementById('ag-input-id') as HTMLInputElement | null;
+  const agInputTitle = document.getElementById('ag-input-title') as HTMLInputElement | null;
+  const agInputStatus = document.getElementById('ag-input-status') as HTMLSelectElement | null;
+  const agInputDate = document.getElementById('ag-input-date') as HTMLInputElement | null;
+  const agInputTime = document.getElementById('ag-input-time') as HTMLInputElement | null;
+  const agInputLocation = document.getElementById('ag-input-location') as HTMLInputElement | null;
+  const agInputDesc = document.getElementById('ag-input-desc') as HTMLTextAreaElement | null;
+  const agInputImage = document.getElementById('ag-input-image') as HTMLInputElement | null;
+  const agImgPlaceholder = document.getElementById('ag-image-placeholder');
+  const agImgPreview = document.getElementById('ag-image-preview') as HTMLImageElement | null;
+
+  function getAgendaStatusClass(status: AgendaStatusType): string {
+    if (status === 'Pendaftaran') return 'bg-amber-50 text-amber-600';
+    if (status === 'Selesai') return 'bg-slate-100 text-slate-600';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function parseDateParts(dateIso: string): { monthShort: string; dayNum: string } {
+    const parts = dateIso.split('-');
+    const monthIdx = Math.max(0, Math.min(11, Number(parts[1] || '1') - 1));
+    const dayNum = String(parts[2] || '01').padStart(2, '0');
+    return {
+      monthShort: MONTH_SHORT_ID[monthIdx] ?? 'JAN',
+      dayNum,
+    };
+  }
+
+  function resetAgendaEditor() {
+    agEditorForm?.reset();
+    if (agInputId) agInputId.value = '';
+    agPendingImageDataUrl = '';
+    agImgPreview?.classList.add('hidden');
+    if (agImgPreview) agImgPreview.src = '';
+    agImgPlaceholder?.classList.remove('hidden');
+    if (agEditorMode) agEditorMode.textContent = 'Mode Buat Baru';
+    if (agSubmitBtn) agSubmitBtn.textContent = 'Publikasikan';
+  }
+
+  function renderAgendaList() {
+    if (!agListEl) return;
+
+    const filtered = adminAgendas.filter(
+      (item) => agActiveFilter === 'Semua' || item.status === agActiveFilter,
+    );
+
+    if (filtered.length === 0) {
+      agListEl.innerHTML = `
+        <div class="bg-white rounded-2xl border border-dashed border-slate-200 px-6 py-14 text-center">
+          <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </div>
+          <p class="mt-3 text-sm font-bold text-[#0F172A]">Belum ada data agenda</p>
+          <p class="mt-1 text-xs text-slate-400 max-w-sm mx-auto">
+            ${
+              adminAgendas.length === 0
+                ? 'Isi formulir <strong>Editor Agenda</strong> di sebelah kanan lalu klik <strong>Publikasikan</strong> untuk menambahkan agenda.'
+                : 'Tidak ada agenda pada filter status ini.'
+            }
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    agListEl.innerHTML = filtered
+      .map(
+        (item) => `
+          <article class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start gap-4">
+              <div class="admin-btn-primary w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 leading-none">
+                <span class="text-[10px] font-bold uppercase opacity-90">${escapeHtml(item.monthShort)}</span>
+                <span class="text-base font-extrabold mt-0.5">${escapeHtml(item.dayNum)}</span>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-bold text-[#0F172A] leading-snug">${escapeHtml(item.title)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${getAgendaStatusClass(item.status)}">
+                    ${escapeHtml(item.status)}
+                  </span>
+                </div>
+
+                <p class="mt-1 text-[11.5px] text-slate-400">
+                  ${escapeHtml(item.time || 'Waktu menyusul')}${item.location ? ` &bull; ${escapeHtml(item.location)}` : ''}
+                </p>
+
+                ${
+                  item.description
+                    ? `<p class="mt-2.5 text-xs text-slate-600 leading-relaxed">${escapeHtml(item.description)}</p>`
+                    : ''
+                }
+
+                ${
+                  item.imageUrl
+                    ? `<div class="mt-3 rounded-xl overflow-hidden border border-slate-100 max-w-sm">
+                        <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full aspect-[16/9] object-cover block" />
+                      </div>`
+                    : ''
+                }
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    data-ag-edit="${item.id}"
+                    class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                    </svg>
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-ag-delete="${item.id}"
+                    class="px-3.5 py-1.5 rounded-xl border border-rose-100 bg-rose-50 hover:bg-rose-100/80 text-xs font-semibold text-rose-600 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+                    </svg>
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `,
+      )
+      .join('');
+  }
+
+  renderAgendaList();
+
+  agFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      agActiveFilter = btn.dataset.agFilter ?? 'Semua';
+      agFilterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('admin-btn-primary', active);
+        b.classList.toggle('text-slate-600', !active);
+        b.classList.toggle('hover:bg-slate-100', !active);
+      });
+      renderAgendaList();
+    });
+  });
+
+  agNewBtn?.addEventListener('click', () => {
+    resetAgendaEditor();
+    agInputTitle?.focus();
+  });
+
+  agResetBtn?.addEventListener('click', () => {
+    resetAgendaEditor();
+  });
+
+  agInputImage?.addEventListener('change', () => {
+    const file = agInputImage.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      agPendingImageDataUrl = String(reader.result || '');
+      if (agImgPreview && agPendingImageDataUrl) {
+        agImgPreview.src = agPendingImageDataUrl;
+        agImgPreview.classList.remove('hidden');
+        agImgPlaceholder?.classList.add('hidden');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  agEditorForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const title = agInputTitle?.value.trim() ?? '';
+    const dateIso = agInputDate?.value ?? '';
+    if (!title || !dateIso) return;
+
+    const status = ((agInputStatus?.value || 'Terjadwal') as AgendaStatusType);
+    const time = agInputTime?.value.trim() || '08.00 - 15.00 WIB';
+    const location = agInputLocation?.value.trim() || 'PKBM';
+    const description = agInputDesc?.value.trim() || '';
+    const { monthShort, dayNum } = parseDateParts(dateIso);
+    const editId = agInputId?.value.trim() ?? '';
+
+    if (editId) {
+      adminAgendas = adminAgendas.map((item) =>
+        item.id === editId
+          ? {
+              ...item,
+              title,
+              status,
+              dateIso,
+              monthShort,
+              dayNum,
+              time,
+              location,
+              description,
+              imageUrl: agPendingImageDataUrl || item.imageUrl,
+            }
+          : item,
+      );
+    } else {
+      adminAgendas.unshift({
+        id: `ag-${Date.now()}`,
+        title,
+        status,
+        dateIso,
+        monthShort,
+        dayNum,
+        time,
+        location,
+        description,
+        imageUrl: agPendingImageDataUrl || undefined,
+      });
+    }
+
+    saveAgendas(adminAgendas);
+    resetAgendaEditor();
+    renderAgendaList();
+  });
+
+  agListEl?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const editBtn = target?.closest<HTMLButtonElement>('[data-ag-edit]');
+    if (editBtn) {
+      const item = adminAgendas.find((a) => a.id === editBtn.dataset.agEdit);
+      if (!item) return;
+      if (agInputId) agInputId.value = item.id;
+      if (agInputTitle) agInputTitle.value = item.title;
+      if (agInputStatus) agInputStatus.value = item.status;
+      if (agInputDate) agInputDate.value = item.dateIso;
+      if (agInputTime) agInputTime.value = item.time;
+      if (agInputLocation) agInputLocation.value = item.location;
+      if (agInputDesc) agInputDesc.value = item.description;
+      agPendingImageDataUrl = item.imageUrl || '';
+      if (item.imageUrl && agImgPreview) {
+        agImgPreview.src = item.imageUrl;
+        agImgPreview.classList.remove('hidden');
+        agImgPlaceholder?.classList.add('hidden');
+      } else {
+        agImgPreview?.classList.add('hidden');
+        agImgPlaceholder?.classList.remove('hidden');
+      }
+      if (agEditorMode) agEditorMode.textContent = 'Mode Edit';
+      if (agSubmitBtn) agSubmitBtn.textContent = 'Simpan Perubahan';
+      agInputTitle?.focus();
+      return;
+    }
+
+    const delBtn = target?.closest<HTMLButtonElement>('[data-ag-delete]');
+    if (delBtn) {
+      const id = delBtn.dataset.agDelete;
+      adminAgendas = adminAgendas.filter((a) => a.id !== id);
+      saveAgendas(adminAgendas);
+      if (agInputId?.value === id) resetAgendaEditor();
+      renderAgendaList();
+    }
+  });
+</script>

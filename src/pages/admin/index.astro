@@ -1,0 +1,426 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="dashboard"
+  pageTitle="Ringkasan Dashboard"
+  title="Dashboard Admin | PKBM"
+>
+  <section class="space-y-5">
+    <!-- 3 KPI Summary Cards -->
+    <div class="admin-kpi-grid">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Warga Belajar</p>
+          <p id="dash-kpi-total" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
+            0
+          </p>
+          <div class="mt-3 flex items-center gap-2 text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+              Paket A, B, C
+            </span>
+            <span id="dash-kpi-total-note">Belum ada data</span>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Pendaftar Baru Bulan Ini</p>
+          <p id="dash-kpi-new" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
+            0 Siswa
+          </p>
+          <div class="mt-3 flex items-center gap-2 text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F6AF5] font-semibold">
+              0%
+            </span>
+            <span>dari bulan lalu</span>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Komentar Belum Dibalas</p>
+          <p id="dash-kpi-comments" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
+            0 Komentar
+          </p>
+          <p class="mt-3 text-[11px] text-slate-400">
+            Dari warga belajar
+          </p>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Aksi Cepat Admin -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 px-5 sm:px-6 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-3">
+      <span class="text-[13px] font-bold text-[#0F172A]">Aksi Cepat Admin</span>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a
+          href="/admin/pendaftaran?add=1"
+          class="admin-btn-primary px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+        >
+          + Daftarkan Siswa
+        </a>
+        <a
+          href="/admin/galeri"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition-colors"
+        >
+          + Tambah Galeri &amp; Suasana
+        </a>
+        <a
+          href="/admin/agenda"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition-colors"
+        >
+          + Buat Agenda
+        </a>
+        <a
+          href="/admin/blog"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition-colors"
+        >
+          + Tulis Blog
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Grid -->
+    <div class="admin-dashboard-grid">
+      <!-- Left Column -->
+      <div class="admin-dashboard-left space-y-5">
+        <!-- Pendaftaran Siswa Terbaru -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+          <div class="px-6 py-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[15px] font-bold text-[#0F172A]">Pendaftaran Siswa Terbaru</h2>
+              <p class="mt-0.5 text-xs text-slate-400">
+                Verifikasi berkas calon warga belajar PKBM
+              </p>
+            </div>
+
+            <a
+              href="/admin/pendaftaran"
+              class="text-xs font-bold text-[#4F6AF5] hover:underline shrink-0"
+            >
+              Lihat Semua
+            </a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-y border-slate-100 bg-[#F8FAFC] text-[11px] font-semibold text-slate-500">
+                  <th class="py-3 px-6">Nama</th>
+                  <th class="py-3 px-4">Program &amp; Tanggal Daftar</th>
+                  <th class="py-3 px-4">Status Berkas</th>
+                  <th class="py-3 px-6 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2 Bottom Shortcut Cards -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="admin-shortcuts-grid">
+            <a
+              href="/admin/galeri"
+              class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-4 hover:border-indigo-200 hover:bg-[#F5F7FF] transition-colors flex items-start gap-3.5 text-left"
+            >
+              <span class="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="m21 15-5-5L5 21" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#0F172A]">Galeri &amp; Suasana PKBM</p>
+                <p id="dash-galeri-summary" class="mt-1 text-[11px] text-slate-400 leading-relaxed">
+                  Belum ada media baru yang dipublikasikan.
+                </p>
+              </div>
+            </a>
+
+            <a
+              href="/admin/blog"
+              class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-4 hover:border-indigo-200 hover:bg-[#F5F7FF] transition-colors flex items-start gap-3.5 text-left"
+            >
+              <span class="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#0F172A]">Artikel Blog Terbaru</p>
+                <p id="dash-blog-summary" class="mt-1 text-[11px] text-slate-400 leading-relaxed">
+                  Belum ada artikel terbaru yang diterbitkan.
+                </p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="admin-dashboard-right space-y-5">
+        <!-- Balasan Komentar Terbaru -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-start justify-between gap-2">
+            <h2 class="text-[15px] font-bold text-[#0F172A] leading-snug">
+              Balasan Komentar Terbaru
+            </h2>
+            <span id="dash-comments-badge" class="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F6AF5] text-[10.5px] font-bold whitespace-nowrap">
+              0 Baru
+            </span>
+          </div>
+
+          <div id="dash-comments-list" class="py-10 text-center">
+            <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <p class="mt-3 text-xs font-bold text-[#0F172A]">Belum ada komentar masuk</p>
+            <p class="mt-1 text-[11px] text-slate-400">
+              Komentar warga belajar yang perlu dibalas akan muncul di sini.
+            </p>
+          </div>
+        </div>
+
+        <!-- Agenda PKBM Terdekat -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[15px] font-bold text-[#0F172A]">Agenda PKBM Terdekat</h2>
+            <a href="/admin/agenda" class="text-xs font-bold text-[#4F6AF5] hover:underline">
+              Kalender
+            </a>
+          </div>
+
+          <div id="dash-agenda-list" class="py-10 text-center"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import {
+    escapeHtml,
+    loadAgendas,
+    loadBlogs,
+    loadComments,
+    loadGalleryItems,
+    loadRegistrations,
+    saveRegistrations,
+    type RegStatus,
+  } from '../../data/adminStore';
+
+  const dashKpiTotal = document.getElementById('dash-kpi-total');
+  const dashKpiTotalNote = document.getElementById('dash-kpi-total-note');
+  const dashKpiNew = document.getElementById('dash-kpi-new');
+  const dashKpiComments = document.getElementById('dash-kpi-comments');
+  const dashCommentsBadge = document.getElementById('dash-comments-badge');
+  const dashCommentsList = document.getElementById('dash-comments-list');
+  const dashRecentTbody = document.getElementById('dash-recent-tbody');
+  const dashAgendaListEl = document.getElementById('dash-agenda-list');
+  const dashGaleriSummary = document.getElementById('dash-galeri-summary');
+  const dashBlogSummary = document.getElementById('dash-blog-summary');
+
+  function getStatusBadgeClass(status: RegStatus): string {
+    if (status === 'Terverifikasi') return 'bg-emerald-50 text-emerald-600';
+    if (status === 'Ditolak') return 'bg-rose-50 text-rose-500';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function renderDashboard() {
+    const registrations = loadRegistrations();
+    const agendas = loadAgendas();
+    const gallery = loadGalleryItems();
+    const blogs = loadBlogs();
+    const comments = loadComments();
+    const unreadComments = comments.filter((c) => !c.replied);
+
+    if (dashKpiTotal) dashKpiTotal.textContent = String(registrations.length);
+    if (dashKpiTotalNote) {
+      dashKpiTotalNote.textContent =
+        registrations.length > 0 ? 'Terdaftar di sistem' : 'Belum ada data';
+    }
+    if (dashKpiNew) dashKpiNew.textContent = `${registrations.length} Siswa`;
+    if (dashKpiComments) dashKpiComments.textContent = `${unreadComments.length} Komentar`;
+    if (dashCommentsBadge) dashCommentsBadge.textContent = `${unreadComments.length} Baru`;
+
+    if (dashCommentsList) {
+      if (unreadComments.length === 0) {
+        dashCommentsList.className = 'py-10 text-center';
+        dashCommentsList.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <p class="mt-3 text-xs font-bold text-[#0F172A]">Belum ada komentar masuk</p>
+          <p class="mt-1 text-[11px] text-slate-400">
+            Komentar warga belajar yang perlu dibalas akan muncul di sini.
+          </p>
+        `;
+      } else {
+        dashCommentsList.className = 'mt-4 space-y-3 text-left';
+        dashCommentsList.innerHTML = unreadComments
+          .slice(0, 3)
+          .map(
+            (item) => `
+              <a href="/admin/komentar" class="block rounded-xl bg-[#F8FAFC] border border-slate-200/70 hover:border-indigo-200 p-3 transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-bold text-[#0F172A] truncate">${escapeHtml(item.senderName)}</p>
+                  <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.timeLabel)}</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-500 line-clamp-2">"${escapeHtml(item.message)}"</p>
+              </a>
+            `,
+          )
+          .join('');
+      }
+    }
+
+    if (dashGaleriSummary) {
+      dashGaleriSummary.textContent =
+        gallery.length > 0
+          ? `${gallery.length} media tersimpan • Terbaru: ${gallery[0].title}`
+          : 'Belum ada media baru yang dipublikasikan.';
+    }
+
+    if (dashBlogSummary) {
+      dashBlogSummary.textContent =
+        blogs.length > 0
+          ? `${blogs.length} artikel terbit • Terbaru: ${blogs[0].title}`
+          : 'Belum ada artikel terbaru yang diterbitkan.';
+    }
+
+    if (dashRecentTbody) {
+      if (registrations.length === 0) {
+        dashRecentTbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-14 px-6 text-center">
+              <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                </svg>
+              </div>
+              <p class="mt-3 text-xs font-bold text-[#0F172A]">Belum ada data pendaftaran siswa</p>
+              <p class="mt-1 text-[11px] text-slate-400 max-w-xs mx-auto">
+                Data pendaftar terbaru akan tampil di sini setelah ditambahkan melalui halaman Pendaftaran Siswa.
+              </p>
+            </td>
+          </tr>
+        `;
+      } else {
+        dashRecentTbody.innerHTML = registrations
+          .slice(0, 4)
+          .map(
+            (item) => `
+              <tr class="border-b border-slate-100 last:border-b-0 text-xs">
+                <td class="py-3.5 px-6 font-bold text-[#0F172A]">${escapeHtml(item.name)}</td>
+                <td class="py-3.5 px-4">
+                  <p class="font-medium text-[#0F172A]">${escapeHtml(item.programLabel)}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(item.dateLabel)}</p>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(item.status)}">
+                    ${escapeHtml(item.status)}
+                  </span>
+                </td>
+                <td class="py-3.5 px-6 text-right">
+                  ${
+                    item.status === 'Menunggu'
+                      ? `<button type="button" data-dash-verify="${item.id}" class="px-3.5 py-1 rounded-full bg-[#4F6AF5] hover:bg-[#3f59e0] text-white text-[11px] font-semibold cursor-pointer">Verifikasi</button>`
+                      : `<a href="/admin/pendaftaran/detail?id=${encodeURIComponent(item.id)}" class="inline-block px-3.5 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-[11px] font-semibold">Lihat</a>`
+                  }
+                </td>
+              </tr>
+            `,
+          )
+          .join('');
+      }
+    }
+
+    if (dashAgendaListEl) {
+      if (agendas.length === 0) {
+        dashAgendaListEl.className = 'py-10 text-center';
+        dashAgendaListEl.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </div>
+          <p class="mt-3 text-xs font-bold text-[#0F172A]">Belum ada agenda terjadwal</p>
+          <p class="mt-1 text-[11px] text-slate-400">Agenda kegiatan terdekat akan tampil di sini.</p>
+        `;
+      } else {
+        dashAgendaListEl.className = 'mt-4 space-y-3 text-left';
+        dashAgendaListEl.innerHTML = agendas
+          .slice(0, 3)
+          .map(
+            (item) => `
+              <a href="/admin/agenda" class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 hover:border-indigo-200 p-3 flex items-start gap-3 transition-colors">
+                <div class="admin-btn-primary w-10 h-10 rounded-xl flex flex-col items-center justify-center shrink-0 leading-none">
+                  <span class="text-[9px] font-bold uppercase opacity-90">${escapeHtml(item.monthShort)}</span>
+                  <span class="text-sm font-extrabold mt-0.5">${escapeHtml(item.dayNum)}</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-[#0F172A] leading-snug line-clamp-2">${escapeHtml(item.title)}</p>
+                  <p class="mt-1 text-[10.5px] text-slate-400 truncate">
+                    ${escapeHtml(item.time)}${item.location ? ` &bull; ${escapeHtml(item.location)}` : ''}
+                  </p>
+                </div>
+              </a>
+            `,
+          )
+          .join('');
+      }
+    }
+  }
+
+  dashRecentTbody?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-dash-verify]');
+    if (!btn) return;
+    const id = btn.dataset.dashVerify;
+    const updated = loadRegistrations().map((r) =>
+      r.id === id ? { ...r, status: 'Terverifikasi' as RegStatus } : r,
+    );
+    saveRegistrations(updated);
+    renderDashboard();
+  });
+
+  renderDashboard();
+</script>

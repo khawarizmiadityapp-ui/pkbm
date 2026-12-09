@@ -1,0 +1,816 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
+---
+
+<AdminLayout
+  activeNav="akun"
+  pageTitle="Kelola Akun"
+  searchPlaceholder="Cari siswa, modul, atau agenda..."
+>
+  <section class="space-y-5">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-[22px] font-extrabold text-[#0F172A] tracking-tight">
+          Kelola Akun
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Kelola hak akses admin, tutor, dan warga belajar PKBM.
+        </p>
+      </div>
+
+      <button
+        id="acc-open-add-btn"
+        type="button"
+        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer shadow-xs"
+      >
+        + Tambah Akun Baru
+      </button>
+    </div>
+
+    <!-- Notification Toast (for Reset Sandi / Status Updates) -->
+    <div
+      id="acc-toast"
+      role="status"
+      aria-live="polite"
+      class="hidden rounded-xl border border-indigo-200 bg-[#EEF2FF] px-4 py-3 text-xs font-semibold text-[#3f59e0] flex items-center justify-between gap-3"
+    >
+      <span id="acc-toast-text"></span>
+      <button
+        id="acc-toast-close"
+        type="button"
+        aria-label="Tutup notifikasi"
+        class="text-[#4F6AF5] hover:text-[#0F172A] cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 3 KPI Summary Cards -->
+    <div class="admin-kpi-grid">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Akun Aktif</p>
+          <p id="acc-kpi-active" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">
+            0
+          </p>
+          <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+            <span id="acc-kpi-month-badge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-semibold">
+              +0 akun
+            </span>
+            <span>bulan ini</span>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Admin &amp; Koordinator</p>
+          <p id="acc-kpi-admin" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">
+            0
+          </p>
+          <p class="mt-3 text-[11px] text-slate-400">
+            Pengelola sistem &amp; verifikator
+          </p>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Tutor &amp; Warga Belajar</p>
+          <p id="acc-kpi-members" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">
+            0
+          </p>
+          <p id="acc-kpi-members-sub" class="mt-3 text-[11px] text-slate-400">
+            0 Tutor &bull; 0 Warga Belajar
+          </p>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Accounts Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <!-- Filter & Search Bar -->
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter peran akun">
+          {roleFilterTabs.map((tab, idx) => (
+            <button
+              type="button"
+              data-acc-role-filter={tab}
+              class:list={[
+                'px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer',
+                idx === 0 ? 'admin-btn-primary' : 'admin-pill-soft',
+              ]}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select
+            id="acc-status-filter"
+            aria-label="Filter status akun"
+            class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+          >
+            <option value="ALL">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              id="acc-search-input"
+              type="search"
+              placeholder="Cari nama, email, atau NIK..."
+              aria-label="Cari nama, email, atau NIK"
+              class="h-9 w-56 rounded-lg border border-slate-200 bg-[#F8FAFC] pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-[11px] font-semibold text-slate-500">
+              <th class="py-3 px-6">Nama &amp; Email / NIK</th>
+              <th class="py-3 px-4">Peran</th>
+              <th class="py-3 px-4">Tanggal Bergabung</th>
+              <th class="py-3 px-4">Status Akun</th>
+              <th class="py-3 px-6 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="acc-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <span id="acc-count-label">Menampilkan 0 dari 0 akun terdaftar</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="acc-prev-page"
+            type="button"
+            disabled
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Sebelumnya
+          </button>
+          <div id="acc-page-numbers" class="flex items-center gap-1">
+            <span class="w-7 h-7 rounded-lg bg-[#4F6AF5] text-white text-xs font-bold inline-flex items-center justify-center">
+              1
+            </span>
+          </div>
+          <button
+            id="acc-next-page"
+            type="button"
+            disabled
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Tambah Akun Baru -->
+  <dialog
+    id="acc-add-modal"
+    aria-labelledby="acc-add-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="acc-add-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+        Tambah Akun Baru
+      </h3>
+      <button
+        id="acc-add-close"
+        type="button"
+        aria-label="Tutup modal tambah akun"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="acc-add-form" class="p-6 space-y-4">
+      <div>
+        <label for="acc-in-name" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Nama Lengkap <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="acc-in-name"
+          name="name"
+          type="text"
+          required
+          placeholder="Contoh: Ratna Dewi, S.Pd"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="acc-in-email" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Alamat Email <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="acc-in-email"
+          name="email"
+          type="email"
+          required
+          placeholder="nama@pkbm.id"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="acc-in-nik" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          NIK / Nomor Induk <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="acc-in-nik"
+          name="nik"
+          type="text"
+          required
+          placeholder="3301021405880001"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="acc-in-role" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Peran Akun
+          </label>
+          <select
+            id="acc-in-role"
+            name="role"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            <option value="Admin">Admin</option>
+            <option value="Tutor">Tutor</option>
+            <option value="Warga Belajar" selected>Warga Belajar</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="acc-in-status" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Status Akun
+          </label>
+          <select
+            id="acc-in-status"
+            name="status"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            <option value="Aktif" selected>Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button
+          id="acc-add-cancel"
+          type="button"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Simpan Akun
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Edit Peran -->
+  <dialog
+    id="acc-role-modal"
+    aria-labelledby="acc-role-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="acc-role-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+        Edit Peran Akun
+      </h3>
+      <button
+        id="acc-role-close"
+        type="button"
+        aria-label="Tutup modal edit peran"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="acc-role-form" class="p-6 space-y-4">
+      <input id="acc-edit-id" type="hidden" name="id" value="" />
+      <div>
+        <p class="text-[11px] text-slate-400">Akun Terpilih</p>
+        <p id="acc-edit-name" class="mt-0.5 text-xs font-bold text-[#0F172A]"></p>
+      </div>
+
+      <div>
+        <label for="acc-edit-role" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Pilih Peran Baru
+        </label>
+        <select
+          id="acc-edit-role"
+          name="role"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        >
+          <option value="Admin">Admin</option>
+          <option value="Tutor">Tutor</option>
+          <option value="Warga Belajar">Warga Belajar</option>
+        </select>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button
+          id="acc-role-cancel"
+          type="button"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Simpan Peran
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import { DUMMY_ADMIN_ACCOUNT } from '../../data/adminAuth';
+  import {
+    escapeHtml,
+    loadAccounts,
+    saveAccounts,
+    type AccountRole,
+    type AccountStatus,
+    type AdminUserAccount,
+  } from '../../data/adminStore';
+
+  const DEFAULT_ADMIN_ROW: AdminUserAccount = {
+    id: DUMMY_ADMIN_ACCOUNT.id,
+    name: DUMMY_ADMIN_ACCOUNT.name,
+    initials: DUMMY_ADMIN_ACCOUNT.initials,
+    email: DUMMY_ADMIN_ACCOUNT.email,
+    nik: '3273010101900001',
+    role: 'Admin',
+    joinedLabel: '10 Jan 2024',
+    status: 'Aktif',
+    isPrimary: true,
+  };
+
+  let accounts: AdminUserAccount[] = loadAccounts(DEFAULT_ADMIN_ROW);
+  let activeRoleFilter = 'Semua Peran';
+  let activeStatusFilter = 'ALL';
+  let searchQuery = '';
+  let currentPage = 1;
+  const PAGE_SIZE = 5;
+  let openMenuId: string | null = null;
+
+  const roleFilterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-acc-role-filter]'));
+  const statusSelect = document.getElementById('acc-status-filter') as HTMLSelectElement | null;
+  const searchInput = document.getElementById('acc-search-input') as HTMLInputElement | null;
+  const tbody = document.getElementById('acc-table-tbody');
+  const countLabel = document.getElementById('acc-count-label');
+  const prevBtn = document.getElementById('acc-prev-page') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('acc-next-page') as HTMLButtonElement | null;
+  const pageNumbersEl = document.getElementById('acc-page-numbers');
+
+  const kpiActiveEl = document.getElementById('acc-kpi-active');
+  const kpiMonthBadgeEl = document.getElementById('acc-kpi-month-badge');
+  const kpiAdminEl = document.getElementById('acc-kpi-admin');
+  const kpiMembersEl = document.getElementById('acc-kpi-members');
+  const kpiMembersSubEl = document.getElementById('acc-kpi-members-sub');
+
+  const toastEl = document.getElementById('acc-toast');
+  const toastTextEl = document.getElementById('acc-toast-text');
+  const toastCloseBtn = document.getElementById('acc-toast-close');
+
+  const addModal = document.getElementById('acc-add-modal') as HTMLDialogElement | null;
+  const openAddBtn = document.getElementById('acc-open-add-btn');
+  const closeAddBtn = document.getElementById('acc-add-close');
+  const cancelAddBtn = document.getElementById('acc-add-cancel');
+  const addForm = document.getElementById('acc-add-form') as HTMLFormElement | null;
+
+  const roleModal = document.getElementById('acc-role-modal') as HTMLDialogElement | null;
+  const roleCloseBtn = document.getElementById('acc-role-close');
+  const roleCancelBtn = document.getElementById('acc-role-cancel');
+  const roleForm = document.getElementById('acc-role-form') as HTMLFormElement | null;
+  const editIdInput = document.getElementById('acc-edit-id') as HTMLInputElement | null;
+  const editNameEl = document.getElementById('acc-edit-name');
+  const editRoleSelect = document.getElementById('acc-edit-role') as HTMLSelectElement | null;
+
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'AK';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function showToast(message: string) {
+    if (!toastEl || !toastTextEl) return;
+    toastTextEl.textContent = message;
+    toastEl.classList.remove('hidden');
+  }
+
+  function getRoleBadgeClass(role: AccountRole): string {
+    if (role === 'Warga Belajar') return 'bg-sky-50 text-sky-600';
+    if (role === 'Tutor') return 'bg-indigo-50 text-indigo-600';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function getAvatarClass(role: AccountRole, status: AccountStatus): string {
+    if (status === 'Nonaktif') return 'bg-slate-100 text-slate-500';
+    if (role === 'Warga Belajar') return 'bg-sky-50 text-sky-600';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function updateKpis() {
+    const activeTotal = accounts.filter((a) => a.status === 'Aktif').length;
+    const adminCount = accounts.filter((a) => a.role === 'Admin').length;
+    const tutorCount = accounts.filter((a) => a.role === 'Tutor').length;
+    const wargaCount = accounts.filter((a) => a.role === 'Warga Belajar').length;
+    const addedCount = Math.max(0, accounts.length - 1);
+
+    if (kpiActiveEl) kpiActiveEl.textContent = String(activeTotal);
+    if (kpiMonthBadgeEl) kpiMonthBadgeEl.textContent = `+${addedCount} akun`;
+    if (kpiAdminEl) kpiAdminEl.textContent = String(adminCount);
+    if (kpiMembersEl) kpiMembersEl.textContent = String(tutorCount + wargaCount);
+    if (kpiMembersSubEl) {
+      kpiMembersSubEl.textContent = `${tutorCount} Tutor • ${wargaCount} Warga Belajar`;
+    }
+  }
+
+  function renderAccounts() {
+    updateKpis();
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = accounts.filter((item) => {
+      const matchRole = activeRoleFilter === 'Semua Peran' || item.role === activeRoleFilter;
+      const matchStatus = activeStatusFilter === 'ALL' || item.status === activeStatusFilter;
+      const matchQuery =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.email.toLowerCase().includes(q) ||
+        item.nik.toLowerCase().includes(q);
+      return matchRole && matchStatus && matchQuery;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    if (countLabel) {
+      countLabel.textContent = `Menampilkan ${pageRows.length} dari ${filtered.length} akun terdaftar`;
+    }
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    if (pageNumbersEl) {
+      pageNumbersEl.innerHTML = Array.from({ length: totalPages }, (_, i) => {
+        const page = i + 1;
+        const active = page === currentPage;
+        return `<button type="button" data-acc-page="${page}" class="w-7 h-7 rounded-lg text-xs font-bold inline-flex items-center justify-center cursor-pointer transition-colors ${
+          active
+            ? 'bg-[#4F6AF5] text-white'
+            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        }">${page}</button>`;
+      }).join('');
+    }
+
+    if (!tbody) return;
+    if (pageRows.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-14 px-6 text-center">
+            <p class="text-sm font-bold text-[#0F172A]">Tidak ada akun ditemukan</p>
+            <p class="mt-1 text-xs text-slate-400">
+              Ubah filter peran/status atau klik <strong>+ Tambah Akun Baru</strong> untuk menambahkan pengguna.
+            </p>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = pageRows
+      .map((item) => {
+        const isMenuOpen = openMenuId === item.id;
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 px-6">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 ${getAvatarClass(item.role, item.status)}">
+                  ${escapeHtml(item.initials)}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-bold text-[#0F172A] truncate">${escapeHtml(item.name)}</p>
+                  <p class="mt-0.5 text-[11px] text-slate-400 truncate">
+                    ${escapeHtml(item.email)} &bull; ${escapeHtml(item.nik)}
+                  </p>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold ${getRoleBadgeClass(item.role)}">
+                ${escapeHtml(item.role)}
+              </span>
+            </td>
+            <td class="py-4 px-4 text-slate-600 font-medium whitespace-nowrap">
+              ${escapeHtml(item.joinedLabel)}
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                item.status === 'Aktif'
+                  ? 'bg-emerald-50 text-emerald-600'
+                  : 'bg-slate-100 text-slate-500'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${
+                  item.status === 'Aktif' ? 'bg-emerald-500' : 'bg-slate-400'
+                }"></span>
+                <span>${escapeHtml(item.status)}</span>
+              </span>
+            </td>
+            <td class="py-4 px-6 text-right relative">
+              <button
+                type="button"
+                data-acc-menu-toggle="${item.id}"
+                aria-label="Aksi untuk ${escapeHtml(item.name)}"
+                class="w-8 h-8 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.7" />
+                  <circle cx="12" cy="12" r="1.7" />
+                  <circle cx="12" cy="19" r="1.7" />
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                <div class="absolute right-6 top-12 z-30 w-40 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl text-left">
+                  <button
+                    type="button"
+                    data-acc-edit-role="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 block text-left cursor-pointer"
+                  >
+                    Edit Peran
+                  </button>
+                  <button
+                    type="button"
+                    data-acc-reset-pass="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 block text-left cursor-pointer"
+                  >
+                    Reset Sandi
+                  </button>
+                  <div class="my-1 border-t border-slate-100"></div>
+                  <button
+                    type="button"
+                    data-acc-toggle-status="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-semibold block text-left cursor-pointer ${
+                      item.status === 'Aktif'
+                        ? 'text-rose-600 hover:bg-rose-50'
+                        : 'text-emerald-600 hover:bg-emerald-50'
+                    }"
+                  >
+                    ${item.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                  </button>
+                  ${
+                    !item.isPrimary
+                      ? `<button
+                          type="button"
+                          data-acc-delete="${item.id}"
+                          class="w-full px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 block text-left cursor-pointer"
+                        >
+                          Hapus Akun
+                        </button>`
+                      : ''
+                  }
+                </div>
+              `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  roleFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeRoleFilter = btn.dataset.accRoleFilter ?? 'Semua Peran';
+      currentPage = 1;
+      roleFilterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('admin-btn-primary', active);
+        b.classList.toggle('admin-pill-soft', !active);
+      });
+      renderAccounts();
+    });
+  });
+
+  statusSelect?.addEventListener('change', () => {
+    activeStatusFilter = statusSelect.value;
+    currentPage = 1;
+    renderAccounts();
+  });
+
+  searchInput?.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    currentPage = 1;
+    renderAccounts();
+  });
+
+  prevBtn?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderAccounts();
+    }
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    currentPage += 1;
+    renderAccounts();
+  });
+
+  pageNumbersEl?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-acc-page]');
+    if (!btn) return;
+    currentPage = Number(btn.dataset.accPage ?? '1');
+    renderAccounts();
+  });
+
+  toastCloseBtn?.addEventListener('click', () => toastEl?.classList.add('hidden'));
+
+  openAddBtn?.addEventListener('click', () => {
+    addForm?.reset();
+    addModal?.showModal();
+  });
+  closeAddBtn?.addEventListener('click', () => addModal?.close());
+  cancelAddBtn?.addEventListener('click', () => addModal?.close());
+
+  roleCloseBtn?.addEventListener('click', () => roleModal?.close());
+  roleCancelBtn?.addEventListener('click', () => roleModal?.close());
+
+  addForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(addForm);
+    const name = String(fd.get('name') || '').trim();
+    const email = String(fd.get('email') || '').trim();
+    const nik = String(fd.get('nik') || '').trim();
+    const role = (String(fd.get('role') || 'Warga Belajar') as AccountRole);
+    const status = (String(fd.get('status') || 'Aktif') as AccountStatus);
+    if (!name || !email || !nik) return;
+
+    const joinedLabel = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date());
+
+    accounts.unshift({
+      id: `acc-${Date.now()}`,
+      name,
+      initials: getInitials(name),
+      email,
+      nik,
+      role,
+      joinedLabel,
+      status,
+    });
+    saveAccounts(accounts);
+    currentPage = 1;
+    openMenuId = null;
+    addModal?.close();
+    renderAccounts();
+    showToast(`Akun baru "${name}" berhasil ditambahkan sebagai ${role}.`);
+  });
+
+  roleForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const id = editIdInput?.value ?? '';
+    const newRole = (editRoleSelect?.value || 'Warga Belajar') as AccountRole;
+    if (!id) return;
+
+    accounts = accounts.map((a) => (a.id === id ? { ...a, role: newRole } : a));
+    saveAccounts(accounts);
+    roleModal?.close();
+    renderAccounts();
+    showToast(`Peran akun berhasil diperbarui menjadi ${newRole}.`);
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const menuToggle = target?.closest<HTMLButtonElement>('[data-acc-menu-toggle]');
+    if (menuToggle) {
+      const id = menuToggle.dataset.accMenuToggle ?? null;
+      openMenuId = openMenuId === id ? null : id;
+      renderAccounts();
+      return;
+    }
+
+    const editRoleBtn = target?.closest<HTMLButtonElement>('[data-acc-edit-role]');
+    if (editRoleBtn) {
+      const item = accounts.find((a) => a.id === editRoleBtn.dataset.accEditRole);
+      openMenuId = null;
+      renderAccounts();
+      if (item && editIdInput && editNameEl && editRoleSelect) {
+        editIdInput.value = item.id;
+        editNameEl.textContent = `${item.name} (${item.email})`;
+        editRoleSelect.value = item.role;
+        roleModal?.showModal();
+      }
+      return;
+    }
+
+    const resetPassBtn = target?.closest<HTMLButtonElement>('[data-acc-reset-pass]');
+    if (resetPassBtn) {
+      const item = accounts.find((a) => a.id === resetPassBtn.dataset.accResetPass);
+      openMenuId = null;
+      renderAccounts();
+      if (item) {
+        showToast(`Tautan reset kata sandi telah disiapkan untuk ${item.name} (${item.email}).`);
+      }
+      return;
+    }
+
+    const toggleStatusBtn = target?.closest<HTMLButtonElement>('[data-acc-toggle-status]');
+    if (toggleStatusBtn) {
+      const id = toggleStatusBtn.dataset.accToggleStatus;
+      accounts = accounts.map((a) =>
+        a.id === id ? { ...a, status: a.status === 'Aktif' ? 'Nonaktif' : 'Aktif' } : a,
+      );
+      saveAccounts(accounts);
+      openMenuId = null;
+      renderAccounts();
+      return;
+    }
+
+    const deleteBtn = target?.closest<HTMLButtonElement>('[data-acc-delete]');
+    if (deleteBtn) {
+      const id = deleteBtn.dataset.accDelete;
+      accounts = accounts.filter((a) => a.id !== id);
+      saveAccounts(accounts);
+      openMenuId = null;
+      renderAccounts();
+      return;
+    }
+
+    if (openMenuId) {
+      openMenuId = null;
+      renderAccounts();
+    }
+  });
+
+  renderAccounts();
+</script>

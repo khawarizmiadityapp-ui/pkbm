@@ -1,0 +1,681 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const galleryCategoryTabs = ['Semua', 'Kegiatan Belajar', 'Praktik Vokasi', 'Suasana PKBM'];
+const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
+---
+
+<AdminLayout
+  activeNav="galeri"
+  pageTitle="Kelola Galeri & Suasana PKBM"
+  searchPlaceholder="Cari judul foto atau kegiatan..."
+>
+  <section class="space-y-6">
+    <!-- Page Header + Dropdown "+ Tambah" -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-[22px] font-extrabold text-[#0F172A] tracking-tight">
+          Kelola Galeri &amp; Suasana PKBM
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Dokumentasi kegiatan belajar, praktik vokasi, dan suasana lingkungan PKBM.
+        </p>
+      </div>
+
+      <div class="relative">
+        <button
+          id="gal-add-dropdown-btn"
+          type="button"
+          aria-expanded="false"
+          class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
+        >
+          <span>+ Tambah</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <div
+          id="gal-add-dropdown-menu"
+          class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl z-30"
+        >
+          <button
+            type="button"
+            data-gal-open-add="foto"
+            class="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#EEF2FF]/70 hover:text-[#4F6AF5] flex items-center gap-2.5 cursor-pointer text-left"
+          >
+            <span class="w-2 h-2 rounded-full bg-[#4F6AF5] shrink-0"></span>
+            <span>Tambah Galeri Foto</span>
+          </button>
+          <button
+            type="button"
+            data-gal-open-add="video"
+            class="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-600 flex items-center gap-2.5 cursor-pointer text-left"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span>Tambah Galeri Video</span>
+          </button>
+          <button
+            type="button"
+            data-gal-open-add="suasana"
+            class="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 flex items-center gap-2.5 cursor-pointer text-left"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span>Tambah Suasana PKBM</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar Card -->
+    <div class="admin-gal-filter-card bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div class="admin-gal-filter-left">
+        <div class="admin-pill-row" role="group" aria-label="Filter kategori galeri">
+          {galleryCategoryTabs.map((cat, idx) => (
+            <button
+              type="button"
+              data-gal-cat={cat}
+              class:list={[
+                'px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                idx === 0 ? 'admin-btn-primary' : 'admin-pill-soft',
+              ]}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div class="admin-segmented-track" role="group" aria-label="Filter tipe media">
+          {galleryTypeTabs.map((type, idx) => (
+            <button
+              type="button"
+              data-gal-type={type}
+              class:list={['admin-segmented-btn', idx === 0 && 'is-active']}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="admin-gal-search-wrap relative">
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </span>
+        <input
+          id="gal-search-input"
+          type="search"
+          placeholder="Cari judul foto atau kegiatan..."
+          aria-label="Cari judul foto atau kegiatan"
+          class="w-full h-10 rounded-full border border-slate-200 bg-[#F8FAFC] focus:bg-white pl-9 pr-4 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+    </div>
+
+    <!-- Section 1: Galeri Foto -->
+    <div id="gal-section-foto" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+          </span>
+          <h3 class="text-sm sm:text-[15px] font-bold text-[#0F172A]">Galeri Foto</h3>
+        </div>
+      </div>
+
+      <div id="gal-grid-foto"></div>
+
+      <div class="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          data-gal-page-prev="foto"
+          disabled
+          aria-label="Halaman Galeri Foto sebelumnya"
+          class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-gal-page-next="foto"
+          disabled
+          aria-label="Halaman Galeri Foto berikutnya"
+          class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Galeri Video -->
+    <div id="gal-section-video" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m22 8-6 4 6 4V8Z" />
+              <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
+            </svg>
+          </span>
+          <h3 class="text-sm sm:text-[15px] font-bold text-[#0F172A]">Galeri Video</h3>
+        </div>
+      </div>
+
+      <div id="gal-grid-video"></div>
+
+      <div class="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          data-gal-page-prev="video"
+          disabled
+          aria-label="Halaman Galeri Video sebelumnya"
+          class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-gal-page-next="video"
+          disabled
+          aria-label="Halaman Galeri Video berikutnya"
+          class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Suasana PKBM -->
+    <div id="gal-section-suasana" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-500 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-sm sm:text-[15px] font-bold text-[#0F172A] leading-tight">Suasana PKBM</h3>
+            <p class="text-[11px] text-slate-400">Foto pilihan yang ditampilkan di halaman Profile</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="gal-grid-suasana"></div>
+
+      <div class="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          data-gal-page-prev="suasana"
+          disabled
+          aria-label="Halaman Suasana PKBM sebelumnya"
+          class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-gal-page-next="suasana"
+          disabled
+          aria-label="Halaman Suasana PKBM berikutnya"
+          class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Tambah Galeri / Video / Suasana PKBM -->
+  <dialog
+    id="gal-add-modal"
+    aria-labelledby="gal-add-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="gal-add-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+        Tambah Media Galeri
+      </h3>
+      <button
+        id="gal-add-close"
+        type="button"
+        aria-label="Tutup modal media"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="gal-add-form" class="p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="gal-input-section" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Tipe Bagian
+          </label>
+          <select
+            id="gal-input-section"
+            name="section"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            <option value="foto">Galeri Foto</option>
+            <option value="video">Galeri Video</option>
+            <option value="suasana">Suasana PKBM</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gal-input-category" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Kategori
+          </label>
+          <select
+            id="gal-input-category"
+            name="category"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            <option value="Kegiatan Belajar">Kegiatan Belajar</option>
+            <option value="Praktik Vokasi">Praktik Vokasi</option>
+            <option value="Suasana PKBM">Suasana PKBM</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="gal-input-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Judul Media <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="gal-input-title"
+          name="title"
+          type="text"
+          required
+          placeholder="Contoh: Kegiatan Belajar Kelompok Paket C"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="gal-input-meta" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Info Tambahan (Jumlah Foto / Durasi / Lokasi)
+        </label>
+        <input
+          id="gal-input-meta"
+          name="meta"
+          type="text"
+          placeholder="Contoh: 8 Foto atau 03:15 atau Area Taman"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="gal-input-desc" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Deskripsi Singkat
+        </label>
+        <textarea
+          id="gal-input-desc"
+          name="description"
+          rows="2"
+          placeholder="Ringkasan kegiatan atau suasana dokumentasi..."
+          class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] resize-none"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="gal-input-file" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Unggah Foto Thumbnail (Opsional)
+        </label>
+        <input
+          id="gal-input-file"
+          name="file"
+          type="file"
+          accept="image/*"
+          class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#EEF2FF] file:text-[#4F6AF5] hover:file:bg-indigo-100 cursor-pointer"
+        />
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button
+          id="gal-add-cancel"
+          type="button"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Simpan Media
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import {
+    escapeHtml,
+    loadGalleryItems,
+    saveGalleryItems,
+    type GalleryMediaItem,
+    type GalSection,
+  } from '../../data/adminStore';
+
+  let galleryItems: GalleryMediaItem[] = loadGalleryItems();
+  let galActiveCat = 'Semua';
+  let galActiveType = 'Semua';
+  let galSearchQuery = '';
+  const galPage: Record<GalSection, number> = { foto: 1, video: 1, suasana: 1 };
+  const GAL_PAGE_SIZE = 3;
+
+  const galDropdownBtn = document.getElementById('gal-add-dropdown-btn');
+  const galDropdownMenu = document.getElementById('gal-add-dropdown-menu');
+  const galCatBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gal-cat]'));
+  const galTypeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gal-type]'));
+  const galSearchInput = document.getElementById('gal-search-input') as HTMLInputElement | null;
+
+  const galSectionEls: Record<GalSection, HTMLElement | null> = {
+    foto: document.getElementById('gal-section-foto'),
+    video: document.getElementById('gal-section-video'),
+    suasana: document.getElementById('gal-section-suasana'),
+  };
+
+  const galGridEls: Record<GalSection, HTMLElement | null> = {
+    foto: document.getElementById('gal-grid-foto'),
+    video: document.getElementById('gal-grid-video'),
+    suasana: document.getElementById('gal-grid-suasana'),
+  };
+
+  const galAddModal = document.getElementById('gal-add-modal') as HTMLDialogElement | null;
+  const galAddClose = document.getElementById('gal-add-close');
+  const galAddCancel = document.getElementById('gal-add-cancel');
+  const galAddForm = document.getElementById('gal-add-form') as HTMLFormElement | null;
+  const galSectionSelect = document.getElementById('gal-input-section') as HTMLSelectElement | null;
+  const galFileInput = document.getElementById('gal-input-file') as HTMLInputElement | null;
+
+  function renderGallerySection(section: GalSection) {
+    const gridEl = galGridEls[section];
+    const sectionEl = galSectionEls[section];
+    if (!gridEl || !sectionEl) return;
+
+    const showSection =
+      galActiveType === 'Semua' ||
+      (galActiveType === 'Foto' && (section === 'foto' || section === 'suasana')) ||
+      (galActiveType === 'Video' && section === 'video');
+    sectionEl.classList.toggle('hidden', !showSection);
+    if (!showSection) return;
+
+    const filtered = galleryItems.filter((item) => {
+      if (item.section !== section) return false;
+      const matchCat = galActiveCat === 'Semua' || item.category === galActiveCat;
+      const q = galSearchQuery.trim().toLowerCase();
+      const matchQuery =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q);
+      return matchCat && matchQuery;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / GAL_PAGE_SIZE));
+    if (galPage[section] > totalPages) galPage[section] = totalPages;
+
+    const prevBtn = document.querySelector<HTMLButtonElement>(`[data-gal-page-prev="${section}"]`);
+    const nextBtn = document.querySelector<HTMLButtonElement>(`[data-gal-page-next="${section}"]`);
+    if (prevBtn) prevBtn.disabled = galPage[section] <= 1;
+    if (nextBtn) nextBtn.disabled = galPage[section] >= totalPages;
+
+    const start = (galPage[section] - 1) * GAL_PAGE_SIZE;
+    const rows = filtered.slice(start, start + GAL_PAGE_SIZE);
+
+    if (rows.length === 0) {
+      const labelMap: Record<GalSection, string> = {
+        foto: 'Galeri Foto',
+        video: 'Galeri Video',
+        suasana: 'Suasana PKBM',
+      };
+      gridEl.innerHTML = `
+        <div class="bg-white rounded-2xl border border-dashed border-slate-200 px-6 py-10 text-center">
+          <p class="text-xs font-bold text-[#0F172A]">Belum ada data ${labelMap[section]}</p>
+          <p class="mt-1 text-[11px] text-slate-400">
+            Klik tombol tambah di bawah atau menu <strong>+ Tambah</strong> di pojok kanan atas untuk mencoba UI kartu media.
+          </p>
+          <button
+            type="button"
+            data-gal-open-add="${section}"
+            class="admin-btn-primary mt-3.5 px-4 py-1.5 rounded-full text-[11px] font-bold cursor-pointer"
+          >
+            + Tambah ${labelMap[section]}
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const iconMap: Record<GalSection, string> = {
+      foto: '<svg class="w-3.5 h-3.5 text-[#4F6AF5] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2Z"/></svg>',
+      video: '<svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>',
+      suasana: '<svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+    };
+
+    gridEl.innerHTML = `
+      <div class="admin-media-grid">
+        ${rows
+          .map(
+            (item) => `
+            <article class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${iconMap[section]}
+                  <h4 class="text-xs font-bold text-[#0F172A] truncate">${escapeHtml(item.title)}</h4>
+                </div>
+                <button
+                  type="button"
+                  data-gal-delete="${item.id}"
+                  title="Hapus media"
+                  aria-label="Hapus ${escapeHtml(item.title)}"
+                  class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-100">
+                <img
+                  src="${escapeHtml(item.imageUrl)}"
+                  alt="${escapeHtml(item.title)}"
+                  class="w-full h-full object-cover block"
+                />
+                ${
+                  section === 'video'
+                    ? `<span class="absolute inset-0 flex items-center justify-center bg-black/15 pointer-events-none">
+                        <span class="w-10 h-10 rounded-full bg-white/95 text-[#4F6AF5] shadow-md flex items-center justify-center">
+                          <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                        </span>
+                      </span>`
+                    : ''
+                }
+              </div>
+
+              <p class="mt-3 text-[11px] text-slate-400">
+                ${escapeHtml(item.category)}${item.meta ? ` &bull; ${escapeHtml(item.meta)}` : ''} &bull; ${escapeHtml(item.dateLabel)}
+              </p>
+
+              ${
+                item.description
+                  ? `<p class="mt-1.5 text-xs text-slate-500 leading-relaxed line-clamp-2">${escapeHtml(item.description)}</p>`
+                  : ''
+              }
+            </article>
+          `,
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderAllGallery() {
+    renderGallerySection('foto');
+    renderGallerySection('video');
+    renderGallerySection('suasana');
+  }
+
+  renderAllGallery();
+
+  galDropdownBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const isHidden = galDropdownMenu?.classList.contains('hidden');
+    galDropdownMenu?.classList.toggle('hidden', !isHidden);
+    galDropdownBtn.setAttribute('aria-expanded', String(Boolean(isHidden)));
+  });
+
+  galCatBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      galActiveCat = btn.dataset.galCat ?? 'Semua';
+      galPage.foto = 1;
+      galPage.video = 1;
+      galPage.suasana = 1;
+      galCatBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('admin-btn-primary', active);
+        b.classList.toggle('admin-pill-soft', !active);
+      });
+      renderAllGallery();
+    });
+  });
+
+  galTypeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      galActiveType = btn.dataset.galType ?? 'Semua';
+      galTypeBtns.forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+      renderAllGallery();
+    });
+  });
+
+  galSearchInput?.addEventListener('input', () => {
+    galSearchQuery = galSearchInput.value;
+    galPage.foto = 1;
+    galPage.video = 1;
+    galPage.suasana = 1;
+    renderAllGallery();
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    if (galDropdownMenu && !galDropdownMenu.classList.contains('hidden')) {
+      if (!galDropdownMenu.contains(target) && target !== galDropdownBtn) {
+        galDropdownMenu.classList.add('hidden');
+        galDropdownBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    const openGalAdd = target?.closest<HTMLElement>('[data-gal-open-add]');
+    if (openGalAdd) {
+      const targetSec = (openGalAdd.dataset.galOpenAdd as GalSection) || 'foto';
+      galAddForm?.reset();
+      if (galSectionSelect) galSectionSelect.value = targetSec;
+      galDropdownMenu?.classList.add('hidden');
+      galAddModal?.showModal();
+      return;
+    }
+
+    const delGalBtn = target?.closest<HTMLButtonElement>('[data-gal-delete]');
+    if (delGalBtn) {
+      const id = delGalBtn.dataset.galDelete;
+      galleryItems = galleryItems.filter((item) => item.id !== id);
+      saveGalleryItems(galleryItems);
+      renderAllGallery();
+      return;
+    }
+
+    const prevGalBtn = target?.closest<HTMLButtonElement>('[data-gal-page-prev]');
+    if (prevGalBtn) {
+      const sec = prevGalBtn.dataset.galPagePrev as GalSection;
+      if (sec && galPage[sec] > 1) {
+        galPage[sec] -= 1;
+        renderGallerySection(sec);
+      }
+      return;
+    }
+
+    const nextGalBtn = target?.closest<HTMLButtonElement>('[data-gal-page-next]');
+    if (nextGalBtn) {
+      const sec = nextGalBtn.dataset.galPageNext as GalSection;
+      if (sec) {
+        galPage[sec] += 1;
+        renderGallerySection(sec);
+      }
+    }
+  });
+
+  galAddClose?.addEventListener('click', () => galAddModal?.close());
+  galAddCancel?.addEventListener('click', () => galAddModal?.close());
+
+  galAddForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(galAddForm);
+    const section = (String(fd.get('section') || 'foto') as GalSection);
+    const category = String(fd.get('category') || 'Kegiatan Belajar');
+    const title = String(fd.get('title') || '').trim();
+    const meta = String(fd.get('meta') || '').trim();
+    const description = String(fd.get('description') || '').trim();
+    if (!title) return;
+
+    const dateLabel = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date());
+
+    const commitItem = (imageUrl: string) => {
+      galleryItems.unshift({
+        id: `gal-${Date.now()}`,
+        section,
+        title,
+        category,
+        meta,
+        dateLabel,
+        description,
+        imageUrl,
+      });
+      saveGalleryItems(galleryItems);
+      galPage[section] = 1;
+      galAddModal?.close();
+      renderAllGallery();
+    };
+
+    const file = galFileInput?.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => commitItem(String(reader.result || '/images/carosel/MIT_Banner.jpg'));
+      reader.readAsDataURL(file);
+    } else {
+      commitItem('/images/carosel/MIT_Banner.jpg');
+    }
+  });
+</script>

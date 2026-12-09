@@ -1,0 +1,609 @@
+---
+import MainLayout from './MainLayout.astro';
+import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
+
+export type AdminNavId =
+  | 'dashboard'
+  | 'pendaftaran'
+  | 'galeri'
+  | 'agenda'
+  | 'blog'
+  | 'komentar'
+  | 'akun';
+
+interface Props {
+  activeNav: AdminNavId;
+  pageTitle: string;
+  title?: string;
+  description?: string;
+  searchPlaceholder?: string;
+}
+
+const {
+  activeNav,
+  pageTitle,
+  title = `${pageTitle} | Panel Admin PKBM`,
+  description = 'Panel Admin PKBM untuk pengelolaan data warga belajar, agenda, blog, galeri, dan komentar.',
+  searchPlaceholder = 'Cari siswa, modul, atau agenda...',
+} = Astro.props;
+
+const navItems: Array<{
+  id: AdminNavId;
+  label: string;
+  href: string;
+  icon: string;
+  badge?: string;
+}> = [
+  { id: 'dashboard', label: 'Dashboard', href: '/admin', icon: 'dashboard' },
+  { id: 'pendaftaran', label: 'Pendaftaran Siswa', href: '/admin/pendaftaran', icon: 'users' },
+  { id: 'galeri', label: 'Kelola Galeri & Suasana PKBM', href: '/admin/galeri', icon: 'image' },
+  { id: 'agenda', label: 'Kelola Agenda', href: '/admin/agenda', icon: 'calendar' },
+  { id: 'blog', label: 'Kelola Blog', href: '/admin/blog', icon: 'doc' },
+  { id: 'komentar', label: 'Balasan Komentar', href: '/admin/komentar', icon: 'chat', badge: '0' },
+  { id: 'akun', label: 'Kelola Akun', href: '/admin/akun', icon: 'shield' },
+];
+---
+
+<MainLayout title={title} description={description} hideChrome={true}>
+  <!-- Instant Auth Guard Script -->
+  <script is:inline define:vars={{ sessionKey: ADMIN_SESSION_KEY }}>
+    (function () {
+      var raw = window.localStorage.getItem(sessionKey) || window.sessionStorage.getItem(sessionKey);
+      if (!raw) {
+        window.location.replace('/login?auth=required');
+      }
+    })();
+  </script>
+
+  <div id="admin-shell" class="admin-shell min-h-screen bg-[#F7F9FC] text-[#0F172A]">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="admin-sidebar-backdrop" class="admin-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside
+      id="admin-sidebar"
+      aria-label="Navigasi Panel Admin"
+      class="admin-sidebar bg-white border-r border-slate-200/80"
+    >
+      <div class="flex flex-col flex-1 min-h-0">
+        <!-- Brand Header -->
+        <div class="px-5 h-[72px] flex items-center justify-between gap-3 shrink-0">
+          <a href="/" class="flex items-center gap-3 group min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#EEF2FF] border border-indigo-100 text-[#4F6AF5] flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path>
+                <path d="M22 10v6"></path>
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+              </svg>
+            </div>
+            <div class="leading-tight min-w-0">
+              <span class="block text-[14px] font-extrabold text-[#0F172A] tracking-tight truncate">
+                PKBM
+              </span>
+              <span class="block text-[11px] font-medium text-slate-400 truncate">
+                Panel Admin
+              </span>
+            </div>
+          </a>
+
+          <button
+            id="admin-sidebar-close"
+            type="button"
+            aria-label="Tutup menu admin"
+            class="admin-mobile-only w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="px-3.5 py-2 space-y-1 overflow-y-auto flex-1">
+          {navItems.map((item) => {
+            const isActive = item.id === activeNav;
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors text-left',
+                  isActive
+                    ? 'admin-nav-active'
+                    : 'text-slate-500 hover:bg-slate-50 hover:text-[#0F172A]',
+                ]}
+              >
+                <span class="flex items-center gap-3 min-w-0">
+                  {item.icon === 'dashboard' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                  )}
+                  {item.icon === 'users' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  )}
+                  {item.icon === 'image' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                  )}
+                  {item.icon === 'calendar' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  )}
+                  {item.icon === 'doc' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  )}
+                  {item.icon === 'chat' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                  )}
+                  {item.icon === 'shield' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  )}
+                  <span class="leading-snug">{item.label}</span>
+                </span>
+
+                {item.badge !== undefined && (
+                  <span
+                    id={item.id === 'komentar' ? 'admin-nav-komentar-badge' : undefined}
+                    class="w-5 h-5 rounded-full bg-[#EEF2FF] text-[#4F6AF5] text-[10px] font-bold inline-flex items-center justify-center tabular-nums shrink-0"
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+
+      <!-- Bottom Academic Info & Logout -->
+      <div class="p-4 border-t border-slate-100 space-y-2.5 shrink-0">
+        <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-3">
+          <p class="text-[11.5px] font-bold text-[#0F172A]">
+            Tahun Ajaran 2025/2026
+          </p>
+          <div class="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <span>Semester Genap</span>
+            <span>&bull;</span>
+            <span class="font-semibold text-emerald-600">Aktif</span>
+          </div>
+        </div>
+
+        <button
+          id="admin-logout-btn"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-slate-500 font-semibold text-xs py-2 px-3 transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="admin-main">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 h-[72px] bg-white border-b border-slate-200/80 px-5 sm:px-7 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            id="admin-sidebar-open"
+            type="button"
+            aria-label="Buka menu navigasi admin"
+            class="admin-mobile-only w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 items-center justify-center shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+
+          <h1 id="admin-topbar-title" class="text-lg sm:text-[20px] font-bold text-[#0F172A] tracking-tight truncate">
+            {pageTitle}
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-4 shrink-0">
+          <!-- Top Search Box -->
+          <div class="admin-search-wrap relative">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              id="admin-global-search"
+              type="search"
+              placeholder={searchPlaceholder}
+              aria-label="Cari di panel admin"
+              class="w-full h-10 rounded-full border border-slate-200/80 bg-[#F1F5F9]/80 focus:bg-white pl-9 pr-4 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-colors"
+            />
+          </div>
+
+          <!-- Admin Profile Badge -->
+          <a
+            href="/admin/akun"
+            class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:bg-slate-50 transition-colors text-left"
+            title="Lihat detail akun Admin PKBM"
+          >
+            <span
+              id="admin-profile-initials"
+              class="admin-avatar-primary w-9 h-9 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0"
+            >
+              {DUMMY_ADMIN_ACCOUNT.initials}
+            </span>
+            <span class="admin-profile-meta leading-tight">
+              <span id="admin-profile-name" class="block text-xs font-bold text-[#0F172A]">
+                {DUMMY_ADMIN_ACCOUNT.name}
+              </span>
+              <span id="admin-profile-role" class="block text-[11px] text-slate-400">
+                {DUMMY_ADMIN_ACCOUNT.role}
+              </span>
+            </span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 p-5 sm:p-7 max-w-[1400px] w-full mx-auto">
+        <slot />
+      </main>
+    </div>
+  </div>
+</MainLayout>
+
+<style is:global>
+  .admin-shell {
+    display: flex;
+    width: 100%;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: 244px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .admin-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .admin-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .admin-main {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-mobile-only {
+    display: inline-flex;
+  }
+
+  .admin-search-wrap {
+    display: none;
+    width: 260px;
+  }
+
+  .admin-profile-meta {
+    display: none;
+  }
+
+  .admin-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .admin-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .admin-shortcuts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .admin-gal-filter-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .admin-gal-filter-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .admin-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .admin-gal-search-wrap {
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .admin-media-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .admin-blog-card-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .admin-blog-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: #f1f5f9;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 640px) {
+    .admin-profile-meta {
+      display: block;
+    }
+
+    .admin-shortcuts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-media-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-blog-card-inner {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .admin-blog-thumb {
+      width: 168px;
+      height: 116px;
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .admin-search-wrap {
+      display: block;
+    }
+
+    .admin-kpi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .admin-gal-filter-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .admin-gal-search-wrap {
+      width: 260px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .admin-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      transform: none;
+    }
+
+    .admin-backdrop {
+      display: none;
+    }
+
+    .admin-mobile-only {
+      display: none;
+    }
+
+    .admin-search-wrap {
+      width: 290px;
+    }
+
+    .admin-dashboard-grid {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    .admin-media-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .admin-btn-primary {
+    background-color: #4f6af5 !important;
+    color: #ffffff !important;
+  }
+
+  .admin-btn-primary:hover {
+    background-color: #3f59e0 !important;
+  }
+
+  .admin-pill-soft {
+    background-color: #f1f5f9;
+    color: #475569;
+  }
+
+  .admin-pill-soft:hover {
+    background-color: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .admin-nav-active {
+    background-color: #eef2ff !important;
+    color: #4f6af5 !important;
+  }
+
+  .admin-segmented-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background-color: #f1f5f9;
+  }
+
+  .admin-segmented-btn {
+    padding: 0.3rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .admin-segmented-btn:hover {
+    color: #0f172a;
+  }
+
+  .admin-segmented-btn.is-active {
+    background-color: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .admin-avatar-primary {
+    background-color: #4f6af5;
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
+  import { loadComments } from '../data/adminStore';
+
+  const sidebar = document.getElementById('admin-sidebar');
+  const komentarBadge = document.getElementById('admin-nav-komentar-badge');
+  if (komentarBadge) {
+    const unreadCount = loadComments().filter((c) => !c.replied).length;
+    komentarBadge.textContent = String(unreadCount);
+  }
+  const backdrop = document.getElementById('admin-sidebar-backdrop');
+  const openSidebarBtn = document.getElementById('admin-sidebar-open');
+  const closeSidebarBtn = document.getElementById('admin-sidebar-close');
+  const logoutBtn = document.getElementById('admin-logout-btn');
+
+  const profileInitials = document.getElementById('admin-profile-initials');
+  const profileName = document.getElementById('admin-profile-name');
+  const profileRole = document.getElementById('admin-profile-role');
+
+  const rawSession =
+    localStorage.getItem(ADMIN_SESSION_KEY) ?? sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if (rawSession) {
+    try {
+      const session = JSON.parse(rawSession);
+      if (profileInitials && session.initials) profileInitials.textContent = session.initials;
+      if (profileName && session.name) profileName.textContent = session.name;
+      if (profileRole && session.role) profileRole.textContent = session.role;
+    } catch {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      window.location.replace('/login?auth=required');
+    }
+  } else if (DUMMY_ADMIN_ACCOUNT) {
+    window.location.replace('/login?auth=required');
+  }
+
+  function setSidebarOpen(open: boolean) {
+    sidebar?.classList.toggle('is-open', open);
+    backdrop?.classList.toggle('is-open', open);
+  }
+
+  openSidebarBtn?.addEventListener('click', () => setSidebarOpen(true));
+  closeSidebarBtn?.addEventListener('click', () => setSidebarOpen(false));
+  backdrop?.addEventListener('click', () => setSidebarOpen(false));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setSidebarOpen(false);
+  });
+
+  logoutBtn?.addEventListener('click', () => {
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    window.location.href = '/login?logout=1';
+  });
+</script>

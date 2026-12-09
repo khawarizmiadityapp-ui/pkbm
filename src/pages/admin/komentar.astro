@@ -1,0 +1,673 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="komentar"
+  pageTitle="Balasan Komentar"
+  searchPlaceholder="Cari komentar, warga belajar..."
+>
+  <section class="space-y-5">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-[22px] font-extrabold text-[#0F172A] tracking-tight">
+          Kotak Masuk Komentar
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Kelola dan balas pertanyaan atau tanggapan dari warga belajar PKBM.
+        </p>
+      </div>
+
+      <button
+        id="kom-open-add-btn"
+        type="button"
+        class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer"
+      >
+        + Simulasi Komentar Masuk
+      </button>
+    </div>
+
+    <!-- 2-Column Inbox Layout -->
+    <div class="kom-inbox-grid">
+      <!-- Left Column: Tabs + Comment List -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+        <div class="grid grid-cols-2 border-b border-slate-100" role="tablist" aria-label="Status komentar">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-kom-tab="unread"
+            class="kom-tab-btn is-active py-3.5 px-4 text-xs font-bold transition-colors cursor-pointer text-center"
+          >
+            Belum Dibalas <span id="kom-count-unread" class="tabular-nums">(0)</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-kom-tab="replied"
+            class="kom-tab-btn py-3.5 px-4 text-xs font-bold transition-colors cursor-pointer text-center"
+          >
+            Sudah Dibalas <span id="kom-count-replied" class="tabular-nums">(0)</span>
+          </button>
+        </div>
+
+        <div id="kom-list" class="divide-y divide-slate-100 max-h-[640px] overflow-y-auto"></div>
+      </div>
+
+      <!-- Right Column: Comment Detail & Quick Reply -->
+      <div
+        id="kom-detail-card"
+        class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+      ></div>
+    </div>
+  </section>
+
+  <!-- Modal: Simulasi Komentar Masuk (Frontend UI Testing) -->
+  <dialog
+    id="kom-add-modal"
+    aria-labelledby="kom-add-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="kom-add-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+        Simulasi Komentar Masuk
+      </h3>
+      <button
+        id="kom-add-close"
+        type="button"
+        aria-label="Tutup modal"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="kom-add-form" class="p-6 space-y-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="kom-in-name" class="block text-xs font-bold text-[#0F172A] mb-1">
+            Nama Pengirim <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="kom-in-name"
+            name="senderName"
+            type="text"
+            required
+            placeholder="Contoh: Dewi Lestari"
+            class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="kom-in-role" class="block text-xs font-bold text-[#0F172A] mb-1">
+            Status / Program
+          </label>
+          <input
+            id="kom-in-role"
+            name="senderRole"
+            type="text"
+            placeholder="Warga Belajar Paket C"
+            class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="kom-in-email" class="block text-xs font-bold text-[#0F172A] mb-1">
+            Email
+          </label>
+          <input
+            id="kom-in-email"
+            name="email"
+            type="email"
+            placeholder="nama@email.com"
+            class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="kom-in-phone" class="block text-xs font-bold text-[#0F172A] mb-1">
+            Nomor HP
+          </label>
+          <input
+            id="kom-in-phone"
+            name="phone"
+            type="tel"
+            placeholder="081234567890"
+            class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="kom-in-subject" class="block text-xs font-bold text-[#0F172A] mb-1">
+            Subjek Bahasan
+          </label>
+          <input
+            id="kom-in-subject"
+            name="subject"
+            type="text"
+            placeholder="Pendaftaran Paket C"
+            class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="kom-in-source" class="block text-xs font-bold text-[#0F172A] mb-1">
+            Sumber Halaman
+          </label>
+          <input
+            id="kom-in-source"
+            name="sourceLabel"
+            type="text"
+            placeholder="Halaman Kontak PKBM"
+            class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="kom-in-message" class="block text-xs font-bold text-[#0F172A] mb-1">
+          Isi Komentar <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          id="kom-in-message"
+          name="message"
+          rows="3"
+          required
+          placeholder="Tuliskan pertanyaan atau komentar warga belajar..."
+          class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] resize-y"
+        ></textarea>
+      </div>
+
+      <div class="pt-1 flex items-center justify-end gap-2">
+        <button
+          id="kom-add-cancel"
+          type="button"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Tambahkan
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<style>
+  .kom-inbox-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .kom-tab-btn {
+    color: #64748b;
+    border-bottom: 2px solid transparent;
+  }
+
+  .kom-tab-btn:hover {
+    color: #0f172a;
+  }
+
+  .kom-tab-btn.is-active {
+    color: #4f6af5;
+    border-bottom-color: #4f6af5;
+  }
+
+  @media (min-width: 1024px) {
+    .kom-inbox-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    }
+  }
+</style>
+
+<script>
+  import {
+    escapeHtml,
+    loadComments,
+    saveComments,
+    type AdminCommentItem,
+  } from '../../data/adminStore';
+
+  let comments: AdminCommentItem[] = loadComments();
+  let activeTab: 'unread' | 'replied' = 'unread';
+  let selectedId = '';
+  let searchQuery = '';
+
+  const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-kom-tab]'));
+  const countUnreadEl = document.getElementById('kom-count-unread');
+  const countRepliedEl = document.getElementById('kom-count-replied');
+  const navBadgeEl = document.getElementById('admin-nav-komentar-badge');
+  const globalSearchInput = document.getElementById('admin-global-search') as HTMLInputElement | null;
+
+  const listEl = document.getElementById('kom-list');
+  const detailCardEl = document.getElementById('kom-detail-card');
+
+  const addModal = document.getElementById('kom-add-modal') as HTMLDialogElement | null;
+  const openAddBtn = document.getElementById('kom-open-add-btn');
+  const closeAddBtn = document.getElementById('kom-add-close');
+  const cancelAddBtn = document.getElementById('kom-add-cancel');
+  const addForm = document.getElementById('kom-add-form') as HTMLFormElement | null;
+
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'WB';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function updateCounters() {
+    const unreadCount = comments.filter((c) => !c.replied).length;
+    const repliedCount = comments.filter((c) => c.replied).length;
+    if (countUnreadEl) countUnreadEl.textContent = `(${unreadCount})`;
+    if (countRepliedEl) countRepliedEl.textContent = `(${repliedCount})`;
+    if (navBadgeEl) navBadgeEl.textContent = String(unreadCount);
+  }
+
+  function getFilteredComments(): AdminCommentItem[] {
+    const q = searchQuery.trim().toLowerCase();
+    return comments.filter((item) => {
+      const matchTab = activeTab === 'unread' ? !item.replied : item.replied;
+      const matchQuery =
+        !q ||
+        item.senderName.toLowerCase().includes(q) ||
+        item.message.toLowerCase().includes(q) ||
+        item.subject.toLowerCase().includes(q) ||
+        item.email.toLowerCase().includes(q);
+      return matchTab && matchQuery;
+    });
+  }
+
+  function renderDetail(item: AdminCommentItem | undefined) {
+    if (!detailCardEl) return;
+
+    if (!item) {
+      detailCardEl.innerHTML = `
+        <div class="py-16 px-4 text-center">
+          <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <p class="mt-3 text-sm font-bold text-[#0F172A]">
+            ${comments.length === 0 ? 'Belum ada komentar dipilih' : 'Pilih komentar di sebelah kiri'}
+          </p>
+          <p class="mt-1 text-xs text-slate-400 max-w-sm mx-auto">
+            ${
+              comments.length === 0
+                ? 'Komentar dari warga belajar akan muncul di kotak masuk. Klik tombol simulasi di atas untuk mencoba alur balasan.'
+                : 'Klik salah satu komentar pada daftar untuk melihat rincian pengirim dan mengirim balasan resmi.'
+            }
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    detailCardEl.innerHTML = `
+      <div class="space-y-4">
+        <!-- Top Sender Header -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-[#EEF2FF] text-[#4F6AF5] text-xs font-extrabold flex items-center justify-center shrink-0">
+              ${escapeHtml(item.initials)}
+            </span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-[#0F172A] leading-tight">
+                  ${escapeHtml(item.senderName)}
+                </h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${
+                  item.replied
+                    ? 'bg-emerald-50 text-emerald-600'
+                    : 'bg-[#EEF2FF] text-[#4F6AF5]'
+                }">
+                  ${item.replied ? 'Sudah Dibalas' : 'Belum Dibalas'}
+                </span>
+                ${
+                  item.hidden
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10.5px] font-semibold">Disembunyikan</span>'
+                    : ''
+                }
+              </div>
+              <p class="mt-0.5 text-[11px] text-slate-400">
+                ${escapeHtml(item.timeLabel)} &bull; ${escapeHtml(item.senderRole)}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-kom-toggle-hide="${item.id}"
+              class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+            >
+              ${item.hidden ? 'Tampilkan' : 'Sembunyikan'}
+            </button>
+            <button
+              type="button"
+              data-kom-delete="${item.id}"
+              class="px-3.5 py-1.5 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100/80 text-xs font-semibold text-rose-600 transition-colors cursor-pointer"
+            >
+              Hapus
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Column Contact & Subject Metadata -->
+        <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/70 text-slate-400 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[10px] font-medium text-slate-400">Email</p>
+              <p class="text-[11.5px] font-semibold text-[#0F172A] truncate">${escapeHtml(item.email || '-')}</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/70 text-slate-400 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[10px] font-medium text-slate-400">Nomor HP</p>
+              <p class="text-[11.5px] font-semibold text-[#0F172A] truncate">${escapeHtml(item.phone || '-')}</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/70 text-slate-400 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+                <path d="M7 7h.01" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[10px] font-medium text-slate-400">Subjek Bahasan</p>
+              <p class="text-[11.5px] font-semibold text-[#0F172A] truncate">${escapeHtml(item.subject || 'Umum')}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source Page Strip -->
+        <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-slate-500 min-w-0">
+            <svg class="w-3.5 h-3.5 text-[#4F6AF5] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span class="truncate">
+              Sumber: <strong class="text-[#0F172A]">${escapeHtml(item.sourceLabel)}</strong>
+            </span>
+          </div>
+          <a
+            href="${escapeHtml(item.sourceUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-xs font-bold text-[#4F6AF5] hover:underline shrink-0"
+          >
+            Lihat Halaman
+          </a>
+        </div>
+
+        <!-- Isi Komentar -->
+        <div>
+          <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+            ISI KOMENTAR
+          </p>
+          <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-4 text-xs sm:text-[13px] text-[#0F172A] leading-relaxed">
+            "${escapeHtml(item.message)}"
+          </div>
+        </div>
+
+        ${
+          item.replied && item.replyText
+            ? `
+          <div class="rounded-xl bg-[#EEF2FF]/70 border border-indigo-100 p-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold text-[#4F6AF5]">Balasan Admin PKBM</span>
+              <span class="text-[10.5px] text-slate-400">${escapeHtml(item.replyTimeLabel || 'Baru saja')}</span>
+            </div>
+            <p class="text-xs text-[#0F172A] leading-relaxed whitespace-pre-line">${escapeHtml(item.replyText)}</p>
+          </div>
+        `
+            : ''
+        }
+
+        <!-- Tulis Balasan Cepat -->
+        <form id="kom-reply-form" data-reply-id="${item.id}" class="pt-1 space-y-3">
+          <div>
+            <label for="kom-reply-input" class="block text-xs font-bold text-[#0F172A] mb-2">
+              ${item.replied ? 'Perbarui Balasan Resmi' : 'Tulis Balasan Cepat'}
+            </label>
+            <textarea
+              id="kom-reply-input"
+              name="reply"
+              rows="4"
+              required
+              placeholder="Tulis balasan resmi untuk warga belajar..."
+              class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] resize-y"
+            >${escapeHtml(item.replyText || '')}</textarea>
+          </div>
+
+          <div class="flex items-center justify-end">
+            <button
+              type="submit"
+              class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer"
+            >
+              ${item.replied ? 'Perbarui Balasan' : 'Kirim Balasan'}
+            </button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function renderInbox() {
+    updateCounters();
+    const filtered = getFilteredComments();
+
+    if (!filtered.some((c) => c.id === selectedId)) {
+      selectedId = filtered[0]?.id ?? '';
+    }
+
+    if (listEl) {
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="px-6 py-14 text-center">
+            <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <p class="mt-3 text-xs font-bold text-[#0F172A]">
+              ${activeTab === 'unread' ? 'Belum ada komentar baru' : 'Belum ada komentar yang dibalas'}
+            </p>
+            <p class="mt-1 text-[11px] text-slate-400 max-w-xs mx-auto">
+              ${
+                comments.length === 0
+                  ? 'Kotak masuk komentar masih kosong. Klik tombol <strong>+ Simulasi Komentar Masuk</strong> untuk menguji tampilan &amp; balasan.'
+                  : 'Tidak ada komentar pada tab atau kata kunci pencarian ini.'
+              }
+            </p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = filtered
+          .map((item) => {
+            const active = item.id === selectedId;
+            return `
+              <button
+                type="button"
+                data-kom-select="${item.id}"
+                class="w-full text-left px-4 py-3.5 flex items-start gap-3 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#EEF2FF]/65 border-l-[3px] border-l-[#4F6AF5]'
+                    : 'bg-white hover:bg-slate-50 border-l-[3px] border-l-transparent'
+                }"
+              >
+                <span class="w-9 h-9 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 ${
+                  active
+                    ? 'admin-avatar-primary'
+                    : 'bg-[#F1F5F9] text-slate-600'
+                }">
+                  ${escapeHtml(item.initials)}
+                </span>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-[#0F172A] truncate">${escapeHtml(item.senderName)}</p>
+                    <span class="text-[10.5px] text-slate-400 shrink-0">${escapeHtml(item.timeLabel)}</span>
+                  </div>
+                  <p class="mt-0.5 text-[11.5px] text-slate-500 leading-relaxed line-clamp-2">
+                    "${escapeHtml(item.message)}"
+                  </p>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    const activeItem = filtered.find((c) => c.id === selectedId);
+    renderDetail(activeItem);
+  }
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTab = (btn.dataset.komTab as 'unread' | 'replied') || 'unread';
+      tabButtons.forEach((b) => {
+        const isAct = b === btn;
+        b.classList.toggle('is-active', isAct);
+        b.setAttribute('aria-selected', String(isAct));
+      });
+      renderInbox();
+    });
+  });
+
+  globalSearchInput?.addEventListener('input', () => {
+    searchQuery = globalSearchInput.value;
+    renderInbox();
+  });
+
+  listEl?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-kom-select]');
+    if (!btn) return;
+    selectedId = btn.dataset.komSelect ?? '';
+    renderInbox();
+  });
+
+  detailCardEl?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const hideBtn = target?.closest<HTMLButtonElement>('[data-kom-toggle-hide]');
+    if (hideBtn) {
+      const id = hideBtn.dataset.komToggleHide;
+      comments = comments.map((c) => (c.id === id ? { ...c, hidden: !c.hidden } : c));
+      saveComments(comments);
+      renderInbox();
+      return;
+    }
+
+    const delBtn = target?.closest<HTMLButtonElement>('[data-kom-delete]');
+    if (delBtn) {
+      const id = delBtn.dataset.komDelete;
+      comments = comments.filter((c) => c.id !== id);
+      saveComments(comments);
+      if (selectedId === id) selectedId = '';
+      renderInbox();
+    }
+  });
+
+  detailCardEl?.addEventListener('submit', (event) => {
+    const form = (event.target as HTMLElement | null)?.closest<HTMLFormElement>('#kom-reply-form');
+    if (!form) return;
+    event.preventDefault();
+    const id = form.dataset.replyId;
+    const replyInput = form.querySelector<HTMLTextAreaElement>('#kom-reply-input');
+    const replyText = replyInput?.value.trim() ?? '';
+    if (!id || !replyText) return;
+
+    const replyTimeLabel = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
+
+    comments = comments.map((c) =>
+      c.id === id
+        ? {
+            ...c,
+            replied: true,
+            replyText,
+            replyTimeLabel,
+          }
+        : c,
+    );
+    saveComments(comments);
+    renderInbox();
+  });
+
+  openAddBtn?.addEventListener('click', () => {
+    addForm?.reset();
+    addModal?.showModal();
+  });
+  closeAddBtn?.addEventListener('click', () => addModal?.close());
+  cancelAddBtn?.addEventListener('click', () => addModal?.close());
+
+  addForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(addForm);
+    const senderName = String(fd.get('senderName') || '').trim();
+    const message = String(fd.get('message') || '').trim();
+    if (!senderName || !message) return;
+
+    const newItem: AdminCommentItem = {
+      id: `kom-${Date.now()}`,
+      senderName,
+      initials: getInitials(senderName),
+      senderRole: String(fd.get('senderRole') || '').trim() || 'Warga Belajar PKBM',
+      email: String(fd.get('email') || '').trim() || '-',
+      phone: String(fd.get('phone') || '').trim() || '-',
+      subject: String(fd.get('subject') || '').trim() || 'Pertanyaan Umum',
+      sourceLabel: String(fd.get('sourceLabel') || '').trim() || 'Halaman Kontak PKBM',
+      sourceUrl: '/kontak',
+      message,
+      timeLabel: 'Baru saja',
+      replied: false,
+      hidden: false,
+    };
+
+    comments.unshift(newItem);
+    saveComments(comments);
+    activeTab = 'unread';
+    tabButtons.forEach((b) => {
+      const isAct = b.dataset.komTab === 'unread';
+      b.classList.toggle('is-active', isAct);
+      b.setAttribute('aria-selected', String(isAct));
+    });
+    selectedId = newItem.id;
+    addModal?.close();
+    renderInbox();
+  });
+
+  renderInbox();
+</script>
