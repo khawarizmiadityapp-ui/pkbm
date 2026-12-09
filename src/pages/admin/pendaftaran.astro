@@ -1,0 +1,680 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const programFilterTabs = ['Semua', 'Paket A', 'Paket B', 'Paket C'];
+---
+
+<AdminLayout
+  activeNav="pendaftaran"
+  pageTitle="Pendaftaran Siswa"
+  searchPlaceholder="Cari nama siswa atau kode registrasi..."
+>
+  <section class="space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-[22px] font-extrabold text-[#0F172A] tracking-tight">
+          Pendaftaran Siswa
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Kelola data calon warga belajar dan verifikasi kelengkapan berkas pendaftaran.
+        </p>
+      </div>
+      <button
+        id="reg-open-add-btn"
+        type="button"
+        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer shadow-xs"
+      >
+        + Daftarkan Siswa Baru
+      </button>
+    </div>
+
+    <div class="admin-kpi-grid">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Pendaftar</p>
+          <p id="reg-kpi-total" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">0</p>
+          <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+              Paket A, B, C
+            </span>
+            <span>Tahun Ajaran 2025/2026</span>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Menunggu Verifikasi</p>
+          <p id="reg-kpi-pending" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">0</p>
+          <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F6AF5] font-semibold">
+              Perlu Tindakan
+            </span>
+            <span>Berkas baru masuk</span>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Terverifikasi Bulan Ini</p>
+          <p id="reg-kpi-verified" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">0</p>
+          <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-semibold">
+              0%
+            </span>
+            <span>dari bulan lalu</span>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter program pendaftaran">
+          {programFilterTabs.map((tab, idx) => (
+            <button
+              type="button"
+              data-reg-filter={tab}
+              class:list={[
+                'px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer',
+                idx === 0 ? 'admin-btn-primary' : 'admin-pill-soft',
+              ]}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select
+            id="reg-status-filter"
+            aria-label="Filter status berkas"
+            class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+          >
+            <option value="ALL">Semua Status</option>
+            <option value="Menunggu">Menunggu</option>
+            <option value="Terverifikasi">Terverifikasi</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              id="reg-search-input"
+              type="search"
+              placeholder="Cari nama siswa..."
+              aria-label="Cari nama calon siswa"
+              class="h-9 w-52 rounded-lg border border-slate-200 bg-[#F8FAFC] pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-[11px] font-semibold text-slate-500">
+              <th class="py-3 px-6">Nama</th>
+              <th class="py-3 px-4">Program &amp; Tanggal Daftar</th>
+              <th class="py-3 px-4">Status Berkas</th>
+              <th class="py-3 px-6 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="reg-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <span id="reg-count-label">Menampilkan 0 dari 0 pendaftar</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="reg-prev-page"
+            type="button"
+            disabled
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Sebelumnya
+          </button>
+          <div id="reg-page-numbers" class="flex items-center gap-1">
+            <span class="w-7 h-7 rounded-lg bg-[#4F6AF5] text-white text-xs font-bold inline-flex items-center justify-center">
+              1
+            </span>
+          </div>
+          <button
+            id="reg-next-page"
+            type="button"
+            disabled
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Daftarkan Siswa Baru -->
+  <dialog
+    id="reg-add-modal"
+    aria-labelledby="reg-add-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="reg-add-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+        Daftarkan Siswa Baru
+      </h3>
+      <button
+        id="reg-add-close"
+        type="button"
+        aria-label="Tutup modal"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="reg-add-form" class="p-6 space-y-4">
+      <div>
+        <label for="reg-input-name" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Nama Lengkap <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="reg-input-name"
+          name="name"
+          type="text"
+          required
+          placeholder="Masukkan nama calon warga belajar"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="reg-input-phone" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Nomor WhatsApp <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="reg-input-phone"
+          name="phone"
+          type="tel"
+          required
+          placeholder="0812-3456-7890"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="reg-input-program" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Program
+          </label>
+          <select
+            id="reg-input-program"
+            name="program"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            <option value="Paket A">Paket A (Setara SD)</option>
+            <option value="Paket B">Paket B (Setara SMP)</option>
+            <option value="Paket C" selected>Paket C (Setara SMA)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="reg-input-status" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Status Berkas
+          </label>
+          <select
+            id="reg-input-status"
+            name="status"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            <option value="Menunggu">Menunggu</option>
+            <option value="Terverifikasi">Terverifikasi</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button
+          id="reg-add-cancel"
+          type="button"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Simpan Pendaftar
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Lihat Detail Siswa -->
+  <dialog
+    id="reg-detail-modal"
+    aria-labelledby="reg-detail-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="reg-detail-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+        Detail Pendaftar
+      </h3>
+      <button
+        id="reg-detail-close"
+        type="button"
+        aria-label="Tutup detail"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="reg-detail-body" class="p-6 space-y-3 text-xs text-slate-600"></div>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import {
+    escapeHtml,
+    loadRegistrations,
+    PROGRAM_LABELS,
+    saveRegistrations,
+    type ProgramCode,
+    type RegStatus,
+    type StudentRegistration,
+  } from '../../data/adminStore';
+
+  let registrations: StudentRegistration[] = loadRegistrations();
+  let activeProgramFilter = 'Semua';
+  let activeStatusFilter = 'ALL';
+  let searchQuery = '';
+  let currentPage = 1;
+  const PAGE_SIZE = 5;
+  let openMenuId: string | null = null;
+
+  const regFilterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-reg-filter]'));
+  const statusSelect = document.getElementById('reg-status-filter') as HTMLSelectElement | null;
+  const searchInput = document.getElementById('reg-search-input') as HTMLInputElement | null;
+  const regTbody = document.getElementById('reg-table-tbody');
+  const regCountLabel = document.getElementById('reg-count-label');
+  const regPrevBtn = document.getElementById('reg-prev-page') as HTMLButtonElement | null;
+  const regNextBtn = document.getElementById('reg-next-page') as HTMLButtonElement | null;
+  const regPageNumbers = document.getElementById('reg-page-numbers');
+
+  const regKpiTotal = document.getElementById('reg-kpi-total');
+  const regKpiPending = document.getElementById('reg-kpi-pending');
+  const regKpiVerified = document.getElementById('reg-kpi-verified');
+
+  const addModal = document.getElementById('reg-add-modal') as HTMLDialogElement | null;
+  const openAddBtn = document.getElementById('reg-open-add-btn');
+  const closeAddBtn = document.getElementById('reg-add-close');
+  const cancelAddBtn = document.getElementById('reg-add-cancel');
+  const addForm = document.getElementById('reg-add-form') as HTMLFormElement | null;
+
+  const detailModal = document.getElementById('reg-detail-modal') as HTMLDialogElement | null;
+  const closeDetailBtn = document.getElementById('reg-detail-close');
+  const detailBody = document.getElementById('reg-detail-body');
+
+  function getStatusBadgeClass(status: RegStatus): string {
+    if (status === 'Terverifikasi') return 'bg-emerald-50 text-emerald-600';
+    if (status === 'Ditolak') return 'bg-rose-50 text-rose-500';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function updateKpis() {
+    const total = registrations.length;
+    const pending = registrations.filter((r) => r.status === 'Menunggu').length;
+    const verified = registrations.filter((r) => r.status === 'Terverifikasi').length;
+
+    if (regKpiTotal) regKpiTotal.textContent = String(total);
+    if (regKpiPending) regKpiPending.textContent = String(pending);
+    if (regKpiVerified) regKpiVerified.textContent = String(verified);
+  }
+
+  function renderRegistrations() {
+    updateKpis();
+
+    const filtered = registrations.filter((item) => {
+      const matchProg = activeProgramFilter === 'Semua' || item.program === activeProgramFilter;
+      const matchStatus = activeStatusFilter === 'ALL' || item.status === activeStatusFilter;
+      const q = searchQuery.trim().toLowerCase();
+      const matchSearch =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.regCode.toLowerCase().includes(q) ||
+        item.phone.toLowerCase().includes(q);
+      return matchProg && matchStatus && matchSearch;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    if (regCountLabel) {
+      regCountLabel.textContent = `Menampilkan ${pageRows.length} dari ${filtered.length} pendaftar`;
+    }
+    if (regPrevBtn) regPrevBtn.disabled = currentPage <= 1;
+    if (regNextBtn) regNextBtn.disabled = currentPage >= totalPages;
+
+    if (regPageNumbers) {
+      regPageNumbers.innerHTML = Array.from({ length: totalPages }, (_, i) => {
+        const page = i + 1;
+        const active = page === currentPage;
+        return `<button type="button" data-reg-page="${page}" class="w-7 h-7 rounded-lg text-xs font-bold inline-flex items-center justify-center cursor-pointer transition-colors ${
+          active
+            ? 'bg-[#4F6AF5] text-white'
+            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        }">${page}</button>`;
+      }).join('');
+    }
+
+    if (!regTbody) return;
+    if (pageRows.length === 0) {
+      regTbody.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-16 px-6 text-center">
+            <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+              </svg>
+            </div>
+            <p class="mt-3 text-sm font-bold text-[#0F172A]">Belum ada data calon siswa</p>
+            <p class="mt-1 text-xs text-slate-400 max-w-md mx-auto">
+              ${
+                registrations.length === 0
+                  ? 'Daftar calon warga belajar masih kosong. Klik tombol di bawah untuk menguji alur pendaftaran &amp; verifikasi UI.'
+                  : 'Tidak ada pendaftar yang cocok dengan filter atau pencarian saat ini.'
+              }
+            </p>
+            ${
+              registrations.length === 0
+                ? `<button type="button" data-open-reg-modal="true" class="admin-btn-primary mt-4 px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer">+ Daftarkan Siswa Baru</button>`
+                : ''
+            }
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    regTbody.innerHTML = pageRows
+      .map((item) => {
+        const isMenuOpen = openMenuId === item.id;
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 px-6">
+              <a href="/admin/pendaftaran/detail?id=${encodeURIComponent(item.id)}" class="font-bold text-[#0F172A] hover:text-[#4F6AF5] transition-colors">
+                ${escapeHtml(item.name)}
+              </a>
+              <p class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(item.regCode)} &bull; ${escapeHtml(item.phone)}</p>
+            </td>
+            <td class="py-4 px-4">
+              <p class="font-semibold text-[#0F172A]">${escapeHtml(item.programLabel)}</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(item.dateLabel)}</p>
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex px-3 py-1 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(item.status)}">
+                ${escapeHtml(item.status)}
+              </span>
+            </td>
+            <td class="py-4 px-6 text-right relative">
+              <button
+                type="button"
+                data-reg-menu-toggle="${item.id}"
+                aria-label="Aksi untuk ${escapeHtml(item.name)}"
+                class="w-8 h-8 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.7" />
+                  <circle cx="12" cy="12" r="1.7" />
+                  <circle cx="12" cy="19" r="1.7" />
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                <div class="absolute right-6 top-12 z-30 w-40 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl text-left">
+                  ${
+                    item.status === 'Menunggu'
+                      ? `<button type="button" data-reg-verify="${item.id}" class="w-full px-3.5 py-2 text-xs font-semibold text-[#4F6AF5] hover:bg-[#EEF2FF]/70 flex items-center gap-2 cursor-pointer">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                          <span>Verifikasi</span>
+                        </button>`
+                      : ''
+                  }
+                  <a href="/admin/pendaftaran/detail?id=${encodeURIComponent(item.id)}" class="w-full px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Lihat Detail</span>
+                  </a>
+                  <div class="my-1 border-t border-slate-100"></div>
+                  <button type="button" data-reg-delete="${item.id}" class="w-full px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  function showDetail(item: StudentRegistration) {
+    if (!detailModal || !detailBody) return;
+    detailBody.innerHTML = `
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <p class="text-[11px] text-slate-400">Kode Registrasi</p>
+          <p class="mt-0.5 font-bold text-[#0F172A]">${escapeHtml(item.regCode)}</p>
+        </div>
+        <div>
+          <p class="text-[11px] text-slate-400">Status Berkas</p>
+          <span class="mt-0.5 inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+        </div>
+        <div class="col-span-2">
+          <p class="text-[11px] text-slate-400">Nama Lengkap</p>
+          <p class="mt-0.5 font-bold text-[#0F172A]">${escapeHtml(item.name)}</p>
+        </div>
+        <div>
+          <p class="text-[11px] text-slate-400">Program</p>
+          <p class="mt-0.5 font-semibold text-[#0F172A]">${escapeHtml(item.programLabel)}</p>
+        </div>
+        <div>
+          <p class="text-[11px] text-slate-400">No. WhatsApp</p>
+          <p class="mt-0.5 font-semibold text-[#0F172A]">${escapeHtml(item.phone)}</p>
+        </div>
+        <div class="col-span-2">
+          <p class="text-[11px] text-slate-400">Tanggal Daftar</p>
+          <p class="mt-0.5 font-medium text-[#0F172A]">${escapeHtml(item.dateLabel)}</p>
+        </div>
+      </div>
+    `;
+    if (!detailModal.open) detailModal.showModal();
+  }
+
+  regFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeProgramFilter = btn.dataset.regFilter ?? 'Semua';
+      currentPage = 1;
+      regFilterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('admin-btn-primary', active);
+        b.classList.toggle('admin-pill-soft', !active);
+      });
+      renderRegistrations();
+    });
+  });
+
+  statusSelect?.addEventListener('change', () => {
+    activeStatusFilter = statusSelect.value;
+    currentPage = 1;
+    renderRegistrations();
+  });
+
+  searchInput?.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    currentPage = 1;
+    renderRegistrations();
+  });
+
+  regPrevBtn?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderRegistrations();
+    }
+  });
+
+  regNextBtn?.addEventListener('click', () => {
+    currentPage += 1;
+    renderRegistrations();
+  });
+
+  regPageNumbers?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-reg-page]');
+    if (!btn) return;
+    currentPage = Number(btn.dataset.regPage ?? '1');
+    renderRegistrations();
+  });
+
+  openAddBtn?.addEventListener('click', () => {
+    addForm?.reset();
+    addModal?.showModal();
+  });
+  closeAddBtn?.addEventListener('click', () => addModal?.close());
+  cancelAddBtn?.addEventListener('click', () => addModal?.close());
+  closeDetailBtn?.addEventListener('click', () => detailModal?.close());
+
+  addForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(addForm);
+    const name = String(fd.get('name') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    const program = (String(fd.get('program') || 'Paket C') as ProgramCode);
+    const status = (String(fd.get('status') || 'Menunggu') as RegStatus);
+    if (!name || !phone) return;
+
+    const seq = String(registrations.length + 1).padStart(4, '0');
+    const nowLabel = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date());
+
+    registrations.unshift({
+      id: `reg-${Date.now()}`,
+      regCode: `REG-2026-${seq}`,
+      name,
+      phone,
+      program,
+      programLabel: PROGRAM_LABELS[program],
+      dateLabel: nowLabel,
+      status,
+    });
+    saveRegistrations(registrations);
+
+    currentPage = 1;
+    openMenuId = null;
+    addModal?.close();
+    renderRegistrations();
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const openModalTrigger = target?.closest<HTMLElement>('[data-open-reg-modal="true"]');
+    if (openModalTrigger) {
+      addForm?.reset();
+      addModal?.showModal();
+      return;
+    }
+
+    const menuToggle = target?.closest<HTMLButtonElement>('[data-reg-menu-toggle]');
+    if (menuToggle) {
+      const id = menuToggle.dataset.regMenuToggle ?? null;
+      openMenuId = openMenuId === id ? null : id;
+      renderRegistrations();
+      return;
+    }
+
+    const verifyBtn = target?.closest<HTMLButtonElement>('[data-reg-verify]');
+    if (verifyBtn) {
+      const id = verifyBtn.dataset.regVerify;
+      registrations = registrations.map((r) =>
+        r.id === id ? { ...r, status: 'Terverifikasi' } : r,
+      );
+      saveRegistrations(registrations);
+      openMenuId = null;
+      renderRegistrations();
+      return;
+    }
+
+    const detailBtn = target?.closest<HTMLButtonElement>('[data-reg-detail]');
+    if (detailBtn) {
+      const item = registrations.find((r) => r.id === detailBtn.dataset.regDetail);
+      openMenuId = null;
+      renderRegistrations();
+      if (item) showDetail(item);
+      return;
+    }
+
+    const deleteBtn = target?.closest<HTMLButtonElement>('[data-reg-delete]');
+    if (deleteBtn) {
+      const id = deleteBtn.dataset.regDelete;
+      registrations = registrations.filter((r) => r.id !== id);
+      saveRegistrations(registrations);
+      openMenuId = null;
+      renderRegistrations();
+      return;
+    }
+
+    if (openMenuId) {
+      openMenuId = null;
+      renderRegistrations();
+    }
+  });
+
+  renderRegistrations();
+
+  if (new URLSearchParams(window.location.search).get('add') === '1') {
+    addForm?.reset();
+    addModal?.showModal();
+  }
+</script>

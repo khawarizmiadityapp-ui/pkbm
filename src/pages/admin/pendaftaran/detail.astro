@@ -1,0 +1,676 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="pendaftaran"
+  pageTitle="Detail Pendaftaran Siswa"
+  title="Detail Pendaftaran Siswa | Panel Admin PKBM"
+  searchPlaceholder="Cari nama siswa atau kode registrasi..."
+>
+  <section id="reg-detail-root" class="space-y-5">
+    <!-- Top Back Link + Header & Verification Actions -->
+    <div class="space-y-2.5">
+      <a
+        href="/admin/pendaftaran"
+        class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284C7] hover:underline"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="m12 19-7-7 7-7" />
+          <path d="M19 12H5" />
+        </svg>
+        <span>Kembali ke Pendaftaran Siswa</span>
+      </a>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+            Detail Pendaftaran Siswa
+          </h2>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <span
+              id="det-reg-code"
+              class="inline-flex px-2.5 py-0.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px] font-semibold text-slate-600"
+            >
+              #REG-2026-0000
+            </span>
+            <span
+              id="det-status-badge"
+              class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2FF] text-[#4F6AF5]"
+            >
+              Menunggu
+            </span>
+          </div>
+        </div>
+
+        <div id="det-action-bar" class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="det-reject-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+            <span>Tolak Berkas</span>
+          </button>
+          <button
+            id="det-verify-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Verifikasi Sekarang</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Feedback Toast -->
+    <div
+      id="det-toast"
+      role="status"
+      aria-live="polite"
+      class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700 flex items-center justify-between gap-3"
+    >
+      <span id="det-toast-text"></span>
+      <button
+        id="det-toast-close"
+        type="button"
+        aria-label="Tutup notifikasi"
+        class="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Empty State (shown if registration not found) -->
+    <div
+      id="det-empty-state"
+      class="hidden bg-white rounded-2xl border border-dashed border-slate-200 px-6 py-16 text-center"
+    >
+      <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+        </svg>
+      </div>
+      <p class="mt-3 text-sm font-bold text-[#0F172A]">Data pendaftar tidak ditemukan</p>
+      <p class="mt-1 text-xs text-slate-400 max-w-sm mx-auto">
+        Belum ada data pendaftaran yang dipilih atau tersimpan. Silakan pilih pendaftar dari halaman Pendaftaran Siswa.
+      </p>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          href="/admin/pendaftaran"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
+        >
+          Ke Daftar Pendaftaran
+        </a>
+        <a
+          href="/admin/pendaftaran?add=1"
+          class="admin-btn-primary px-4 py-2 rounded-full text-xs font-bold"
+        >
+          + Daftarkan Siswa Baru
+        </a>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Content Grid -->
+    <div id="det-main-grid" class="admin-dashboard-grid">
+      <!-- Left Column: Personal Data + Education History -->
+      <div class="space-y-5">
+        <!-- Card 1: Data Pribadi Calon Warga Belajar -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-start gap-3 pb-4 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="text-[15px] font-bold text-[#0F172A]">Data Pribadi Calon Warga Belajar</h3>
+              <p class="mt-0.5 text-[11px] text-slate-400">
+                Informasi identitas sesuai dokumen kependudukan resmi
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-xs">
+            <div>
+              <p class="text-[11px] text-slate-400">Nama Lengkap</p>
+              <p id="det-name" class="mt-1 font-bold text-[#0F172A]">-</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">NIK</p>
+              <p id="det-nik" class="mt-1 font-bold text-[#0F172A] tabular-nums">-</p>
+            </div>
+
+            <div>
+              <p class="text-[11px] text-slate-400">Tempat, Tanggal Lahir</p>
+              <p id="det-birth" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Jenis Kelamin</p>
+              <p id="det-gender" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+
+            <div>
+              <p class="text-[11px] text-slate-400">Nomor WhatsApp Aktif</p>
+              <a
+                id="det-phone"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-1 inline-block font-semibold text-[#0284C7] hover:underline"
+              >
+                -
+              </a>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Alamat Email</p>
+              <p id="det-email" class="mt-1 font-semibold text-[#0F172A] break-all">-</p>
+            </div>
+
+            <div>
+              <p class="text-[11px] text-slate-400">Nama Orang Tua / Wali</p>
+              <p id="det-parent-name" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">No. WhatsApp Orang Tua / Wali</p>
+              <p id="det-parent-phone" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <p class="text-[11px] text-slate-400">Berkebutuhan Khusus</p>
+              <span
+                id="det-special-needs"
+                class="mt-1.5 inline-flex px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold"
+              >
+                Tidak Ada
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs">
+            <p class="text-[11px] text-slate-400">Alamat Domisili Lengkap</p>
+            <p id="det-address" class="mt-1 font-medium text-[#0F172A] leading-relaxed">-</p>
+          </div>
+        </div>
+
+        <!-- Card 2: Riwayat & Jalur Pendidikan -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-start gap-3 pb-4 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                <path d="M22 10v6" />
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="text-[15px] font-bold text-[#0F172A]">Riwayat &amp; Jalur Pendidikan</h3>
+              <p class="mt-0.5 text-[11px] text-slate-400">
+                Program kesetaraan yang dipilih dan latar belakang akademik
+              </p>
+            </div>
+          </div>
+
+          <!-- Highlighted Program Banner -->
+          <div class="mt-4 rounded-xl border border-sky-200/90 bg-sky-50/70 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-white border border-sky-100 text-[#0284C7] flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0284C7]">
+                  PROGRAM DIPILIH
+                </p>
+                <p id="det-program-banner" class="mt-0.5 text-xs sm:text-sm font-extrabold text-[#0F172A]">
+                  -
+                </p>
+              </div>
+            </div>
+
+            <span class="px-3 py-1 rounded-full bg-white border border-sky-200 text-[#0284C7] text-[11px] font-semibold shrink-0">
+              Tahun Ajaran 2025/2026
+            </span>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-xs">
+            <div>
+              <p class="text-[11px] text-slate-400">Pendidikan Terakhir</p>
+              <p id="det-last-edu" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Asal Sekolah Sebelumnya</p>
+              <p id="det-prev-school" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Tahun Lulus / Terakhir Sekolah</p>
+              <p id="det-grad-year" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Alasan Melanjutkan Pendidikan</p>
+              <p id="det-reason" class="mt-1 font-semibold text-[#0F172A]">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Documents + Notes & History -->
+      <div class="space-y-5">
+        <!-- Card 3: Berkas & Dokumen -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                </svg>
+              </span>
+              <h3 class="text-[15px] font-bold text-[#0F172A] leading-snug">
+                Berkas &amp; Dokumen
+              </h3>
+            </div>
+
+            <span
+              id="det-doc-summary"
+              class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] font-bold whitespace-nowrap shrink-0"
+            >
+              0/0 Lengkap
+            </span>
+          </div>
+
+          <div id="det-doc-list" class="mt-4 space-y-3"></div>
+        </div>
+
+        <!-- Card 4: Catatan & Riwayat -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-center gap-2.5 pb-4 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l4 2" />
+              </svg>
+            </span>
+            <h3 class="text-[15px] font-bold text-[#0F172A]">Catatan &amp; Riwayat</h3>
+          </div>
+
+          <div id="det-timeline" class="mt-4 space-y-3.5"></div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <label for="det-verifier-note" class="block text-xs font-bold text-[#0F172A] mb-2">
+              Catatan Verifikator (Opsional)
+            </label>
+            <textarea
+              id="det-verifier-note"
+              rows="4"
+              placeholder="Tuliskan alasan jika berkas ditolak atau catatan orientasi untuk calon warga belajar..."
+              class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#0EA5E9] resize-y"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Pratinjau Dokumen -->
+  <dialog
+    id="det-doc-modal"
+    aria-labelledby="det-doc-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="det-doc-modal-title" class="text-sm font-extrabold text-[#0F172A] truncate">
+        Pratinjau Dokumen
+      </h3>
+      <button
+        id="det-doc-close"
+        type="button"
+        aria-label="Tutup pratinjau dokumen"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="det-doc-body" class="p-6 text-xs text-slate-600 space-y-3"></div>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import {
+    escapeHtml,
+    loadRegistrations,
+    saveRegistrations,
+    type RegistrationDocument,
+    type RegistrationHistoryItem,
+    type RegStatus,
+    type StudentRegistration,
+  } from '../../../data/adminStore';
+
+  const regCodeEl = document.getElementById('det-reg-code');
+  const statusBadgeEl = document.getElementById('det-status-badge');
+  const actionBarEl = document.getElementById('det-action-bar');
+  const rejectBtn = document.getElementById('det-reject-btn');
+  const verifyBtn = document.getElementById('det-verify-btn');
+
+  const toastEl = document.getElementById('det-toast');
+  const toastTextEl = document.getElementById('det-toast-text');
+  const toastCloseBtn = document.getElementById('det-toast-close');
+
+  const emptyStateEl = document.getElementById('det-empty-state');
+  const mainGridEl = document.getElementById('det-main-grid');
+
+  const nameEl = document.getElementById('det-name');
+  const nikEl = document.getElementById('det-nik');
+  const birthEl = document.getElementById('det-birth');
+  const genderEl = document.getElementById('det-gender');
+  const phoneEl = document.getElementById('det-phone') as HTMLAnchorElement | null;
+  const emailEl = document.getElementById('det-email');
+  const parentNameEl = document.getElementById('det-parent-name');
+  const parentPhoneEl = document.getElementById('det-parent-phone');
+  const specialNeedsEl = document.getElementById('det-special-needs');
+  const addressEl = document.getElementById('det-address');
+
+  const programBannerEl = document.getElementById('det-program-banner');
+  const lastEduEl = document.getElementById('det-last-edu');
+  const prevSchoolEl = document.getElementById('det-prev-school');
+  const gradYearEl = document.getElementById('det-grad-year');
+  const reasonEl = document.getElementById('det-reason');
+
+  const docSummaryEl = document.getElementById('det-doc-summary');
+  const docListEl = document.getElementById('det-doc-list');
+  const timelineEl = document.getElementById('det-timeline');
+  const verifierNoteInput = document.getElementById('det-verifier-note') as HTMLTextAreaElement | null;
+
+  const docModal = document.getElementById('det-doc-modal') as HTMLDialogElement | null;
+  const docModalTitle = document.getElementById('det-doc-modal-title');
+  const docModalBody = document.getElementById('det-doc-body');
+  const docCloseBtn = document.getElementById('det-doc-close');
+
+  const params = new URLSearchParams(window.location.search);
+  const requestedId = params.get('id') || '';
+
+  let registrations: StudentRegistration[] = loadRegistrations();
+  let currentStudent =
+    registrations.find((r) => r.id === requestedId) || registrations[0] || null;
+
+  function showToast(message: string, isError = false) {
+    if (!toastEl || !toastTextEl) return;
+    toastTextEl.textContent = message;
+    toastEl.className = isError
+      ? 'rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 flex items-center justify-between gap-3'
+      : 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700 flex items-center justify-between gap-3';
+  }
+
+  function getStatusBadgeClass(status: RegStatus): string {
+    if (status === 'Terverifikasi') return 'bg-emerald-50 text-emerald-600';
+    if (status === 'Ditolak') return 'bg-rose-50 text-rose-600';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function getDefaultDocs(student: StudentRegistration): RegistrationDocument[] {
+    if (student.documents && student.documents.length > 0) return student.documents;
+    const safeName = student.name.replace(/\s+/g, '_').slice(0, 18);
+    return [
+      {
+        id: 'doc-ijazah',
+        fileName: `Ijazah_Terakhir_${safeName}.pdf`,
+        meta: 'Terunggah lengkap',
+        status: student.status === 'Ditolak' ? 'Ditolak' : 'Valid',
+      },
+      {
+        id: 'doc-kk',
+        fileName: `Kartu_Keluarga_${safeName}.pdf`,
+        meta: 'Terunggah lengkap',
+        status: student.status === 'Ditolak' ? 'Ditolak' : 'Valid',
+      },
+    ];
+  }
+
+  function getHistory(student: StudentRegistration): RegistrationHistoryItem[] {
+    if (student.history && student.history.length > 0) return student.history;
+    return [
+      {
+        title: 'Mendaftar via Formulir Online',
+        timestamp: student.registeredAt || `${student.dateLabel}, 09:00 WIB`,
+      },
+    ];
+  }
+
+  function renderDetailPage() {
+    if (!currentStudent) {
+      emptyStateEl?.classList.remove('hidden');
+      mainGridEl?.classList.add('hidden');
+      actionBarEl?.classList.add('hidden');
+      if (regCodeEl) regCodeEl.textContent = '-';
+      if (statusBadgeEl) statusBadgeEl.classList.add('hidden');
+      return;
+    }
+
+    emptyStateEl?.classList.add('hidden');
+    mainGridEl?.classList.remove('hidden');
+    actionBarEl?.classList.remove('hidden');
+
+    if (regCodeEl) regCodeEl.textContent = `#${currentStudent.regCode}`;
+    if (statusBadgeEl) {
+      statusBadgeEl.textContent = currentStudent.status;
+      statusBadgeEl.className = `inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(currentStudent.status)}`;
+    }
+
+    if (nameEl) nameEl.textContent = currentStudent.name;
+    if (nikEl) nikEl.textContent = currentStudent.nik || 'Belum dilengkapi';
+    if (birthEl) birthEl.textContent = currentStudent.birthPlaceDate || 'Belum dilengkapi';
+    if (genderEl) genderEl.textContent = currentStudent.gender || 'Belum dilengkapi';
+    if (phoneEl) {
+      phoneEl.textContent = currentStudent.phone;
+      const digits = currentStudent.phone.replace(/[^\d]/g, '');
+      phoneEl.href = digits ? `https://wa.me/${digits.startsWith('0') ? '62' + digits.slice(1) : digits}` : '#';
+    }
+    if (emailEl) emailEl.textContent = currentStudent.email || 'Belum dilengkapi';
+    if (parentNameEl) parentNameEl.textContent = currentStudent.parentName || 'Belum dilengkapi';
+    if (parentPhoneEl) parentPhoneEl.textContent = currentStudent.parentPhone || 'Belum dilengkapi';
+    if (specialNeedsEl) specialNeedsEl.textContent = currentStudent.specialNeeds || 'Tidak Ada';
+    if (addressEl) addressEl.textContent = currentStudent.address || 'Belum dilengkapi';
+
+    if (programBannerEl) {
+      programBannerEl.textContent = currentStudent.major
+        ? `${currentStudent.programLabel} — ${currentStudent.major}`
+        : currentStudent.programLabel;
+    }
+    if (lastEduEl) lastEduEl.textContent = currentStudent.lastEducation || 'Belum dilengkapi';
+    if (prevSchoolEl) prevSchoolEl.textContent = currentStudent.previousSchool || 'Belum dilengkapi';
+    if (gradYearEl) gradYearEl.textContent = currentStudent.graduationYear || 'Belum dilengkapi';
+    if (reasonEl) reasonEl.textContent = currentStudent.reason || 'Belum dilengkapi';
+
+    if (verifierNoteInput) {
+      verifierNoteInput.value = currentStudent.verifierNote || '';
+    }
+
+    const docs = getDefaultDocs(currentStudent);
+    const validCount = docs.filter((d) => d.status === 'Valid').length;
+    if (docSummaryEl) {
+      docSummaryEl.textContent = `${validCount}/${docs.length} Lengkap`;
+    }
+
+    if (docListEl) {
+      docListEl.innerHTML = docs
+        .map(
+          (doc) => `
+            <div class="rounded-xl border border-slate-200/80 p-3.5 bg-white">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-[#0F172A] truncate">${escapeHtml(doc.fileName)}</p>
+                    <p class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(doc.meta)}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                  doc.status === 'Valid'
+                    ? 'bg-emerald-50 text-emerald-600'
+                    : doc.status === 'Ditolak'
+                      ? 'bg-rose-50 text-rose-600'
+                      : 'bg-amber-50 text-amber-600'
+                }">
+                  ${escapeHtml(doc.status)}
+                </span>
+              </div>
+
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end gap-4 text-[11px] font-semibold text-slate-500">
+                <button
+                  type="button"
+                  data-doc-view="${escapeHtml(doc.fileName)}"
+                  class="inline-flex items-center gap-1 hover:text-[#0F172A] cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <span>Lihat</span>
+                </button>
+                <button
+                  type="button"
+                  data-doc-download="${escapeHtml(doc.fileName)}"
+                  class="inline-flex items-center gap-1 hover:text-[#0F172A] cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Unduh</span>
+                </button>
+              </div>
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    const history = getHistory(currentStudent);
+    if (timelineEl) {
+      timelineEl.innerHTML = history
+        .map(
+          (entry, idx) => `
+            <div class="flex items-start gap-3">
+              <div class="flex flex-col items-center">
+                <span class="w-2.5 h-2.5 rounded-full mt-1 ${idx === 0 ? 'bg-[#0EA5E9]' : 'bg-slate-300'}"></span>
+                ${idx < history.length - 1 ? '<span class="w-px h-7 bg-slate-200 mt-1"></span>' : ''}
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#0F172A]">${escapeHtml(entry.title)}</p>
+                <p class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(entry.timestamp)}</p>
+                ${
+                  entry.note
+                    ? `<p class="mt-1 text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">${escapeHtml(entry.note)}</p>`
+                    : ''
+                }
+              </div>
+            </div>
+          `,
+        )
+        .join('');
+    }
+  }
+
+  function updateStudentStatus(nextStatus: RegStatus) {
+    if (!currentStudent) return;
+    const note = verifierNoteInput?.value.trim() || '';
+    const nowTime = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
+
+    const nextHistory: RegistrationHistoryItem[] = [
+      {
+        title:
+          nextStatus === 'Terverifikasi'
+            ? 'Berkas Diverifikasi oleh Admin PKBM'
+            : 'Berkas Ditolak oleh Admin PKBM',
+        timestamp: `${nowTime} WIB`,
+        note: note || undefined,
+      },
+      ...getHistory(currentStudent),
+    ];
+
+    const updatedStudent: StudentRegistration = {
+      ...currentStudent,
+      status: nextStatus,
+      verifierNote: note,
+      history: nextHistory,
+    };
+
+    registrations = registrations.map((r) =>
+      r.id === updatedStudent.id ? updatedStudent : r,
+    );
+    saveRegistrations(registrations);
+    currentStudent = updatedStudent;
+    renderDetailPage();
+
+    if (nextStatus === 'Terverifikasi') {
+      showToast(`Berkas pendaftaran ${updatedStudent.name} berhasil diverifikasi.`);
+    } else {
+      showToast(`Berkas pendaftaran ${updatedStudent.name} ditandai ditolak.`, true);
+    }
+  }
+
+  verifyBtn?.addEventListener('click', () => updateStudentStatus('Terverifikasi'));
+  rejectBtn?.addEventListener('click', () => updateStudentStatus('Ditolak'));
+  toastCloseBtn?.addEventListener('click', () => toastEl?.classList.add('hidden'));
+  docCloseBtn?.addEventListener('click', () => docModal?.close());
+
+  docListEl?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const viewBtn = target?.closest<HTMLButtonElement>('[data-doc-view]');
+    if (viewBtn && docModal && docModalTitle && docModalBody) {
+      const fileName = viewBtn.dataset.docView || 'Dokumen';
+      docModalTitle.textContent = fileName;
+      docModalBody.innerHTML = `
+        <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-500 mx-auto flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+          </div>
+          <p class="mt-3 font-bold text-[#0F172A]">${escapeHtml(fileName)}</p>
+          <p class="mt-1 text-[11px] text-slate-400">
+            Pratinjau dokumen PDF/gambar akan tampil langsung di sini setelah penyimpanan berkas backend terhubung.
+          </p>
+        </div>
+      `;
+      docModal.showModal();
+      return;
+    }
+
+    const dlBtn = target?.closest<HTMLButtonElement>('[data-doc-download]');
+    if (dlBtn) {
+      const fileName = dlBtn.dataset.docDownload || 'Dokumen';
+      showToast(`Menyiapkan unduhan berkas "${fileName}"...`);
+    }
+  });
+
+  renderDetailPage();
+</script>
