@@ -18,7 +18,7 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
           Kelola Galeri &amp; Suasana PKBM
         </h2>
         <p class="mt-0.5 text-xs text-slate-500">
-          Dokumentasi kegiatan belajar, praktik vokasi, dan suasana lingkungan PKBM.
+          Dokumentasi kegiatan belajar, praktik vokasi, dan suasana lingkungan PKBM Kampus Desa.
         </p>
       </div>
 
@@ -37,31 +37,44 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
 
         <div
           id="gal-add-dropdown-menu"
-          class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl z-30"
+          class="hidden absolute right-0 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl z-30 space-y-0.5"
         >
           <button
             type="button"
-            data-gal-open-add="foto"
-            class="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#EEF2FF]/70 hover:text-[#4F6AF5] flex items-center gap-2.5 cursor-pointer text-left"
+            data-gal-modal-open="folder"
+            class="w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-700 hover:bg-[#EEF2FF]/70 hover:text-[#4F6AF5] flex items-center gap-3 cursor-pointer text-left transition-colors"
           >
-            <span class="w-2 h-2 rounded-full bg-[#4F6AF5] shrink-0"></span>
-            <span>Tambah Galeri Foto</span>
+            <svg class="w-4 h-4 text-[#4F6AF5] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+              <line x1="12" y1="10" x2="12" y2="16" />
+              <line x1="9" y1="13" x2="15" y2="13" />
+            </svg>
+            <span>Folder Baru</span>
           </button>
+
           <button
             type="button"
-            data-gal-open-add="video"
-            class="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-600 flex items-center gap-2.5 cursor-pointer text-left"
+            data-gal-modal-open="upload"
+            class="w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-3 cursor-pointer text-left transition-colors"
           >
-            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-            <span>Tambah Galeri Video</span>
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Upload Foto ke Folder</span>
           </button>
+
           <button
             type="button"
-            data-gal-open-add="suasana"
-            class="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 flex items-center gap-2.5 cursor-pointer text-left"
+            data-gal-modal-open="youtube"
+            class="w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-3 cursor-pointer text-left transition-colors"
           >
-            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-            <span>Tambah Suasana PKBM</span>
+            <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>Tautkan Video YouTube</span>
           </button>
         </div>
       </div>
@@ -245,127 +258,279 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     </div>
   </section>
 
-  <!-- Modal: Tambah Galeri / Video / Suasana PKBM -->
+  <!-- Modal 1: Folder Baru -->
   <dialog
-    id="gal-add-modal"
-    aria-labelledby="gal-add-modal-title"
+    id="gal-folder-modal"
+    aria-labelledby="gal-folder-modal-title"
     class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
   >
-    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-      <h3 id="gal-add-modal-title" class="text-sm font-extrabold text-[#0F172A]">
-        Tambah Media Galeri
-      </h3>
-      <button
-        id="gal-add-close"
-        type="button"
-        aria-label="Tutup modal media"
-        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
-      >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <form id="gal-add-form" class="p-6 space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div>
-          <label for="gal-input-section" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-            Tipe Bagian
-          </label>
-          <select
-            id="gal-input-section"
-            name="section"
-            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
-          >
-            <option value="foto">Galeri Foto</option>
-            <option value="video">Galeri Video</option>
-            <option value="suasana">Suasana PKBM</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="gal-input-category" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-            Kategori
-          </label>
-          <select
-            id="gal-input-category"
-            name="category"
-            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
-          >
-            <option value="Kegiatan Belajar">Kegiatan Belajar</option>
-            <option value="Praktik Vokasi">Praktik Vokasi</option>
-            <option value="Suasana PKBM">Suasana PKBM</option>
-          </select>
-        </div>
+    <form id="gal-folder-form" class="p-6 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="gal-folder-modal-title" class="text-base font-extrabold text-[#0F172A]">
+          Folder baru
+        </h3>
+        <button
+          type="button"
+          data-gal-modal-close="folder"
+          aria-label="Tutup modal folder baru"
+          class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
 
       <div>
-        <label for="gal-input-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-          Judul Media <span class="text-red-500">*</span>
-        </label>
         <input
-          id="gal-input-title"
-          name="title"
+          id="gal-folder-name"
+          name="name"
           type="text"
           required
-          placeholder="Contoh: Kegiatan Belajar Kelompok Paket C"
-          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          placeholder="Nama Folder"
+          aria-label="Nama Folder"
+          class="w-full h-11 rounded-xl border-2 border-[#4F6AF5] bg-white px-3.5 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4F6AF5]/20"
         />
       </div>
 
       <div>
-        <label for="gal-input-meta" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-          Info Tambahan (Jumlah Foto / Durasi / Lokasi)
+        <label for="gal-folder-category" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Kategori
+        </label>
+        <select
+          id="gal-folder-category"
+          name="category"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        >
+          <option value="foto">Galeri Foto</option>
+          <option value="suasana">Suasana PKBM</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="gal-folder-desc" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Deskripsi
         </label>
         <input
-          id="gal-input-meta"
-          name="meta"
-          type="text"
-          placeholder="Contoh: 8 Foto atau 03:15 atau Area Taman"
-          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
-        />
-      </div>
-
-      <div>
-        <label for="gal-input-desc" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-          Deskripsi Singkat
-        </label>
-        <textarea
-          id="gal-input-desc"
+          id="gal-folder-desc"
           name="description"
-          rows="2"
-          placeholder="Ringkasan kegiatan atau suasana dokumentasi..."
-          class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] resize-none"
-        ></textarea>
-      </div>
-
-      <div>
-        <label for="gal-input-file" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-          Unggah Foto Thumbnail (Opsional)
-        </label>
-        <input
-          id="gal-input-file"
-          name="file"
-          type="file"
-          accept="image/*"
-          class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#EEF2FF] file:text-[#4F6AF5] hover:file:bg-indigo-100 cursor-pointer"
+          type="text"
+          placeholder="Isi Deskripsi"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
         />
       </div>
 
-      <div class="pt-2 flex items-center justify-end gap-2">
+      <div class="pt-2 flex items-center justify-end gap-3">
         <button
-          id="gal-add-cancel"
           type="button"
-          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+          data-gal-modal-close="folder"
+          class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-[#0F172A] cursor-pointer"
         >
           Batal
         </button>
         <button
           type="submit"
-          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+          class="admin-btn-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
         >
-          Simpan Media
+          Buat
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 2: Upload Foto ke Folder -->
+  <dialog
+    id="gal-upload-modal"
+    aria-labelledby="gal-upload-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <form id="gal-upload-form" class="p-6 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="gal-upload-modal-title" class="text-base font-extrabold text-[#0F172A]">
+          Upload Foto ke Folder
+        </h3>
+        <button
+          type="button"
+          data-gal-modal-close="upload"
+          aria-label="Tutup modal upload foto"
+          class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <label for="gal-upload-folder" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Pilih Folder Kegiatan
+        </label>
+        <select
+          id="gal-upload-folder"
+          name="folderId"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        ></select>
+      </div>
+
+      <!-- Drag & Drop Zone -->
+      <div
+        id="gal-dropzone"
+        class="rounded-2xl border-2 border-dashed border-slate-200 bg-white hover:border-[#4F6AF5]/60 transition-colors p-6 text-center cursor-pointer"
+      >
+        <input
+          id="gal-upload-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          class="sr-only"
+        />
+        <div class="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6AF5] mx-auto flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+            <path d="M12 12v9" />
+            <path d="m16 16-4-4-4 4" />
+          </svg>
+        </div>
+        <p class="mt-3 text-xs font-medium text-slate-600">
+          Seret &amp; lepas foto di sini, atau
+          <button
+            id="gal-pick-files-btn"
+            type="button"
+            class="font-bold text-[#4F6AF5] hover:underline cursor-pointer"
+          >
+            klik untuk memilih file
+          </button>
+        </p>
+        <p class="mt-1 text-[11px] text-slate-400">
+          JPG, PNG, WEBP &bull; Maks. 5MB per file
+        </p>
+      </div>
+
+      <!-- Queued Files List -->
+      <div id="gal-upload-file-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
+
+      <!-- Toggle: Tampil di Suasana Profile -->
+      <div class="pt-1 flex items-center justify-between gap-3">
+        <label for="gal-upload-suasana-toggle" class="text-xs font-medium text-slate-600 cursor-pointer">
+          Tampil di Suasana Profile
+        </label>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input
+            id="gal-upload-suasana-toggle"
+            name="showInSuasana"
+            type="checkbox"
+            class="sr-only peer"
+          />
+          <span class="w-10 h-5 rounded-full bg-slate-200 peer-checked:bg-[#4F6AF5] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-5"></span>
+        </label>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          data-gal-modal-close="upload"
+          class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-[#0F172A] cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          id="gal-upload-submit-btn"
+          type="submit"
+          class="admin-btn-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer disabled:opacity-50"
+        >
+          Upload (0 Foto)
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 3: Tautkan Video YouTube -->
+  <dialog
+    id="gal-youtube-modal"
+    aria-labelledby="gal-youtube-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <form id="gal-youtube-form" class="p-6 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="gal-youtube-modal-title" class="text-base font-extrabold text-[#0F172A]">
+          Tautkan Video YouTube
+        </h3>
+        <button
+          type="button"
+          data-gal-modal-close="youtube"
+          aria-label="Tutup modal tautkan video"
+          class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <label for="gal-yt-title" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Judul Video
+        </label>
+        <input
+          id="gal-yt-title"
+          name="title"
+          type="text"
+          required
+          placeholder="Video Praktik Vokasi Komputer"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="gal-yt-url" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Link / URL YouTube
+        </label>
+        <div class="relative">
+          <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </span>
+          <input
+            id="gal-yt-url"
+            name="url"
+            type="url"
+            required
+            placeholder="https://www.youtube.com/watch?v=..."
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white pl-10 pr-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="gal-yt-category" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Kategori
+        </label>
+        <select
+          id="gal-yt-category"
+          name="category"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        >
+          <option value="Praktik Vokasi">Praktik Vokasi</option>
+          <option value="Kegiatan Belajar">Kegiatan Belajar</option>
+          <option value="Suasana PKBM">Suasana PKBM</option>
+        </select>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          data-gal-modal-close="youtube"
+          class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-[#0F172A] cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="admin-btn-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Tautkan Video
         </button>
       </div>
     </form>
@@ -381,12 +546,20 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     type GalSection,
   } from '../../data/adminStore';
 
+  interface QueuedPhotoFile {
+    id: string;
+    name: string;
+    sizeLabel: string;
+    dataUrl: string;
+  }
+
   let galleryItems: GalleryMediaItem[] = loadGalleryItems();
   let galActiveCat = 'Semua';
   let galActiveType = 'Semua';
   let galSearchQuery = '';
   const galPage: Record<GalSection, number> = { foto: 1, video: 1, suasana: 1 };
   const GAL_PAGE_SIZE = 3;
+  let queuedPhotos: QueuedPhotoFile[] = [];
 
   const galDropdownBtn = document.getElementById('gal-add-dropdown-btn');
   const galDropdownMenu = document.getElementById('gal-add-dropdown-menu');
@@ -406,12 +579,144 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     suasana: document.getElementById('gal-grid-suasana'),
   };
 
-  const galAddModal = document.getElementById('gal-add-modal') as HTMLDialogElement | null;
-  const galAddClose = document.getElementById('gal-add-close');
-  const galAddCancel = document.getElementById('gal-add-cancel');
-  const galAddForm = document.getElementById('gal-add-form') as HTMLFormElement | null;
-  const galSectionSelect = document.getElementById('gal-input-section') as HTMLSelectElement | null;
-  const galFileInput = document.getElementById('gal-input-file') as HTMLInputElement | null;
+  // Modals
+  const folderModal = document.getElementById('gal-folder-modal') as HTMLDialogElement | null;
+  const folderForm = document.getElementById('gal-folder-form') as HTMLFormElement | null;
+  const folderCatSelect = document.getElementById('gal-folder-category') as HTMLSelectElement | null;
+
+  const uploadModal = document.getElementById('gal-upload-modal') as HTMLDialogElement | null;
+  const uploadForm = document.getElementById('gal-upload-form') as HTMLFormElement | null;
+  const uploadFolderSelect = document.getElementById('gal-upload-folder') as HTMLSelectElement | null;
+  const dropzoneEl = document.getElementById('gal-dropzone');
+  const uploadInputEl = document.getElementById('gal-upload-input') as HTMLInputElement | null;
+  const pickFilesBtn = document.getElementById('gal-pick-files-btn');
+  const uploadFileListEl = document.getElementById('gal-upload-file-list');
+  const uploadSuasanaToggle = document.getElementById('gal-upload-suasana-toggle') as HTMLInputElement | null;
+  const uploadSubmitBtn = document.getElementById('gal-upload-submit-btn') as HTMLButtonElement | null;
+
+  const youtubeModal = document.getElementById('gal-youtube-modal') as HTMLDialogElement | null;
+  const youtubeForm = document.getElementById('gal-youtube-form') as HTMLFormElement | null;
+
+  function formatDateId(): string {
+    return new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date());
+  }
+
+  function formatFileSize(bytes: number): string {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  function extractYoutubeId(url: string): string | null {
+    const match = url.match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+    );
+    return match ? match[1] : null;
+  }
+
+  function populateUploadFolderOptions() {
+    if (!uploadFolderSelect) return;
+    const folders = galleryItems.filter((item) => item.section === 'foto' || item.section === 'suasana');
+    if (folders.length === 0) {
+      uploadFolderSelect.innerHTML = `<option value="__new__">Album Kegiatan Baru (Otomatis)</option>`;
+      return;
+    }
+    uploadFolderSelect.innerHTML = folders
+      .map(
+        (f) =>
+          `<option value="${escapeHtml(f.id)}">${escapeHtml(f.title)} — ${escapeHtml(f.category)}</option>`,
+      )
+      .join('');
+  }
+
+  function renderQueuedFiles() {
+    if (uploadSubmitBtn) {
+      uploadSubmitBtn.textContent = `Upload (${queuedPhotos.length} Foto)`;
+      uploadSubmitBtn.disabled = queuedPhotos.length === 0;
+    }
+    if (!uploadFileListEl) return;
+    if (queuedPhotos.length === 0) {
+      uploadFileListEl.innerHTML = '';
+      return;
+    }
+    uploadFileListEl.innerHTML = queuedPhotos
+      .map(
+        (file) => `
+          <div class="rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-3 bg-white">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="m21 15-5-5L5 21" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#0F172A] truncate">${escapeHtml(file.name)}</p>
+                <p class="text-[11px] text-slate-400">${escapeHtml(file.sizeLabel)}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-gal-remove-file="${file.id}"
+              aria-label="Hapus ${escapeHtml(file.name)}"
+              class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `,
+      )
+      .join('');
+  }
+
+  function addFilesToQueue(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    Array.from(files).forEach((file) => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        queuedPhotos.push({
+          id: `qf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name,
+          sizeLabel: formatFileSize(file.size),
+          dataUrl: String(reader.result || '/images/carosel/MIT_Banner.jpg'),
+        });
+        renderQueuedFiles();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openModal(kind: 'folder' | 'upload' | 'youtube', presetSection?: GalSection) {
+    galDropdownMenu?.classList.add('hidden');
+    galDropdownBtn?.setAttribute('aria-expanded', 'false');
+
+    if (kind === 'folder') {
+      folderForm?.reset();
+      if (folderCatSelect && (presetSection === 'foto' || presetSection === 'suasana')) {
+        folderCatSelect.value = presetSection;
+      }
+      folderModal?.showModal();
+    } else if (kind === 'upload') {
+      uploadForm?.reset();
+      queuedPhotos = [];
+      populateUploadFolderOptions();
+      if (uploadSuasanaToggle) {
+        uploadSuasanaToggle.checked = presetSection === 'suasana';
+      }
+      renderQueuedFiles();
+      uploadModal?.showModal();
+    } else if (kind === 'youtube') {
+      youtubeForm?.reset();
+      youtubeModal?.showModal();
+    }
+  }
 
   function renderGallerySection(section: GalSection) {
     const gridEl = galGridEls[section];
@@ -449,23 +754,25 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     const rows = filtered.slice(start, start + GAL_PAGE_SIZE);
 
     if (rows.length === 0) {
-      const labelMap: Record<GalSection, string> = {
-        foto: 'Galeri Foto',
-        video: 'Galeri Video',
-        suasana: 'Suasana PKBM',
+      const configMap: Record<GalSection, { label: string; modal: 'folder' | 'youtube' | 'upload'; cta: string }> = {
+        foto: { label: 'Galeri Foto', modal: 'folder', cta: '+ Buat Folder Foto' },
+        video: { label: 'Galeri Video', modal: 'youtube', cta: '+ Tautkan Video YouTube' },
+        suasana: { label: 'Suasana PKBM', modal: 'upload', cta: '+ Upload Foto Suasana' },
       };
+      const cfg = configMap[section];
       gridEl.innerHTML = `
         <div class="bg-white rounded-2xl border border-dashed border-slate-200 px-6 py-10 text-center">
-          <p class="text-xs font-bold text-[#0F172A]">Belum ada data ${labelMap[section]}</p>
+          <p class="text-xs font-bold text-[#0F172A]">Belum ada data ${cfg.label}</p>
           <p class="mt-1 text-[11px] text-slate-400">
-            Klik tombol tambah di bawah atau menu <strong>+ Tambah</strong> di pojok kanan atas untuk mencoba UI kartu media.
+            Klik tombol di bawah atau menu <strong>+ Tambah</strong> di pojok kanan atas untuk menambahkan media.
           </p>
           <button
             type="button"
-            data-gal-open-add="${section}"
+            data-gal-modal-open="${cfg.modal}"
+            data-gal-preset-section="${section}"
             class="admin-btn-primary mt-3.5 px-4 py-1.5 rounded-full text-[11px] font-bold cursor-pointer"
           >
-            + Tambah ${labelMap[section]}
+            ${cfg.cta}
           </button>
         </div>
       `;
@@ -502,22 +809,20 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
                 </button>
               </div>
 
-              <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-100">
-                <img
-                  src="${escapeHtml(item.imageUrl)}"
-                  alt="${escapeHtml(item.title)}"
-                  class="w-full h-full object-cover block"
-                />
-                ${
-                  section === 'video'
-                    ? `<span class="absolute inset-0 flex items-center justify-center bg-black/15 pointer-events-none">
+              ${
+                section === 'video' && item.videoUrl
+                  ? `<a href="${escapeHtml(item.videoUrl)}" target="_blank" rel="noopener noreferrer" class="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-100 block group">
+                      <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover block group-hover:scale-105 transition-transform duration-300" />
+                      <span class="absolute inset-0 flex items-center justify-center bg-black/20">
                         <span class="w-10 h-10 rounded-full bg-white/95 text-[#4F6AF5] shadow-md flex items-center justify-center">
                           <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                         </span>
-                      </span>`
-                    : ''
-                }
-              </div>
+                      </span>
+                    </a>`
+                  : `<div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-100">
+                      <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover block" />
+                    </div>`
+              }
 
               <p class="mt-3 text-[11px] text-slate-400">
                 ${escapeHtml(item.category)}${item.meta ? ` &bull; ${escapeHtml(item.meta)}` : ''} &bull; ${escapeHtml(item.dateLabel)}
@@ -584,6 +889,143 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     renderAllGallery();
   });
 
+  // Dropzone & File Picker
+  dropzoneEl?.addEventListener('click', () => uploadInputEl?.click());
+  pickFilesBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    uploadInputEl?.click();
+  });
+  uploadInputEl?.addEventListener('change', () => {
+    addFilesToQueue(uploadInputEl.files);
+    uploadInputEl.value = '';
+  });
+  dropzoneEl?.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    dropzoneEl.classList.add('border-[#4F6AF5]', 'bg-[#EEF2FF]/30');
+  });
+  dropzoneEl?.addEventListener('dragleave', () => {
+    dropzoneEl.classList.remove('border-[#4F6AF5]', 'bg-[#EEF2FF]/30');
+  });
+  dropzoneEl?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropzoneEl.classList.remove('border-[#4F6AF5]', 'bg-[#EEF2FF]/30');
+    addFilesToQueue(event.dataTransfer?.files ?? null);
+  });
+
+  // Modal 1 Submit: Folder Baru
+  folderForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(folderForm);
+    const name = String(fd.get('name') || '').trim();
+    const targetSec = (String(fd.get('category') || 'foto') as GalSection);
+    const description = String(fd.get('description') || '').trim();
+    if (!name) return;
+
+    galleryItems.unshift({
+      id: `gal-${Date.now()}`,
+      section: targetSec,
+      title: name,
+      category: targetSec === 'suasana' ? 'Suasana PKBM' : 'Kegiatan Belajar',
+      meta: '0 Foto',
+      photoCount: 0,
+      dateLabel: formatDateId(),
+      description,
+      imageUrl: '/images/carosel/MIT_Banner.jpg',
+    });
+    saveGalleryItems(galleryItems);
+    galPage[targetSec] = 1;
+    folderModal?.close();
+    renderAllGallery();
+  });
+
+  // Modal 2 Submit: Upload Foto ke Folder
+  uploadForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (queuedPhotos.length === 0) return;
+
+    const folderId = uploadFolderSelect?.value || '__new__';
+    const showInSuasana = Boolean(uploadSuasanaToggle?.checked);
+    const firstPhoto = queuedPhotos[0];
+    const count = queuedPhotos.length;
+
+    if (folderId === '__new__') {
+      galleryItems.unshift({
+        id: `gal-${Date.now()}`,
+        section: 'foto',
+        title: firstPhoto.name.replace(/\.[^.]+$/, ''),
+        category: 'Kegiatan Belajar',
+        meta: `${count} Foto`,
+        photoCount: count,
+        dateLabel: formatDateId(),
+        description: `Album dokumentasi berisi ${count} foto kegiatan PKBM Kampus Desa.`,
+        imageUrl: firstPhoto.dataUrl,
+      });
+    } else {
+      galleryItems = galleryItems.map((item) => {
+        if (item.id !== folderId) return item;
+        const nextCount = (item.photoCount ?? 0) + count;
+        return {
+          ...item,
+          photoCount: nextCount,
+          meta: `${nextCount} Foto`,
+          imageUrl: firstPhoto.dataUrl,
+        };
+      });
+    }
+
+    if (showInSuasana) {
+      const targetFolder = galleryItems.find((i) => i.id === folderId);
+      galleryItems.unshift({
+        id: `gal-suasana-${Date.now()}`,
+        section: 'suasana',
+        title: targetFolder ? targetFolder.title : firstPhoto.name.replace(/\.[^.]+$/, ''),
+        category: 'Suasana PKBM',
+        meta: `${count} Foto`,
+        photoCount: count,
+        dateLabel: formatDateId(),
+        description: targetFolder?.description || 'Foto pilihan suasana lingkungan PKBM Kampus Desa.',
+        imageUrl: firstPhoto.dataUrl,
+      });
+      galPage.suasana = 1;
+    }
+
+    saveGalleryItems(galleryItems);
+    queuedPhotos = [];
+    uploadModal?.close();
+    renderAllGallery();
+  });
+
+  // Modal 3 Submit: Tautkan Video YouTube
+  youtubeForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(youtubeForm);
+    const title = String(fd.get('title') || '').trim();
+    const url = String(fd.get('url') || '').trim();
+    const category = String(fd.get('category') || 'Praktik Vokasi');
+    if (!title || !url) return;
+
+    const ytId = extractYoutubeId(url);
+    const thumbUrl = ytId
+      ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+      : '/images/carosel/MIT_Banner.jpg';
+
+    galleryItems.unshift({
+      id: `gal-yt-${Date.now()}`,
+      section: 'video',
+      title,
+      category,
+      meta: 'YouTube',
+      dateLabel: formatDateId(),
+      description: url,
+      imageUrl: thumbUrl,
+      videoUrl: url,
+    });
+    saveGalleryItems(galleryItems);
+    galPage.video = 1;
+    youtubeModal?.close();
+    renderAllGallery();
+  });
+
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
 
@@ -594,13 +1036,28 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
       }
     }
 
-    const openGalAdd = target?.closest<HTMLElement>('[data-gal-open-add]');
-    if (openGalAdd) {
-      const targetSec = (openGalAdd.dataset.galOpenAdd as GalSection) || 'foto';
-      galAddForm?.reset();
-      if (galSectionSelect) galSectionSelect.value = targetSec;
-      galDropdownMenu?.classList.add('hidden');
-      galAddModal?.showModal();
+    const openTrigger = target?.closest<HTMLElement>('[data-gal-modal-open]');
+    if (openTrigger) {
+      const kind = openTrigger.dataset.galModalOpen as 'folder' | 'upload' | 'youtube';
+      const preset = openTrigger.dataset.galPresetSection as GalSection | undefined;
+      if (kind) openModal(kind, preset);
+      return;
+    }
+
+    const closeTrigger = target?.closest<HTMLElement>('[data-gal-modal-close]');
+    if (closeTrigger) {
+      const kind = closeTrigger.dataset.galModalClose;
+      if (kind === 'folder') folderModal?.close();
+      if (kind === 'upload') uploadModal?.close();
+      if (kind === 'youtube') youtubeModal?.close();
+      return;
+    }
+
+    const removeQueuedBtn = target?.closest<HTMLButtonElement>('[data-gal-remove-file]');
+    if (removeQueuedBtn) {
+      const id = removeQueuedBtn.dataset.galRemoveFile;
+      queuedPhotos = queuedPhotos.filter((f) => f.id !== id);
+      renderQueuedFiles();
       return;
     }
 
@@ -630,52 +1087,6 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
         galPage[sec] += 1;
         renderGallerySection(sec);
       }
-    }
-  });
-
-  galAddClose?.addEventListener('click', () => galAddModal?.close());
-  galAddCancel?.addEventListener('click', () => galAddModal?.close());
-
-  galAddForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const fd = new FormData(galAddForm);
-    const section = (String(fd.get('section') || 'foto') as GalSection);
-    const category = String(fd.get('category') || 'Kegiatan Belajar');
-    const title = String(fd.get('title') || '').trim();
-    const meta = String(fd.get('meta') || '').trim();
-    const description = String(fd.get('description') || '').trim();
-    if (!title) return;
-
-    const dateLabel = new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    }).format(new Date());
-
-    const commitItem = (imageUrl: string) => {
-      galleryItems.unshift({
-        id: `gal-${Date.now()}`,
-        section,
-        title,
-        category,
-        meta,
-        dateLabel,
-        description,
-        imageUrl,
-      });
-      saveGalleryItems(galleryItems);
-      galPage[section] = 1;
-      galAddModal?.close();
-      renderAllGallery();
-    };
-
-    const file = galFileInput?.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => commitItem(String(reader.result || '/images/carosel/MIT_Banner.jpg'));
-      reader.readAsDataURL(file);
-    } else {
-      commitItem('/images/carosel/MIT_Banner.jpg');
     }
   });
 </script>

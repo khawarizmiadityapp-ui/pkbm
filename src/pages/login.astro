@@ -1,7 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { WHATSAPP_NUMBER } from '../data/contact';
-import { DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
+import { DUMMY_ADMIN_ACCOUNT, DUMMY_TEACHER_ACCOUNT } from '../data/adminAuth';
 
 const resetWaMessage = encodeURIComponent(
   'Halo Admin PKBM, saya lupa kata sandi akun Ruang Belajar saya. Mohon bantuannya untuk reset kata sandi.',
@@ -9,8 +9,8 @@ const resetWaMessage = encodeURIComponent(
 ---
 
 <MainLayout
-  title="Masuk ke Ruang Belajar | PKBM"
-  description="Masuk ke akun Ruang Belajar PKBM untuk mengakses materi pembelajaran, jadwal, dan informasi akademik."
+  title="Masuk ke Ruang Belajar | PKBM Kampus Desa"
+  description="Masuk ke akun Ruang Belajar PKBM Kampus Desa untuk mengakses materi pembelajaran, jadwal, dan informasi akademik."
   hideChrome={true}
 >
   <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
@@ -97,7 +97,7 @@ const resetWaMessage = encodeURIComponent(
               </svg>
             </div>
             <div class="leading-tight">
-              <span class="block font-black text-2xl text-[#0B1628] tracking-wide">PKBM</span>
+              <span class="block font-black text-2xl text-[#0B1628] tracking-wide">PKBM Kampus Desa</span>
               <span class="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Ruang Belajar</span>
             </div>
           </a>
@@ -140,7 +140,7 @@ const resetWaMessage = encodeURIComponent(
                 type="text"
                 autocomplete="username"
                 required
-                placeholder="Contoh: 19827364... atau nama@pkbm.id"
+                placeholder="Contoh: 19827364... atau nama@pkbmkampusdesa.id"
                 class="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-4 text-xs sm:text-[13px] text-[#0B1628] placeholder:text-slate-400 focus:outline-none focus:border-[#0B1628] focus:ring-2 focus:ring-[#0B1628]/10 transition-colors"
               />
             </div>
@@ -235,21 +235,39 @@ const resetWaMessage = encodeURIComponent(
             <span aria-hidden="true">&rarr;</span>
           </button>
 
-          <!-- Mockup Admin Account Helper -->
-          <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-600">
-            <div class="min-w-0">
-              <span class="font-bold text-[#0B1628]">Demo Admin:</span>
-              <span class="ml-1 font-mono text-[10.5px] text-slate-500">
-                {DUMMY_ADMIN_ACCOUNT.email} / {DUMMY_ADMIN_ACCOUNT.password}
-              </span>
+          <!-- Mockup Demo Account Helpers -->
+          <div class="space-y-2">
+            <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-600">
+              <div class="min-w-0">
+                <span class="font-bold text-[#0B1628]">Demo Admin:</span>
+                <span class="ml-1 font-mono text-[10.5px] text-slate-500">
+                  {DUMMY_ADMIN_ACCOUNT.email} / {DUMMY_ADMIN_ACCOUNT.password}
+                </span>
+              </div>
+              <button
+                id="fill-admin-demo-btn"
+                type="button"
+                class="shrink-0 font-bold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
+              >
+                Isi Otomatis
+              </button>
             </div>
-            <button
-              id="fill-admin-demo-btn"
-              type="button"
-              class="shrink-0 font-bold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
-            >
-              Isi Otomatis
-            </button>
+
+            <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-600">
+              <div class="min-w-0">
+                <span class="font-bold text-[#0B1628]">Demo Pengajar:</span>
+                <span class="ml-1 font-mono text-[10.5px] text-slate-500">
+                  {DUMMY_TEACHER_ACCOUNT.email} / {DUMMY_TEACHER_ACCOUNT.password}
+                </span>
+              </div>
+              <button
+                id="fill-teacher-demo-btn"
+                type="button"
+                class="shrink-0 font-bold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
+              >
+                Isi Otomatis
+              </button>
+            </div>
           </div>
         </form>
 
@@ -268,7 +286,7 @@ const resetWaMessage = encodeURIComponent(
           class="block rounded-xl border border-slate-200/90 bg-slate-50/60 hover:bg-slate-100/70 hover:border-slate-300 px-4 py-4 text-center transition-colors group"
         >
           <p class="text-[11.5px] text-slate-500">
-            Belum terdaftar sebagai warga belajar di PKBM ini?
+            Belum terdaftar sebagai warga belajar di PKBM Kampus Desa?
           </p>
           <p class="mt-1 text-xs font-extrabold text-[#0B1628] group-hover:text-[#2563EB] inline-flex items-center justify-center gap-1 transition-colors">
             <span>Daftar Calon Warga Belajar Baru Sekarang</span>
@@ -279,7 +297,7 @@ const resetWaMessage = encodeURIComponent(
 
       <!-- Bottom Spacer / Subtle Copyright -->
       <p class="text-center text-[11px] text-slate-400">
-        &copy; {new Date().getFullYear()} PKBM &mdash; Ruang Belajar Digital
+        &copy; {new Date().getFullYear()} PKBM Kampus Desa &mdash; Ruang Belajar Digital
       </p>
     </section>
   </div>
@@ -296,13 +314,19 @@ const resetWaMessage = encodeURIComponent(
 </style>
 
 <script>
-  import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
+  import {
+    ADMIN_SESSION_KEY,
+    DUMMY_ADMIN_ACCOUNT,
+    DUMMY_TEACHER_ACCOUNT,
+    TEACHER_SESSION_KEY,
+  } from '../data/adminAuth';
 
   const loginForm = document.getElementById('login-form') as HTMLFormElement | null;
   const emailInput = document.getElementById('login-email') as HTMLInputElement | null;
   const passwordInput = document.getElementById('login-password') as HTMLInputElement | null;
   const rememberInput = document.getElementById('login-remember') as HTMLInputElement | null;
   const fillDemoBtn = document.getElementById('fill-admin-demo-btn');
+  const fillTeacherDemoBtn = document.getElementById('fill-teacher-demo-btn');
   const toggleBtn = document.getElementById('toggle-password-btn');
   const eyeOpen = document.getElementById('eye-open-icon');
   const eyeClosed = document.getElementById('eye-closed-icon');
@@ -344,7 +368,7 @@ const resetWaMessage = encodeURIComponent(
   if (params.get('auth') === 'required') {
     showAlert('Silakan masuk menggunakan akun Admin PKBM untuk membuka Dashboard.', 'info');
   } else if (params.get('logout') === '1') {
-    showAlert('Anda telah keluar dari Panel Admin PKBM.', 'info');
+    showAlert('Anda telah keluar dari Panel Admin PKBM Kampus Desa.', 'info');
   }
 
   fillDemoBtn?.addEventListener('click', () => {
@@ -354,6 +378,18 @@ const resetWaMessage = encodeURIComponent(
     }
     if (passwordInput) {
       passwordInput.value = DUMMY_ADMIN_ACCOUNT.password;
+      passwordInput.classList.remove('!border-[#DC2626]');
+    }
+    emailInput?.focus();
+  });
+
+  fillTeacherDemoBtn?.addEventListener('click', () => {
+    if (emailInput) {
+      emailInput.value = DUMMY_TEACHER_ACCOUNT.email;
+      emailInput.classList.remove('!border-[#DC2626]');
+    }
+    if (passwordInput) {
+      passwordInput.value = DUMMY_TEACHER_ACCOUNT.password;
       passwordInput.classList.remove('!border-[#DC2626]');
     }
     emailInput?.focus();
@@ -417,10 +453,41 @@ const resetWaMessage = encodeURIComponent(
       return;
     }
 
+    const isTeacherEmailMatch =
+      emailVal.toLowerCase() === DUMMY_TEACHER_ACCOUNT.email.toLowerCase() ||
+      emailVal.toLowerCase() === DUMMY_TEACHER_ACCOUNT.username.toLowerCase();
+
+    if (isTeacherEmailMatch && passVal === DUMMY_TEACHER_ACCOUNT.password) {
+      const sessionPayload = JSON.stringify({
+        id: DUMMY_TEACHER_ACCOUNT.id,
+        email: DUMMY_TEACHER_ACCOUNT.email,
+        name: DUMMY_TEACHER_ACCOUNT.name,
+        role: DUMMY_TEACHER_ACCOUNT.role,
+        subtitle: DUMMY_TEACHER_ACCOUNT.subtitle,
+        initials: DUMMY_TEACHER_ACCOUNT.initials,
+        loggedInAt: new Date().toISOString(),
+      });
+
+      localStorage.removeItem(TEACHER_SESSION_KEY);
+      sessionStorage.removeItem(TEACHER_SESSION_KEY);
+
+      if (rememberInput?.checked) {
+        localStorage.setItem(TEACHER_SESSION_KEY, sessionPayload);
+      } else {
+        sessionStorage.setItem(TEACHER_SESSION_KEY, sessionPayload);
+      }
+
+      showAlert('Login berhasil! Mengarahkan ke Portal Pengajar...', 'success');
+      window.setTimeout(() => {
+        window.location.href = '/pengajar';
+      }, 350);
+      return;
+    }
+
     emailInput?.classList.add('!border-[#DC2626]');
     passwordInput?.classList.add('!border-[#DC2626]');
     showAlert(
-      `Email atau kata sandi tidak sesuai. Untuk mockup ini, gunakan akun Admin (${DUMMY_ADMIN_ACCOUNT.email} / ${DUMMY_ADMIN_ACCOUNT.password}).`,
+      `Email atau kata sandi tidak sesuai. Gunakan akun Demo Admin atau Demo Pengajar di bawah.`,
       'error',
     );
   });

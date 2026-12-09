@@ -1,0 +1,605 @@
+---
+import PengajarLayout from '../../layouts/PengajarLayout.astro';
+
+const classOptions = [
+  'Paket C - Kelas XII IPS',
+  'Paket C - Kelas XI IPS',
+  'Paket B - Kelas IX',
+  'Paket A - Kelas VI',
+];
+---
+
+<PengajarLayout
+  activeNav="absensi"
+  pageTitle="Portal Pengajar"
+  title="PKBM Kampus Desa - Absensi & Rekap Nilai Kelas"
+  searchPlaceholder="Cari warga belajar atau NIS..."
+>
+  <section class="space-y-5">
+    <!-- Top Header Row -->
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+          Absensi &amp; Rekap Nilai Kelas
+        </h2>
+        <p class="mt-1 text-xs text-slate-500 max-w-lg leading-relaxed">
+          Kelola kehadiran tatap muka dan sinkronkan nilai tugas, kuis, serta UTS dari Moodle LMS.
+        </p>
+      </div>
+
+      <a
+        href="https://moodle.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="pg-btn-primary px-5 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-2 transition-colors shadow-xs"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <polyline points="15 3 21 3 21 9" />
+          <line x1="10" y1="14" x2="21" y2="3" />
+        </svg>
+        <span>Buka Ruang Kelas di Moodle</span>
+      </a>
+    </div>
+
+    <!-- Summary Stats Bar -->
+    <div class="pb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+      <button
+        id="abs-open-add-btn"
+        type="button"
+        class="px-4 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer"
+      >
+        + Tambah Warga Belajar
+      </button>
+
+      <div class="flex flex-wrap items-center gap-4 sm:gap-5 text-xs text-slate-600">
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#4F6AF5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Total Warga Belajar: <strong id="abs-stat-total" class="text-[#0F172A] tabular-nums">0</strong></span>
+        </span>
+
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#4F6AF5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Tuntas: <strong id="abs-stat-passed" class="text-[#0F172A] tabular-nums">0 (0%)</strong></span>
+        </span>
+
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Perlu Remedial: <strong id="abs-stat-remedial" class="text-[#0F172A] tabular-nums">0</strong></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Meeting & Class Selector Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>Pertemuan:</span>
+          </span>
+          <input
+            id="abs-meeting-input"
+            type="text"
+            value="Pertemuan 12 - Evaluasi Tengah Semester"
+            aria-label="Nama pertemuan"
+            class="h-9 min-w-[240px] sm:min-w-[290px] rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+
+        <div>
+          <input
+            id="abs-date-input"
+            type="date"
+            aria-label="Tanggal pertemuan"
+            class="h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <select
+          id="abs-class-select"
+          aria-label="Pilih kelas"
+          class="h-10 rounded-full border border-slate-200 bg-white px-4 pr-8 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+        >
+          <option value="ALL">Semua Kelas</option>
+          {classOptions.map((cls, idx) => (
+            <option value={cls} selected={idx === 0}>{cls}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <!-- Main Attendance & Scores Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+              <th class="py-3.5 px-6">Nama Warga Belajar &amp; NIS</th>
+              <th class="py-3.5 px-4 text-center">Kehadiran</th>
+              <th class="py-3.5 px-4 text-center">Nilai Tugas 1</th>
+              <th class="py-3.5 px-4 text-center">Nilai Kuis Moodle</th>
+              <th class="py-3.5 px-4 text-center">Nilai UAS</th>
+              <th class="py-3.5 px-6 text-right">Status Ketuntasan</th>
+            </tr>
+          </thead>
+          <tbody id="abs-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <span id="abs-count-label">Menampilkan 0 dari 0 warga belajar</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="abs-prev-page"
+            type="button"
+            disabled
+            class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Sebelumnya
+          </button>
+          <div id="abs-page-numbers" class="flex items-center gap-1">
+            <span class="w-7 h-7 rounded-full bg-[#4F6AF5] text-white text-xs font-bold inline-flex items-center justify-center">
+              1
+            </span>
+          </div>
+          <button
+            id="abs-next-page"
+            type="button"
+            disabled
+            class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Tambah Warga Belajar ke Kelas -->
+  <dialog
+    id="abs-add-modal"
+    aria-labelledby="abs-add-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="abs-add-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+        Tambah Warga Belajar &amp; Nilai
+      </h3>
+      <button
+        id="abs-add-close"
+        type="button"
+        aria-label="Tutup modal"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="abs-add-form" class="p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="abs-in-name" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Nama Warga Belajar
+          </label>
+          <input
+            id="abs-in-name"
+            name="studentName"
+            type="text"
+            required
+            placeholder="Contoh: Ahmad Fauzi"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="abs-in-nis" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            NIS
+          </label>
+          <input
+            id="abs-in-nis"
+            name="nis"
+            type="text"
+            required
+            placeholder="202412001"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="abs-in-class" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Kelas
+          </label>
+          <select
+            id="abs-in-class"
+            name="classLabel"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            {classOptions.map((cls) => (
+              <option value={cls}>{cls}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="abs-in-status" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Kehadiran
+          </label>
+          <select
+            id="abs-in-status"
+            name="status"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            <option value="Hadir">Hadir</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Alpha">Alpha</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label for="abs-in-tugas" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Tugas 1
+          </label>
+          <input
+            id="abs-in-tugas"
+            name="tugas1"
+            type="number"
+            min="0"
+            max="100"
+            value="85"
+            required
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] text-center focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="abs-in-kuis" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Kuis Moodle
+          </label>
+          <input
+            id="abs-in-kuis"
+            name="kuisMoodle"
+            type="number"
+            min="0"
+            max="100"
+            value="80"
+            required
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] text-center focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="abs-in-uas" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Nilai UAS
+          </label>
+          <input
+            id="abs-in-uas"
+            name="uas"
+            type="number"
+            min="0"
+            max="100"
+            value="85"
+            required
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] text-center focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button
+          id="abs-add-cancel"
+          type="button"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="pg-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Simpan Data
+        </button>
+      </div>
+    </form>
+  </dialog>
+</PengajarLayout>
+
+<script>
+  import { escapeHtml } from '../../data/adminStore';
+  import {
+    loadTeacherAttendance,
+    saveTeacherAttendance,
+    saveTeacherGrades,
+    type AttendanceStatus,
+    type TeacherAttendanceRecord,
+  } from '../../data/pengajarStore';
+
+  const dateInput = document.getElementById('abs-date-input') as HTMLInputElement | null;
+  if (dateInput && !dateInput.value) {
+    dateInput.value = new Date().toISOString().slice(0, 10);
+  }
+
+  let records: TeacherAttendanceRecord[] = loadTeacherAttendance();
+  let selectedClass = 'Paket C - Kelas XII IPS';
+  let searchQuery = '';
+  let currentPage = 1;
+  const PAGE_SIZE = 6;
+
+  const classSelect = document.getElementById('abs-class-select') as HTMLSelectElement | null;
+  const globalSearchInput = document.getElementById('pg-global-search') as HTMLInputElement | null;
+  const tbody = document.getElementById('abs-table-tbody');
+  const countLabel = document.getElementById('abs-count-label');
+  const prevBtn = document.getElementById('abs-prev-page') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('abs-next-page') as HTMLButtonElement | null;
+  const pageNumbersEl = document.getElementById('abs-page-numbers');
+
+  const statTotalEl = document.getElementById('abs-stat-total');
+  const statPassedEl = document.getElementById('abs-stat-passed');
+  const statRemedialEl = document.getElementById('abs-stat-remedial');
+
+  const addModal = document.getElementById('abs-add-modal') as HTMLDialogElement | null;
+  const openAddBtn = document.getElementById('abs-open-add-btn');
+  const closeAddBtn = document.getElementById('abs-add-close');
+  const cancelAddBtn = document.getElementById('abs-add-cancel');
+  const addForm = document.getElementById('abs-add-form') as HTMLFormElement | null;
+
+  function isPassed(r: TeacherAttendanceRecord): boolean {
+    const avg = (r.tugas1 + r.kuisMoodle + r.uas) / 3;
+    return avg >= 75;
+  }
+
+  function getAttendancePillClass(status: AttendanceStatus): string {
+    if (status === 'Izin') return 'bg-amber-50 text-amber-600 border-amber-200/70';
+    if (status === 'Sakit') return 'bg-sky-50 text-sky-600 border-sky-200/70';
+    if (status === 'Alpha') return 'bg-rose-50 text-rose-600 border-rose-200/70';
+    return 'bg-[#EEF2FF] text-[#4F6AF5] border-indigo-200/70';
+  }
+
+  function syncDashboardGrades() {
+    const syncedAt = new Intl.DateTimeFormat('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
+
+    saveTeacherGrades(
+      records.map((r) => ({
+        id: r.id,
+        studentName: r.studentName,
+        classLabel: r.classLabel,
+        assignmentTitle: 'Evaluasi Tengah Semester (Moodle)',
+        subject: r.classLabel,
+        score: Math.round((r.tugas1 + r.kuisMoodle + r.uas) / 3),
+        syncedAt: `${syncedAt} WIB`,
+      })),
+    );
+  }
+
+  function renderTable() {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = records.filter((item) => {
+      const matchClass = selectedClass === 'ALL' || item.classLabel === selectedClass;
+      const matchSearch =
+        !q ||
+        item.studentName.toLowerCase().includes(q) ||
+        item.nis.toLowerCase().includes(q);
+      return matchClass && matchSearch;
+    });
+
+    const total = filtered.length;
+    const passed = filtered.filter(isPassed).length;
+    const remedial = total - passed;
+    const passedPct = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+    if (statTotalEl) statTotalEl.textContent = String(total);
+    if (statPassedEl) statPassedEl.textContent = `${passed} (${passedPct}%)`;
+    if (statRemedialEl) statRemedialEl.textContent = String(remedial);
+
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    if (countLabel) {
+      if (total === 0) {
+        countLabel.textContent = 'Menampilkan 0 dari 0 warga belajar';
+      } else {
+        const from = startIdx + 1;
+        const to = startIdx + pageRows.length;
+        countLabel.innerHTML = `Menampilkan <strong class="text-[#0F172A]">${from}–${to}</strong> dari <strong class="text-[#0F172A]">${total}</strong> warga belajar`;
+      }
+    }
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    if (pageNumbersEl) {
+      pageNumbersEl.innerHTML = Array.from({ length: totalPages }, (_, i) => {
+        const page = i + 1;
+        const active = page === currentPage;
+        return `<button type="button" data-abs-page="${page}" class="w-7 h-7 rounded-full text-xs font-bold inline-flex items-center justify-center cursor-pointer transition-colors ${
+          active
+            ? 'bg-[#4F6AF5] text-white'
+            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        }">${page}</button>`;
+      }).join('');
+    }
+
+    if (!tbody) return;
+    if (pageRows.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="py-16 px-6 text-center">
+            <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <p class="mt-3 text-sm font-bold text-[#0F172A]">Belum ada data warga belajar di kelas ini</p>
+            <p class="mt-1 text-xs text-slate-400 max-w-md mx-auto">
+              ${
+                records.length === 0
+                  ? 'Klik <strong>+ Tambah Warga Belajar</strong> di atas untuk menguji pencatatan absensi &amp; status ketuntasan nilai.'
+                  : 'Tidak ada warga belajar yang cocok dengan filter kelas atau pencarian saat ini.'
+              }
+            </p>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = pageRows
+      .map((item) => {
+        const passedRow = isPassed(item);
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 px-6">
+              <p class="font-bold text-[#0F172A]">${escapeHtml(item.studentName)}</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">NIS: ${escapeHtml(item.nis)}</p>
+            </td>
+            <td class="py-4 px-4 text-center">
+              <select
+                data-abs-status="${item.id}"
+                aria-label="Kehadiran ${escapeHtml(item.studentName)}"
+                class="h-7 rounded-full border px-3 text-[11px] font-bold cursor-pointer focus:outline-none ${getAttendancePillClass(item.status)}"
+              >
+                <option value="Hadir" ${item.status === 'Hadir' ? 'selected' : ''}>Hadir</option>
+                <option value="Izin" ${item.status === 'Izin' ? 'selected' : ''}>Izin</option>
+                <option value="Sakit" ${item.status === 'Sakit' ? 'selected' : ''}>Sakit</option>
+                <option value="Alpha" ${item.status === 'Alpha' ? 'selected' : ''}>Alpha</option>
+              </select>
+            </td>
+            <td class="py-4 px-4 text-center font-semibold text-[#0F172A] tabular-nums">
+              ${item.tugas1}
+            </td>
+            <td class="py-4 px-4 text-center font-semibold text-[#0F172A] tabular-nums">
+              ${item.kuisMoodle}
+            </td>
+            <td class="py-4 px-4 text-center font-semibold text-[#0F172A] tabular-nums">
+              ${item.uas}
+            </td>
+            <td class="py-4 px-6 text-right">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${
+                passedRow
+                  ? 'bg-[#EEF2FF] text-[#4F6AF5]'
+                  : 'bg-amber-50 text-amber-600'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${passedRow ? 'bg-[#4F6AF5]' : 'bg-amber-500'}"></span>
+                <span>${passedRow ? 'Tuntas' : 'Perlu Remedial'}</span>
+              </span>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  classSelect?.addEventListener('change', () => {
+    selectedClass = classSelect.value;
+    currentPage = 1;
+    renderTable();
+  });
+
+  globalSearchInput?.addEventListener('input', () => {
+    searchQuery = globalSearchInput.value;
+    currentPage = 1;
+    renderTable();
+  });
+
+  prevBtn?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderTable();
+    }
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    currentPage += 1;
+    renderTable();
+  });
+
+  pageNumbersEl?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-abs-page]');
+    if (!btn) return;
+    currentPage = Number(btn.dataset.absPage ?? '1');
+    renderTable();
+  });
+
+  tbody?.addEventListener('change', (event) => {
+    const select = (event.target as HTMLElement | null)?.closest<HTMLSelectElement>('[data-abs-status]');
+    if (!select) return;
+    const id = select.dataset.absStatus;
+    const nextStatus = select.value as AttendanceStatus;
+    records = records.map((r) => (r.id === id ? { ...r, status: nextStatus } : r));
+    saveTeacherAttendance(records);
+    renderTable();
+  });
+
+  openAddBtn?.addEventListener('click', () => {
+    addForm?.reset();
+    addModal?.showModal();
+  });
+  closeAddBtn?.addEventListener('click', () => addModal?.close());
+  cancelAddBtn?.addEventListener('click', () => addModal?.close());
+
+  addForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(addForm);
+    const studentName = String(fd.get('studentName') || '').trim();
+    const nis = String(fd.get('nis') || '').trim();
+    const classLabel = String(fd.get('classLabel') || 'Paket C - Kelas XII IPS');
+    const status = (String(fd.get('status') || 'Hadir') as AttendanceStatus);
+    const tugas1 = Math.max(0, Math.min(100, Number(fd.get('tugas1') || 0)));
+    const kuisMoodle = Math.max(0, Math.min(100, Number(fd.get('kuisMoodle') || 0)));
+    const uas = Math.max(0, Math.min(100, Number(fd.get('uas') || 0)));
+    if (!studentName || !nis) return;
+
+    records.unshift({
+      id: `abs-${Date.now()}`,
+      studentName,
+      nis,
+      classLabel,
+      status,
+      dateIso: dateInput?.value || new Date().toISOString().slice(0, 10),
+      tugas1,
+      kuisMoodle,
+      uas,
+    });
+    saveTeacherAttendance(records);
+    syncDashboardGrades();
+
+    if (selectedClass !== 'ALL' && selectedClass !== classLabel && classSelect) {
+      selectedClass = classLabel;
+      classSelect.value = classLabel;
+    }
+    currentPage = 1;
+    addModal?.close();
+    renderTable();
+  });
+
+  renderTable();
+</script>

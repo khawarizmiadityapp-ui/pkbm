@@ -17,7 +17,7 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
           Kelola Agenda
         </h2>
         <p class="mt-0.5 text-xs text-slate-500">
-          Atur jadwal ujian, pelatihan keterampilan, dan kegiatan warga belajar PKBM.
+          Atur jadwal ujian, pelatihan keterampilan, dan kegiatan warga belajar PKBM Kampus Desa.
         </p>
       </div>
       <button
@@ -63,7 +63,7 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
           <div>
             <h3 class="text-[15px] font-bold text-[#0F172A]">Editor Agenda</h3>
             <p class="mt-0.5 text-[11px] text-slate-400">
-              Buat atau perbarui detail agenda PKBM
+              Buat atau perbarui detail agenda PKBM Kampus Desa
             </p>
           </div>
           <span
@@ -449,7 +449,7 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
 
     const status = ((agInputStatus?.value || 'Terjadwal') as AgendaStatusType);
     const time = agInputTime?.value.trim() || '08.00 - 15.00 WIB';
-    const location = agInputLocation?.value.trim() || 'PKBM';
+    const location = agInputLocation?.value.trim() || 'PKBM Kampus Desa';
     const description = agInputDesc?.value.trim() || '';
     const { monthShort, dayNum } = parseDateParts(dateIso);
     const editId = agInputId?.value.trim() ?? '';

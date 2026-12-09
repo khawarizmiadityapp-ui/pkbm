@@ -60,6 +60,8 @@ export interface GalleryMediaItem {
   dateLabel: string;
   description: string;
   imageUrl: string;
+  photoCount?: number;
+  videoUrl?: string;
 }
 
 export type AgendaStatusType = 'Terjadwal' | 'Pendaftaran' | 'Selesai';
