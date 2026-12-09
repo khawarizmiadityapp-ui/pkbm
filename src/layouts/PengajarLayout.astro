@@ -291,6 +291,46 @@ const navItems: Array<{
       </main>
     </div>
   </div>
+
+  <!-- Logout Confirmation Modal -->
+  <dialog
+    id="pg-logout-modal"
+    aria-labelledby="pg-logout-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </div>
+      <h3 id="pg-logout-modal-title" class="mt-4 text-base font-extrabold text-[#0F172A]">
+        Keluar dari Panel Pengajar?
+      </h3>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+        Sesi login Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses Portal Pengajar.
+      </p>
+
+      <div class="mt-6 flex items-center justify-center gap-2.5">
+        <button
+          id="pg-logout-cancel"
+          type="button"
+          class="flex-1 px-4 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          id="pg-logout-confirm"
+          type="button"
+          class="flex-1 px-4 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer"
+        >
+          Ya, Keluar
+        </button>
+      </div>
+    </div>
+  </dialog>
 </MainLayout>
 
 <style is:global>
@@ -512,7 +552,20 @@ const navItems: Array<{
     }
   });
 
+  const logoutModal = document.getElementById('pg-logout-modal') as HTMLDialogElement | null;
+  const logoutCancelBtn = document.getElementById('pg-logout-cancel');
+  const logoutConfirmBtn = document.getElementById('pg-logout-confirm');
+
   logoutBtn?.addEventListener('click', () => {
+    setProfileMenuOpen(false);
+    logoutModal?.showModal();
+  });
+
+  logoutCancelBtn?.addEventListener('click', () => {
+    logoutModal?.close();
+  });
+
+  logoutConfirmBtn?.addEventListener('click', () => {
     localStorage.removeItem(TEACHER_SESSION_KEY);
     sessionStorage.removeItem(TEACHER_SESSION_KEY);
     window.location.href = '/login?logout=1';
