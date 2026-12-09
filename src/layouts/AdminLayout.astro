@@ -45,6 +45,15 @@ const navItems: Array<{
 ---
 
 <MainLayout title={title} description={description} hideChrome={true}>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </Fragment>
+
   <!-- Instant Auth Guard Script -->
   <script is:inline define:vars={{ sessionKey: ADMIN_SESSION_KEY }}>
     (function () {
@@ -292,6 +301,17 @@ const navItems: Array<{
 </MainLayout>
 
 <style is:global>
+  html,
+  body,
+  .admin-shell,
+  .admin-shell button,
+  .admin-shell input,
+  .admin-shell select,
+  .admin-shell textarea,
+  dialog {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
   .admin-shell {
     display: flex;
     width: 100%;
