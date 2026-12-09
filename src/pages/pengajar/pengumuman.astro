@@ -1,0 +1,693 @@
+---
+import PengajarLayout from '../../layouts/PengajarLayout.astro';
+
+const classOptions = [
+  'Paket C - Kelas XII IPS',
+  'Paket C - Kelas XI IPS',
+  'Semua Kelas Paket C',
+  'Paket C - Kelas XII IPA & IPS',
+];
+
+const categoryOptions = ['Materi Tambahan', 'Jadwal Tatap Muka', 'Bahan Ujian', 'Tugas'];
+const subjectOptions = ['Bahasa Indonesia', 'IPS', 'Matematika', 'Umum'];
+---
+
+<PengajarLayout
+  activeNav="pengumuman"
+  pageTitle="Portal Pengajar"
+  title="PKBM Kampus Desa - Pengumuman Kelas"
+  searchPlaceholder="Cari pengumuman, kelas, atau materi..."
+>
+  <section class="space-y-5">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+          Pengumuman Kelas
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Kelola dan terbitkan informasi penting untuk warga belajar di kelas yang Anda ampu
+        </p>
+      </div>
+
+      <button
+        id="ann-open-add-btn"
+        type="button"
+        class="pg-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer shadow-xs"
+      >
+        + Buat Pengumuman
+      </button>
+    </div>
+
+    <!-- 3 KPI Cards -->
+    <div class="pg-kpi-grid">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Pengumuman</p>
+          <p id="ann-kpi-total" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">
+            0
+          </p>
+          <p class="mt-3 text-[11px] text-slate-400">Terbit bulan ini</p>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m3 11 18-5v12L3 14v-3z" />
+            <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Pengumuman Aktif</p>
+          <p id="ann-kpi-active" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">
+            0
+          </p>
+          <p class="mt-3 text-[11px] text-slate-400">Ditampilkan di papan kelas</p>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 17v5" />
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Rata-rata Dibaca</p>
+          <p id="ann-kpi-read-pct" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tabular-nums leading-none">
+            0%
+          </p>
+          <p id="ann-kpi-read-sub" class="mt-3 text-[11px] text-slate-400">0/0 warga belajar</p>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Filter Bar Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:px-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-end gap-2.5">
+      <select
+        id="ann-class-filter"
+        aria-label="Filter kelas"
+        class="h-9 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-600 focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+      >
+        <option value="ALL">Semua Kelas (Paket C)</option>
+        {classOptions.map((cls) => (
+          <option value={cls}>{cls}</option>
+        ))}
+      </select>
+
+      <select
+        id="ann-category-filter"
+        aria-label="Filter kategori"
+        class="h-9 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-600 focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+      >
+        <option value="ALL">Semua Kategori</option>
+        {categoryOptions.map((cat) => (
+          <option value={cat}>{cat}</option>
+        ))}
+      </select>
+    </div>
+
+    <!-- Announcement Cards List -->
+    <div id="ann-list" class="space-y-4"></div>
+  </section>
+
+  <!-- Modal: Buat / Edit Pengumuman -->
+  <dialog
+    id="ann-modal"
+    aria-labelledby="ann-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-3">
+      <div>
+        <h3 id="ann-modal-title" class="text-base font-extrabold text-[#0F172A]">
+          Buat Pengumuman Kelas
+        </h3>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Kirim informasi penting ke papan pengumuman warga belajar
+        </p>
+      </div>
+      <button
+        id="ann-modal-close"
+        type="button"
+        aria-label="Tutup modal pengumuman"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="ann-form" class="p-6 space-y-4">
+      <input id="ann-in-id" type="hidden" name="id" value="" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="ann-in-class" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Target Kelas / Paket
+          </label>
+          <select
+            id="ann-in-class"
+            name="classLabel"
+            class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            {classOptions.map((cls) => (
+              <option value={cls}>{cls}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="ann-in-category" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Kategori / Label
+          </label>
+          <select
+            id="ann-in-category"
+            name="category"
+            class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          >
+            {categoryOptions.map((cat) => (
+              <option value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="ann-in-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Judul Pengumuman
+        </label>
+        <input
+          id="ann-in-title"
+          name="title"
+          type="text"
+          required
+          placeholder="Materi dan latihan Esai Teks Argumentasi Pekan ke-4"
+          class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <!-- Isi Pengumuman + Rich Formatting Toolbar -->
+      <div>
+        <label for="ann-in-body" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Isi Pengumuman
+        </label>
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:border-[#4F6AF5] transition-colors">
+          <div class="bg-[#F8FAFC] border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 text-slate-600 text-xs">
+            <button
+              type="button"
+              data-ann-format="bold"
+              title="Tebal"
+              class="w-7 h-7 rounded-lg hover:bg-slate-200/70 inline-flex items-center justify-center font-bold cursor-pointer"
+            >
+              B
+            </button>
+            <button
+              type="button"
+              data-ann-format="italic"
+              title="Miring"
+              class="w-7 h-7 rounded-lg hover:bg-slate-200/70 inline-flex items-center justify-center italic font-serif cursor-pointer"
+            >
+              I
+            </button>
+            <button
+              type="button"
+              data-ann-format="list"
+              title="Daftar Poin"
+              class="w-7 h-7 rounded-lg hover:bg-slate-200/70 inline-flex items-center justify-center cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-ann-format="link"
+              title="Sisipkan Tautan"
+              class="w-7 h-7 rounded-lg hover:bg-slate-200/70 inline-flex items-center justify-center cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </button>
+          </div>
+
+          <textarea
+            id="ann-in-body"
+            name="body"
+            rows="4"
+            required
+            placeholder='Warga belajar diharapkan mempelajari draf esai bertema "Peran Pemuda dalam Pembangunan Desa" melalui portal Moodle.'
+            class="w-full p-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none resize-y leading-relaxed"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Lampiran File atau Tautan Moodle (Opsional) -->
+      <div>
+        <span class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Lampiran File atau Tautan Moodle (Opsional)
+        </span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label
+            id="ann-file-dropzone"
+            for="ann-in-file"
+            class="h-11 rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] hover:border-[#4F6AF5] hover:bg-[#EEF2FF]/30 px-3 flex items-center justify-center gap-2 text-xs font-medium text-slate-600 cursor-pointer transition-colors"
+          >
+            <input
+              id="ann-in-file"
+              type="file"
+              accept=".pdf,.doc,.docx,.ppt,.pptx"
+              class="sr-only"
+            />
+            <svg class="w-4 h-4 text-[#4F6AF5] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="M12 18v-6" />
+              <path d="m9 15 3-3 3 3" />
+            </svg>
+            <span id="ann-file-label" class="truncate">Klik atau seret file PDF/Dokumen</span>
+          </label>
+
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </span>
+            <input
+              id="ann-in-moodle-url"
+              name="moodleUrl"
+              type="url"
+              placeholder="Tautan Moodle"
+              aria-label="Tautan Moodle"
+              class="w-full h-11 rounded-xl border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button
+          id="ann-modal-cancel"
+          type="button"
+          class="px-5 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          id="ann-submit-btn"
+          type="submit"
+          class="pg-btn-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Terbitkan Pengumuman
+        </button>
+      </div>
+    </form>
+  </dialog>
+</PengajarLayout>
+
+<script>
+  import { escapeHtml } from '../../data/adminStore';
+  import {
+    loadTeacherAnnouncements,
+    loadTeacherAttendance,
+    saveTeacherAnnouncements,
+    type TeacherAnnouncement,
+  } from '../../data/pengajarStore';
+
+  let announcements: TeacherAnnouncement[] = loadTeacherAnnouncements();
+  let filterClass = 'ALL';
+  let filterCategory = 'ALL';
+  let searchQuery = '';
+
+  const kpiTotalEl = document.getElementById('ann-kpi-total');
+  const kpiActiveEl = document.getElementById('ann-kpi-active');
+  const kpiReadPctEl = document.getElementById('ann-kpi-read-pct');
+  const kpiReadSubEl = document.getElementById('ann-kpi-read-sub');
+
+  const classSelect = document.getElementById('ann-class-filter') as HTMLSelectElement | null;
+  const categorySelect = document.getElementById('ann-category-filter') as HTMLSelectElement | null;
+  const globalSearchInput = document.getElementById('pg-global-search') as HTMLInputElement | null;
+  const listEl = document.getElementById('ann-list');
+
+  const modal = document.getElementById('ann-modal') as HTMLDialogElement | null;
+  const modalTitleEl = document.getElementById('ann-modal-title');
+  const openAddBtn = document.getElementById('ann-open-add-btn');
+  const closeBtn = document.getElementById('ann-modal-close');
+  const cancelBtn = document.getElementById('ann-modal-cancel');
+  const form = document.getElementById('ann-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('ann-submit-btn');
+
+  const idInput = document.getElementById('ann-in-id') as HTMLInputElement | null;
+  const titleInput = document.getElementById('ann-in-title') as HTMLInputElement | null;
+  const catInput = document.getElementById('ann-in-category') as HTMLSelectElement | null;
+  const classInput = document.getElementById('ann-in-class') as HTMLSelectElement | null;
+  const fileInput = document.getElementById('ann-in-file') as HTMLInputElement | null;
+  const fileDropzone = document.getElementById('ann-file-dropzone');
+  const fileLabelEl = document.getElementById('ann-file-label');
+  const moodleUrlInput = document.getElementById('ann-in-moodle-url') as HTMLInputElement | null;
+  const bodyInput = document.getElementById('ann-in-body') as HTMLTextAreaElement | null;
+  const formatBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ann-format]'));
+
+  let pendingFileName = '';
+
+  function getBadgeClass(subject: string, category?: string): string {
+    if (subject === 'Umum' || category === 'Jadwal Tatap Muka') {
+      return 'bg-amber-50 text-amber-700';
+    }
+    if (category === 'Bahan Ujian') {
+      return 'bg-slate-100 text-slate-600';
+    }
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function openCreateModal() {
+    form?.reset();
+    pendingFileName = '';
+    if (fileLabelEl) fileLabelEl.textContent = 'Klik atau seret file PDF/Dokumen';
+    if (idInput) idInput.value = '';
+    if (modalTitleEl) modalTitleEl.textContent = 'Buat Pengumuman Kelas';
+    if (submitBtn) submitBtn.textContent = 'Terbitkan Pengumuman';
+    modal?.showModal();
+  }
+
+  function renderAnnouncements() {
+    const total = announcements.length;
+    if (kpiTotalEl) kpiTotalEl.textContent = String(total);
+    if (kpiActiveEl) kpiActiveEl.textContent = String(total);
+
+    if (total === 0) {
+      if (kpiReadPctEl) kpiReadPctEl.textContent = '0%';
+      if (kpiReadSubEl) kpiReadSubEl.textContent = '0/0 warga belajar';
+    } else {
+      const sumRead = announcements.reduce((s, a) => s + (a.readCount ?? 0), 0);
+      const sumTotal = announcements.reduce((s, a) => s + (a.totalStudents ?? 30), 0);
+      const avgRead = Math.round(sumRead / total);
+      const avgTotal = Math.round(sumTotal / total);
+      const pct = sumTotal > 0 ? Math.round((sumRead / sumTotal) * 100) : 0;
+      if (kpiReadPctEl) kpiReadPctEl.textContent = `${pct}%`;
+      if (kpiReadSubEl) kpiReadSubEl.textContent = `${avgRead}/${avgTotal} warga belajar`;
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = announcements.filter((item) => {
+      const matchClass = filterClass === 'ALL' || (item.classLabel || '') === filterClass;
+      const matchCat = filterCategory === 'ALL' || (item.category || '') === filterCategory;
+      const matchQuery =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.body.toLowerCase().includes(q) ||
+        item.subject.toLowerCase().includes(q) ||
+        (item.classLabel || '').toLowerCase().includes(q);
+      return matchClass && matchCat && matchQuery;
+    });
+
+    if (!listEl) return;
+    if (filtered.length === 0) {
+      listEl.innerHTML = `
+        <div class="bg-white rounded-2xl border border-dashed border-slate-200 px-6 py-14 text-center">
+          <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="m3 11 18-5v12L3 14v-3z" />
+              <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+            </svg>
+          </div>
+          <p class="mt-3 text-sm font-bold text-[#0F172A]">Belum ada pengumuman kelas</p>
+          <p class="mt-1 text-xs text-slate-400 max-w-md mx-auto">
+            ${
+              announcements.length === 0
+                ? 'Klik tombol <strong>+ Buat Pengumuman</strong> di pojok kanan atas untuk menerbitkan informasi baru ke papan kelas.'
+                : 'Tidak ada pengumuman yang cocok dengan filter atau pencarian saat ini.'
+            }
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((item) => {
+        const cat = item.category || 'Materi Tambahan';
+        const cls = item.classLabel || 'Semua Kelas Paket C';
+        const readCount = item.readCount ?? 0;
+        const totalStudents = item.totalStudents ?? 30;
+        const badgeText = `${item.subject} • ${cat}`;
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold ${getBadgeClass(item.subject, cat)}">
+                ${escapeHtml(badgeText)}
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>${escapeHtml(item.timeLabel)}</span>
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-sm sm:text-[15px] font-bold text-[#0F172A] leading-snug">
+              ${escapeHtml(item.title)}
+            </h3>
+
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+              ${escapeHtml(item.body)}
+            </p>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                  <span>${escapeHtml(cls)}</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <span>Dibaca ${readCount}/${totalStudents} siswa</span>
+                </span>
+
+                ${
+                  item.attachmentLabel
+                    ? `<a href="${escapeHtml(item.attachmentUrl || '#')}" class="inline-flex items-center gap-1.5 font-semibold text-[#4F6AF5] hover:underline">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                        <span>${escapeHtml(item.attachmentLabel)}</span>
+                      </a>`
+                    : ''
+                }
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-ann-edit="${item.id}"
+                  class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  </svg>
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  data-ann-delete="${item.id}"
+                  class="px-3.5 py-1.5 rounded-xl border border-rose-100 bg-rose-50 hover:bg-rose-100/80 text-xs font-semibold text-rose-600 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+                  </svg>
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  renderAnnouncements();
+
+  classSelect?.addEventListener('change', () => {
+    filterClass = classSelect.value;
+    renderAnnouncements();
+  });
+
+  categorySelect?.addEventListener('change', () => {
+    filterCategory = categorySelect.value;
+    renderAnnouncements();
+  });
+
+  globalSearchInput?.addEventListener('input', () => {
+    searchQuery = globalSearchInput.value;
+    renderAnnouncements();
+  });
+
+  openAddBtn?.addEventListener('click', openCreateModal);
+  closeBtn?.addEventListener('click', () => modal?.close());
+  cancelBtn?.addEventListener('click', () => modal?.close());
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (file) {
+      pendingFileName = file.name;
+      if (fileLabelEl) fileLabelEl.textContent = file.name;
+    }
+  });
+
+  fileDropzone?.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    fileDropzone.classList.add('border-[#4F6AF5]', 'bg-[#EEF2FF]/40');
+  });
+  fileDropzone?.addEventListener('dragleave', () => {
+    fileDropzone.classList.remove('border-[#4F6AF5]', 'bg-[#EEF2FF]/40');
+  });
+  fileDropzone?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    fileDropzone.classList.remove('border-[#4F6AF5]', 'bg-[#EEF2FF]/40');
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      pendingFileName = file.name;
+      if (fileLabelEl) fileLabelEl.textContent = file.name;
+    }
+  });
+
+  formatBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!bodyInput) return;
+      const fmt = btn.dataset.annFormat;
+      const start = bodyInput.selectionStart;
+      const end = bodyInput.selectionEnd;
+      const current = bodyInput.value;
+      const selected = current.slice(start, end) || 'teks';
+      let inserted = selected;
+      if (fmt === 'bold') inserted = `**${selected}**`;
+      else if (fmt === 'italic') inserted = `*${selected}*`;
+      else if (fmt === 'list') inserted = `\n- ${selected}`;
+      else if (fmt === 'link') inserted = `[${selected}](https://)`;
+      bodyInput.value = current.slice(0, start) + inserted + current.slice(end);
+      bodyInput.focus();
+      bodyInput.setSelectionRange(start, start + inserted.length);
+    });
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const editId = idInput?.value.trim() ?? '';
+    const title = titleInput?.value.trim() ?? '';
+    const body = bodyInput?.value.trim() ?? '';
+    if (!title || !body) return;
+
+    const category = catInput?.value || 'Materi Tambahan';
+    const classLabel = classInput?.value || 'Paket C - Kelas XII IPS';
+    const subject = category === 'Jadwal Tatap Muka' ? 'Umum' : 'Bahasa Indonesia';
+    const moodleUrl = moodleUrlInput?.value.trim() || undefined;
+    const attachmentLabel = pendingFileName || (moodleUrl ? 'Buka di Moodle' : undefined);
+    const attachmentUrl = moodleUrl;
+    const nowTime = new Intl.DateTimeFormat('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
+
+    if (editId) {
+      announcements = announcements.map((a) =>
+        a.id === editId
+          ? {
+              ...a,
+              title,
+              body,
+              subject,
+              category,
+              classLabel,
+              attachmentLabel: attachmentLabel ?? a.attachmentLabel,
+              attachmentUrl: attachmentUrl ?? a.attachmentUrl,
+              timeLabel: `Diperbarui hari ini, ${nowTime} WIB`,
+            }
+          : a,
+      );
+    } else {
+      const enrolled = loadTeacherAttendance().length || 30;
+      announcements.unshift({
+        id: `ann-${Date.now()}`,
+        subject,
+        category,
+        classLabel,
+        title,
+        body,
+        timeLabel: `Hari ini, ${nowTime} WIB`,
+        readCount: 0,
+        totalStudents: enrolled,
+        attachmentLabel,
+        attachmentUrl,
+      });
+    }
+
+    saveTeacherAnnouncements(announcements);
+    modal?.close();
+    renderAnnouncements();
+  });
+
+  listEl?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const editBtn = target?.closest<HTMLButtonElement>('[data-ann-edit]');
+    if (editBtn) {
+      const item = announcements.find((a) => a.id === editBtn.dataset.annEdit);
+      if (!item) return;
+      if (idInput) idInput.value = item.id;
+      if (titleInput) titleInput.value = item.title;
+      if (catInput) catInput.value = item.category || 'Materi Tambahan';
+      if (classInput) classInput.value = item.classLabel || 'Paket C - Kelas XII IPS';
+      pendingFileName = item.attachmentUrl ? '' : (item.attachmentLabel || '');
+      if (fileLabelEl) {
+        fileLabelEl.textContent = pendingFileName || 'Klik atau seret file PDF/Dokumen';
+      }
+      if (moodleUrlInput) moodleUrlInput.value = item.attachmentUrl || '';
+      if (bodyInput) bodyInput.value = item.body;
+      if (modalTitleEl) modalTitleEl.textContent = 'Edit Pengumuman Kelas';
+      if (submitBtn) submitBtn.textContent = 'Simpan Perubahan';
+      modal?.showModal();
+      return;
+    }
+
+    const delBtn = target?.closest<HTMLButtonElement>('[data-ann-delete]');
+    if (delBtn) {
+      const id = delBtn.dataset.annDelete;
+      announcements = announcements.filter((a) => a.id !== id);
+      saveTeacherAnnouncements(announcements);
+      renderAnnouncements();
+    }
+  });
+
+  if (new URLSearchParams(window.location.search).get('add') === '1') {
+    openCreateModal();
+  }
+</script>

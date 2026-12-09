@@ -15,7 +15,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           Kotak Masuk Komentar
         </h2>
         <p class="mt-0.5 text-xs text-slate-500">
-          Kelola dan balas pertanyaan atau tanggapan dari warga belajar PKBM.
+          Kelola dan balas pertanyaan atau tanggapan dari warga belajar PKBM Kampus Desa.
         </p>
       </div>
 
@@ -163,7 +163,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             id="kom-in-source"
             name="sourceLabel"
             type="text"
-            placeholder="Halaman Kontak PKBM"
+            placeholder="Halaman Kontak PKBM Kampus Desa"
             class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
           />
         </div>
@@ -644,11 +644,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       id: `kom-${Date.now()}`,
       senderName,
       initials: getInitials(senderName),
-      senderRole: String(fd.get('senderRole') || '').trim() || 'Warga Belajar PKBM',
+      senderRole: String(fd.get('senderRole') || '').trim() || 'Warga Belajar PKBM Kampus Desa',
       email: String(fd.get('email') || '').trim() || '-',
       phone: String(fd.get('phone') || '').trim() || '-',
       subject: String(fd.get('subject') || '').trim() || 'Pertanyaan Umum',
-      sourceLabel: String(fd.get('sourceLabel') || '').trim() || 'Halaman Kontak PKBM',
+      sourceLabel: String(fd.get('sourceLabel') || '').trim() || 'Halaman Kontak PKBM Kampus Desa',
       sourceUrl: '/kontak',
       message,
       timeLabel: 'Baru saja',

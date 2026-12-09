@@ -5,7 +5,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 <AdminLayout
   activeNav="pendaftaran"
   pageTitle="Detail Pendaftaran Siswa"
-  title="Detail Pendaftaran Siswa | Panel Admin PKBM"
+  title="PKBM Kampus Desa - Detail Pendaftaran Siswa"
   searchPlaceholder="Cari nama siswa atau kode registrasi..."
 >
   <section id="reg-detail-root" class="space-y-5">
@@ -462,7 +462,14 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 
     emptyStateEl?.classList.add('hidden');
     mainGridEl?.classList.remove('hidden');
-    actionBarEl?.classList.remove('hidden');
+
+    const isVerified = currentStudent.status === 'Terverifikasi';
+    actionBarEl?.classList.toggle('hidden', isVerified);
+    if (verifierNoteInput) {
+      verifierNoteInput.readOnly = isVerified;
+      verifierNoteInput.classList.toggle('bg-slate-50', isVerified);
+      verifierNoteInput.classList.toggle('text-slate-500', isVerified);
+    }
 
     if (regCodeEl) regCodeEl.textContent = `#${currentStudent.regCode}`;
     if (statusBadgeEl) {

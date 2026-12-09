@@ -5,10 +5,12 @@ export interface AdminAccount {
   password: string;
   name: string;
   role: string;
+  subtitle?: string;
   initials: string;
 }
 
 export const ADMIN_SESSION_KEY = 'pkbm_admin_session';
+export const TEACHER_SESSION_KEY = 'pkbm_teacher_session';
 
 export const DUMMY_ADMIN_ACCOUNT: AdminAccount = {
   id: 'admin-1',
@@ -18,4 +20,15 @@ export const DUMMY_ADMIN_ACCOUNT: AdminAccount = {
   name: 'Admin PKBM',
   role: 'Koordinator Utama',
   initials: 'AP',
+};
+
+export const DUMMY_TEACHER_ACCOUNT: AdminAccount = {
+  id: 'teacher-1',
+  username: 'pengajar',
+  email: 'pengajar@pkbmkampusdesa.id',
+  password: 'pengajar123',
+  name: 'Ratna Dewi',
+  role: 'Tutor Paket C',
+  subtitle: 'Tutor Paket C - Bahasa Indonesia & IPS',
+  initials: 'RD',
 };

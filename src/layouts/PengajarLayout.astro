@@ -1,0 +1,435 @@
+---
+import MainLayout from './MainLayout.astro';
+import { DUMMY_TEACHER_ACCOUNT, TEACHER_SESSION_KEY } from '../data/adminAuth';
+
+export type PengajarNavId = 'dashboard' | 'absensi' | 'nilai' | 'pengumuman';
+
+interface Props {
+  activeNav: PengajarNavId;
+  pageTitle?: string;
+  title?: string;
+  description?: string;
+  searchPlaceholder?: string;
+}
+
+const {
+  activeNav,
+  pageTitle = 'Portal Pengajar',
+  title = `PKBM Kampus Desa - ${pageTitle}`,
+  description = 'Portal Pengajar PKBM Kampus Desa untuk absensi kelas, rekap nilai Moodle, dan pengumuman kelas.',
+  searchPlaceholder = 'Cari siswa, nilai, atau pengumuman...',
+} = Astro.props;
+
+const navItems: Array<{
+  id: PengajarNavId;
+  label: string;
+  href: string;
+  icon: string;
+}> = [
+  { id: 'dashboard', label: 'Dashboard', href: '/pengajar', icon: 'dashboard' },
+  { id: 'absensi', label: 'Absensi Kelas', href: '/pengajar/absensi', icon: 'absensi' },
+  { id: 'nilai', label: 'Rekap Nilai (Moodle)', href: '/pengajar/nilai', icon: 'nilai' },
+  { id: 'pengumuman', label: 'Pengumuman Kelas', href: '/pengajar/pengumuman', icon: 'pengumuman' },
+];
+---
+
+<MainLayout title={title} description={description} hideChrome={true}>
+  <!-- Instant Auth Guard Script -->
+  <script is:inline define:vars={{ sessionKey: TEACHER_SESSION_KEY }}>
+    (function () {
+      var raw = window.localStorage.getItem(sessionKey) || window.sessionStorage.getItem(sessionKey);
+      if (!raw) {
+        window.location.replace('/login?auth=required');
+      }
+    })();
+  </script>
+
+  <div id="pengajar-shell" class="pg-shell min-h-screen bg-[#F7F9FC] text-[#0F172A]">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="pg-sidebar-backdrop" class="pg-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside
+      id="pg-sidebar"
+      aria-label="Navigasi Panel Pengajar"
+      class="pg-sidebar bg-white border-r border-slate-200/80"
+    >
+      <div class="flex flex-col flex-1 min-h-0">
+        <!-- Brand Header -->
+        <div class="px-5 h-[72px] flex items-center justify-between gap-3 shrink-0">
+          <a href="/" class="flex items-center gap-3 group min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path>
+                <path d="M22 10v6"></path>
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+              </svg>
+            </div>
+            <div class="leading-tight min-w-0">
+              <span class="block text-[13.5px] font-extrabold text-[#4F6AF5] tracking-tight truncate">
+                PKBM Kampus Desa
+              </span>
+              <span class="block text-[11px] font-medium text-slate-400 truncate">
+                Panel Pengajar
+              </span>
+            </div>
+          </a>
+
+          <button
+            id="pg-sidebar-close"
+            type="button"
+            aria-label="Tutup menu pengajar"
+            class="pg-mobile-only w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="px-3.5 py-2 space-y-1 overflow-y-auto flex-1">
+          {navItems.map((item) => {
+            const isActive = item.id === activeNav;
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors text-left',
+                  isActive
+                    ? 'pg-nav-active'
+                    : 'text-slate-500 hover:bg-slate-50 hover:text-[#0F172A]',
+                ]}
+              >
+                {item.icon === 'dashboard' && (
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                )}
+                {item.icon === 'absensi' && (
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                )}
+                {item.icon === 'nilai' && (
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="21" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                  </svg>
+                )}
+                {item.icon === 'pengumuman' && (
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m3 11 18-5v12L3 14v-3z" />
+                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                  </svg>
+                )}
+                <span class="leading-snug truncate">{item.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+
+      <!-- Bottom Academic Period & Logout -->
+      <div class="p-4 border-t border-slate-100 space-y-2.5 shrink-0">
+        <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-3">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#4F6AF5]">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>Periode Aktif</span>
+          </div>
+          <p class="mt-1 text-[11px] font-bold text-[#0F172A] leading-snug">
+            Tahun Ajaran 2025/2026 &bull; Semester Genap
+          </p>
+        </div>
+
+        <button
+          id="pg-logout-btn"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-slate-500 font-semibold text-xs py-2 px-3 transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="pg-main">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 h-[72px] bg-white border-b border-slate-200/80 px-5 sm:px-7 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            id="pg-sidebar-open"
+            type="button"
+            aria-label="Buka menu navigasi pengajar"
+            class="pg-mobile-only w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 items-center justify-center shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+
+          <h1 class="text-base sm:text-[18px] font-bold text-[#0F172A] tracking-tight truncate">
+            {pageTitle}
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-4 shrink-0">
+          <!-- Top Search Box -->
+          <div class="pg-search-wrap relative">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              id="pg-global-search"
+              type="search"
+              placeholder={searchPlaceholder}
+              aria-label="Cari di portal pengajar"
+              class="w-full h-10 rounded-full border border-slate-200/80 bg-[#F1F5F9]/80 focus:bg-white pl-9 pr-4 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-colors"
+            />
+          </div>
+
+          <!-- Teacher Profile Badge -->
+          <div class="flex items-center gap-2.5 pl-1 pr-1 py-1">
+            <span
+              id="pg-profile-initials"
+              class="pg-avatar-primary w-9 h-9 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0"
+            >
+              {DUMMY_TEACHER_ACCOUNT.initials}
+            </span>
+            <span class="pg-profile-meta leading-tight">
+              <span id="pg-profile-name" class="block text-xs font-bold text-[#0F172A]">
+                {DUMMY_TEACHER_ACCOUNT.name}
+              </span>
+              <span id="pg-profile-role" class="block text-[11px] text-slate-400">
+                {DUMMY_TEACHER_ACCOUNT.role}
+              </span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 p-5 sm:p-7 max-w-[1400px] w-full mx-auto">
+        <slot />
+      </main>
+    </div>
+  </div>
+</MainLayout>
+
+<style is:global>
+  .pg-shell {
+    display: flex;
+    width: 100%;
+  }
+
+  .pg-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: 244px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .pg-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .pg-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .pg-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .pg-main {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pg-mobile-only {
+    display: inline-flex;
+  }
+
+  .pg-search-wrap {
+    display: none;
+    width: 250px;
+  }
+
+  .pg-profile-meta {
+    display: none;
+  }
+
+  .pg-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .pg-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 640px) {
+    .pg-profile-meta {
+      display: block;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .pg-search-wrap {
+      display: block;
+    }
+
+    .pg-kpi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .pg-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      transform: none;
+    }
+
+    .pg-backdrop {
+      display: none;
+    }
+
+    .pg-mobile-only {
+      display: none;
+    }
+
+    .pg-search-wrap {
+      width: 280px;
+    }
+
+    .pg-dashboard-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+  }
+
+  .pg-btn-primary {
+    background-color: #4f6af5 !important;
+    color: #ffffff !important;
+  }
+
+  .pg-btn-primary:hover {
+    background-color: #3f59e0 !important;
+  }
+
+  .pg-nav-active {
+    background-color: #eef2ff !important;
+    color: #4f6af5 !important;
+  }
+
+  .pg-avatar-primary {
+    background-color: #4f6af5;
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  import { DUMMY_TEACHER_ACCOUNT, TEACHER_SESSION_KEY } from '../data/adminAuth';
+
+  const sidebar = document.getElementById('pg-sidebar');
+  const backdrop = document.getElementById('pg-sidebar-backdrop');
+  const openSidebarBtn = document.getElementById('pg-sidebar-open');
+  const closeSidebarBtn = document.getElementById('pg-sidebar-close');
+  const logoutBtn = document.getElementById('pg-logout-btn');
+
+  const profileInitials = document.getElementById('pg-profile-initials');
+  const profileName = document.getElementById('pg-profile-name');
+  const profileRole = document.getElementById('pg-profile-role');
+
+  const rawSession =
+    localStorage.getItem(TEACHER_SESSION_KEY) ?? sessionStorage.getItem(TEACHER_SESSION_KEY);
+  if (rawSession) {
+    try {
+      const session = JSON.parse(rawSession);
+      if (profileInitials && session.initials) profileInitials.textContent = session.initials;
+      if (profileName && session.name) profileName.textContent = session.name;
+      if (profileRole && session.role) profileRole.textContent = session.role;
+    } catch {
+      localStorage.removeItem(TEACHER_SESSION_KEY);
+      sessionStorage.removeItem(TEACHER_SESSION_KEY);
+      window.location.replace('/login?auth=required');
+    }
+  } else if (DUMMY_TEACHER_ACCOUNT) {
+    window.location.replace('/login?auth=required');
+  }
+
+  function setSidebarOpen(open: boolean) {
+    sidebar?.classList.toggle('is-open', open);
+    backdrop?.classList.toggle('is-open', open);
+  }
+
+  openSidebarBtn?.addEventListener('click', () => setSidebarOpen(true));
+  closeSidebarBtn?.addEventListener('click', () => setSidebarOpen(false));
+  backdrop?.addEventListener('click', () => setSidebarOpen(false));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setSidebarOpen(false);
+  });
+
+  logoutBtn?.addEventListener('click', () => {
+    localStorage.removeItem(TEACHER_SESSION_KEY);
+    sessionStorage.removeItem(TEACHER_SESSION_KEY);
+    window.location.href = '/login?logout=1';
+  });
+</script>
