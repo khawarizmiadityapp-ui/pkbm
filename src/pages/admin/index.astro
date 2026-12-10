@@ -233,15 +233,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <script>
   import {
     escapeHtml,
-    loadAgendas,
-    loadBlogs,
-    loadComments,
-    loadGalleryItems,
-    loadRegistrations,
-    saveRegistrations,
+    type AdminAgendaItem,
+    type AdminBlogItem,
+    type AdminCommentItem,
+    type GalleryMediaItem,
     type RegStatus,
+    type StudentRegistration,
   } from '../../data/adminStore';
-  import { syncAdminCommentsWithApi } from '../../lib/apiClient';
+
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
 
   const dashKpiTotal = document.getElementById('dash-kpi-total');
   const dashKpiTotalNote = document.getElementById('dash-kpi-total-note');
@@ -254,6 +256,44 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   const dashGaleriSummary = document.getElementById('dash-galeri-summary');
   const dashBlogSummary = document.getElementById('dash-blog-summary');
 
+  let registrations: StudentRegistration[] = [];
+  let agendas: AdminAgendaItem[] = [];
+  let gallery: GalleryMediaItem[] = [];
+  let blogs: AdminBlogItem[] = [];
+  let comments: AdminCommentItem[] = [];
+
+  function getAuthHeaders(): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    return token
+      ? { Accept: 'application/json', Authorization: `Bearer ${token}` }
+      : { Accept: 'application/json' };
+  }
+
+  async function fetchArray<T>(url: string): Promise<T[]> {
+    try {
+      const res = await fetch(url, { headers: getAuthHeaders() });
+      if (!res.ok) return [];
+      const json = (await res.json()) as T[] | { data?: T[] };
+      if (Array.isArray(json)) return json;
+      return Array.isArray(json?.data) ? json.data : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function formatTimeShort(isoDate?: string): string {
+    if (!isoDate) return 'Baru saja';
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) return 'Baru saja';
+    return new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(parsed);
+  }
+
   function getStatusBadgeClass(status: RegStatus): string {
     if (status === 'Terverifikasi') return 'bg-emerald-50 text-emerald-600';
     if (status === 'Ditolak') return 'bg-rose-50 text-rose-500';
@@ -261,11 +301,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   function renderDashboard() {
-    const registrations = loadRegistrations();
-    const agendas = loadAgendas();
-    const gallery = loadGalleryItems();
-    const blogs = loadBlogs();
-    const comments = loadComments();
     const unreadComments = comments.filter((c) => !c.replied);
 
     if (dashKpiTotal) dashKpiTotal.textContent = String(registrations.length);
@@ -412,19 +447,81 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
   }
 
-  dashRecentTbody?.addEventListener('click', (event) => {
+  dashRecentTbody?.addEventListener('click', async (event) => {
     const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-dash-verify]');
     if (!btn) return;
     const id = btn.dataset.dashVerify;
-    const updated = loadRegistrations().map((r) =>
-      r.id === id ? { ...r, status: 'Terverifikasi' as RegStatus } : r,
-    );
-    saveRegistrations(updated);
-    renderDashboard();
+    if (!id) return;
+
+    btn.disabled = true;
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/admin/registrations/${encodeURIComponent(id)}/status`,
+        {
+          method: 'PATCH',
+          headers: {
+            ...getAuthHeaders(),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ status: 'Terverifikasi' }),
+        },
+      );
+      if (res.ok) {
+        registrations = registrations.map((r) =>
+          r.id === id ? { ...r, status: 'Terverifikasi' as RegStatus } : r,
+        );
+        renderDashboard();
+      }
+    } finally {
+      btn.disabled = false;
+    }
   });
 
-  renderDashboard();
-  void syncAdminCommentsWithApi().then(() => {
+  async function loadDashboardData() {
+    const [regList, agendaList, galList, blogList, contactRaw] = await Promise.all([
+      fetchArray<StudentRegistration>(`${API_BASE_URL}/admin/registrations`),
+      fetchArray<AdminAgendaItem>(`${API_BASE_URL}/admin/agendas`),
+      fetchArray<GalleryMediaItem>(`${API_BASE_URL}/admin/gallery`),
+      fetchArray<AdminBlogItem>(`${API_BASE_URL}/blogs`),
+      fetchArray<{
+        id: number;
+        namaPengirim: string;
+        isiPesan: string;
+        subjek?: string | null;
+        emailPengirim?: string | null;
+        noHPPengirim?: string | null;
+        createdAt?: string;
+        balasan?: Array<{ isiBalasan?: string; isiPesan?: string; pesan?: string; body?: string }>;
+      }>(`${API_BASE_URL}/contact?withBalasan=true&limit=50`),
+    ]);
+
+    registrations = regList;
+    agendas = agendaList;
+    gallery = galList;
+    blogs = blogList;
+    comments = contactRaw.map((msg) => {
+      const hasReply = Array.isArray(msg.balasan) && msg.balasan.length > 0;
+      const sender = (msg.namaPengirim || 'Pengunjung').trim();
+      return {
+        id: String(msg.id),
+        senderName: sender,
+        initials: sender.slice(0, 2).toUpperCase(),
+        senderRole: 'Pengunjung Halaman Kontak',
+        email: msg.emailPengirim || '-',
+        phone: msg.noHPPengirim || '-',
+        subject: msg.subjek || 'Pertanyaan Umum',
+        sourceLabel: 'Halaman Kontak PKBM Kampus Desa',
+        sourceUrl: '/kontak',
+        message: msg.isiPesan || '',
+        timeLabel: formatTimeShort(msg.createdAt),
+        replied: hasReply,
+        hidden: false,
+      };
+    });
+
     renderDashboard();
-  });
+  }
+
+  renderDashboard();
+  void loadDashboardData();
 </script>

@@ -703,17 +703,30 @@ const navItems: Array<{
 
 <script>
   import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
-  import { loadComments } from '../data/adminStore';
-  import { syncAdminCommentsWithApi } from '../lib/apiClient';
+
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
 
   const sidebar = document.getElementById('admin-sidebar');
   const komentarBadge = document.getElementById('admin-nav-komentar-badge');
   if (komentarBadge) {
-    const unreadCount = loadComments().filter((c) => !c.replied).length;
-    komentarBadge.textContent = String(unreadCount);
-    void syncAdminCommentsWithApi().then((merged) => {
-      komentarBadge.textContent = String(merged.filter((c) => !c.replied).length);
-    });
+    void (async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/contact?withBalasan=true&limit=50`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as { data?: Array<{ balasan?: unknown[] }> };
+        const items = Array.isArray(json?.data) ? json.data : [];
+        const unreadCount = items.filter(
+          (item) => !Array.isArray(item.balasan) || item.balasan.length === 0,
+        ).length;
+        komentarBadge.textContent = String(unreadCount);
+      } catch {
+        // Biarkan nilai default jika API belum dapat dijangkau
+      }
+    })();
   }
   const backdrop = document.getElementById('admin-sidebar-backdrop');
   const openSidebarBtn = document.getElementById('admin-sidebar-open');

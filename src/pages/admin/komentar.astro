@@ -39,7 +39,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           type="button"
           class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer"
         >
-          + Simulasi Komentar Masuk
+          + Kirim Pesan Uji
         </button>
       </div>
     </div>
@@ -80,7 +80,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
   </section>
 
-  <!-- Modal: Simulasi Komentar Masuk (Frontend UI Testing) -->
+  <!-- Modal: Kirim Pesan Uji ke Backend API -->
   <dialog
     id="kom-add-modal"
     aria-labelledby="kom-add-modal-title"
@@ -88,7 +88,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   >
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
       <h3 id="kom-add-modal-title" class="text-sm font-extrabold text-[#0F172A]">
-        Simulasi Komentar Masuk
+        Kirim Pesan Uji (POST /contact/pesan)
       </h3>
       <button
         id="kom-add-close"
@@ -146,12 +146,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         </div>
         <div>
           <label for="kom-in-phone" class="block text-xs font-bold text-[#0F172A] mb-1">
-            Nomor HP
+            Nomor HP <span class="text-red-500">*</span>
           </label>
           <input
             id="kom-in-phone"
             name="phone"
             type="tel"
+            required
+            minlength="10"
+            maxlength="20"
             placeholder="081234567890"
             class="w-full h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
           />
@@ -248,21 +251,38 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </style>
 
 <script>
-  import {
-    escapeHtml,
-    loadComments,
-    saveComments,
-    type AdminCommentItem,
-  } from '../../data/adminStore';
-  import {
-    markApiCommentDeletedLocally,
-    syncAdminCommentsWithApi,
-  } from '../../lib/apiClient';
+  import { escapeHtml, type AdminCommentItem } from '../../data/adminStore';
 
-  let comments: AdminCommentItem[] = loadComments();
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  interface ApiBalasan {
+    id?: number | string;
+    isiBalasan?: string;
+    isiPesan?: string;
+    pesan?: string;
+    body?: string;
+    createdAt?: string;
+  }
+
+  interface ApiContactItem {
+    id: number;
+    namaPengirim: string;
+    isiPesan: string;
+    subjek?: string | null;
+    emailPengirim?: string | null;
+    noHPPengirim?: string | null;
+    createdAt?: string;
+    balasan?: ApiBalasan[];
+  }
+
+  let comments: AdminCommentItem[] = [];
   let activeTab: 'unread' | 'replied' = 'unread';
   let selectedId = '';
   let searchQuery = '';
+  let isLoadingList = false;
+  let fetchError = '';
 
   const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-kom-tab]'));
   const countUnreadEl = document.getElementById('kom-count-unread');
@@ -286,6 +306,66 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (parts.length === 0) return 'WB';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function formatTimeId(isoDate?: string): string {
+    if (!isoDate) return 'Baru saja';
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) return 'Baru saja';
+    const diffMs = Date.now() - parsed.getTime();
+    if (diffMs < 60_000) return 'Baru saja';
+    const diffMin = Math.floor(diffMs / 60_000);
+    if (diffMin < 60) return `${diffMin} menit lalu`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `${diffHours} jam lalu`;
+    return new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(parsed);
+  }
+
+  function mapApiContact(msg: ApiContactItem): AdminCommentItem {
+    const replies = Array.isArray(msg.balasan) ? msg.balasan : [];
+    const latestReply = replies.length > 0 ? replies[replies.length - 1] : undefined;
+    const replyText = (
+      latestReply?.isiBalasan ||
+      latestReply?.isiPesan ||
+      latestReply?.pesan ||
+      latestReply?.body ||
+      ''
+    ).trim();
+    const senderName = (msg.namaPengirim || 'Pengunjung').trim();
+
+    return {
+      id: String(msg.id),
+      senderName,
+      initials: getInitials(senderName),
+      senderRole: 'Pengunjung Halaman Kontak',
+      email: msg.emailPengirim || '-',
+      phone: msg.noHPPengirim || '-',
+      subject: msg.subjek || 'Pertanyaan Umum',
+      sourceLabel: 'Halaman Kontak PKBM Kampus Desa',
+      sourceUrl: '/kontak',
+      message: msg.isiPesan || '',
+      timeLabel: formatTimeId(msg.createdAt),
+      replied: Boolean(replyText),
+      replyText: replyText || undefined,
+      replyTimeLabel: latestReply ? formatTimeId(latestReply.createdAt) : undefined,
+      hidden: false,
+    };
+  }
+
+  async function extractErrorMessage(res: Response): Promise<string> {
+    try {
+      const data = (await res.json()) as { message?: string | string[]; error?: string };
+      if (Array.isArray(data?.message)) return data.message.join(', ');
+      if (typeof data?.message === 'string' && data.message) return data.message;
+      if (typeof data?.error === 'string' && data.error) return data.error;
+    } catch {
+      // Abaikan jika bukan JSON
+    }
+    return `Permintaan gagal (HTTP ${res.status})`;
   }
 
   function updateCounters() {
@@ -327,7 +407,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <p class="mt-1 text-xs text-slate-400 max-w-sm mx-auto">
             ${
               comments.length === 0
-                ? 'Komentar dari warga belajar akan muncul di kotak masuk. Klik tombol simulasi di atas untuk mencoba alur balasan.'
+                ? 'Komentar dari halaman kontak PKBM Kampus Desa akan tampil otomatis di sini.'
                 : 'Klik salah satu komentar pada daftar untuk melihat rincian pengirim dan mengirim balasan resmi.'
             }
           </p>
@@ -375,13 +455,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
             >
               ${item.hidden ? 'Tampilkan' : 'Sembunyikan'}
-            </button>
-            <button
-              type="button"
-              data-kom-delete="${item.id}"
-              class="px-3.5 py-1.5 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100/80 text-xs font-semibold text-rose-600 transition-colors cursor-pointer"
-            >
-              Hapus
             </button>
           </div>
         </div>
@@ -453,7 +526,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-2">
             ISI KOMENTAR
           </p>
-          <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-4 text-xs sm:text-[13px] text-[#0F172A] leading-relaxed">
+          <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-4 text-xs sm:text-[13px] text-[#0F172A] leading-relaxed whitespace-pre-line">
             "${escapeHtml(item.message)}"
           </div>
         </div>
@@ -472,28 +545,32 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             : ''
         }
 
-        <!-- Tulis Balasan Cepat -->
+        <!-- Tulis Balasan Cepat (POST /api/contact/{pesanId}/balasan) -->
         <form id="kom-reply-form" data-reply-id="${item.id}" class="pt-1 space-y-3">
+          <div id="kom-reply-status" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
           <div>
             <label for="kom-reply-input" class="block text-xs font-bold text-[#0F172A] mb-2">
-              ${item.replied ? 'Perbarui Balasan Resmi' : 'Tulis Balasan Cepat'}
+              ${item.replied ? 'Tambah Balasan Resmi Baru' : 'Tulis Balasan Cepat'}
             </label>
             <textarea
               id="kom-reply-input"
               name="reply"
               rows="4"
               required
-              placeholder="Tulis balasan resmi untuk warga belajar..."
+              minlength="3"
+              maxlength="1000"
+              placeholder="Tulis balasan resmi untuk warga belajar (minimal 3 karakter)..."
               class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] resize-y"
-            >${escapeHtml(item.replyText || '')}</textarea>
+            ></textarea>
           </div>
 
           <div class="flex items-center justify-end">
             <button
+              id="kom-reply-submit"
               type="submit"
-              class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer"
+              class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              ${item.replied ? 'Perbarui Balasan' : 'Kirim Balasan'}
+              Kirim Balasan
             </button>
           </div>
         </form>
@@ -510,7 +587,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
 
     if (listEl) {
-      if (filtered.length === 0) {
+      if (isLoadingList && comments.length === 0) {
+        listEl.innerHTML = `
+          <div class="px-6 py-12 text-center text-xs text-slate-400">
+            Memuat pesan dari server API...
+          </div>
+        `;
+      } else if (fetchError && comments.length === 0) {
+        listEl.innerHTML = `
+          <div class="px-6 py-12 text-center">
+            <p class="text-xs font-bold text-rose-600">${escapeHtml(fetchError)}</p>
+            <p class="mt-1 text-[11px] text-slate-400">Klik tombol Sinkronkan API untuk mencoba lagi.</p>
+          </div>
+        `;
+      } else if (filtered.length === 0) {
         listEl.innerHTML = `
           <div class="px-6 py-14 text-center">
             <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
@@ -524,7 +614,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <p class="mt-1 text-[11px] text-slate-400 max-w-xs mx-auto">
               ${
                 comments.length === 0
-                  ? 'Kotak masuk komentar masih kosong. Klik tombol <strong>+ Simulasi Komentar Masuk</strong> untuk menguji tampilan &amp; balasan.'
+                  ? 'Kotak masuk komentar masih kosong.'
                   : 'Tidak ada komentar pada tab atau kata kunci pencarian ini.'
               }
             </p>
@@ -572,6 +662,34 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     renderDetail(activeItem);
   }
 
+  async function fetchCommentsFromApi() {
+    isLoadingList = true;
+    fetchError = '';
+    if (refreshApiBtn) refreshApiBtn.disabled = true;
+    if (refreshApiLabel) refreshApiLabel.textContent = 'Menyinkronkan...';
+    if (comments.length === 0) renderInbox();
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/contact?withBalasan=true&limit=50`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) {
+        throw new Error(await extractErrorMessage(res));
+      }
+      const json = (await res.json()) as { data?: ApiContactItem[] };
+      const apiList = Array.isArray(json?.data) ? json.data : [];
+      comments = apiList.map(mapApiContact);
+    } catch (err) {
+      fetchError = err instanceof Error ? err.message : 'Gagal terhubung ke server API.';
+    } finally {
+      isLoadingList = false;
+      if (refreshApiBtn) refreshApiBtn.disabled = false;
+      if (refreshApiLabel) refreshApiLabel.textContent = 'Sinkronkan API';
+      renderInbox();
+    }
+  }
+
   tabButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTab = (btn.dataset.komTab as 'unread' | 'replied') || 'unread';
@@ -598,57 +716,73 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   detailCardEl?.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
-
     const hideBtn = target?.closest<HTMLButtonElement>('[data-kom-toggle-hide]');
     if (hideBtn) {
       const id = hideBtn.dataset.komToggleHide;
       comments = comments.map((c) => (c.id === id ? { ...c, hidden: !c.hidden } : c));
-      saveComments(comments);
-      renderInbox();
-      return;
-    }
-
-    const delBtn = target?.closest<HTMLButtonElement>('[data-kom-delete]');
-    if (delBtn) {
-      const id = delBtn.dataset.komDelete;
-      if (id?.startsWith('api-')) {
-        markApiCommentDeletedLocally(id);
-      }
-      comments = comments.filter((c) => c.id !== id);
-      saveComments(comments);
-      if (selectedId === id) selectedId = '';
       renderInbox();
     }
   });
 
-  detailCardEl?.addEventListener('submit', (event) => {
+  detailCardEl?.addEventListener('submit', async (event) => {
     const form = (event.target as HTMLElement | null)?.closest<HTMLFormElement>('#kom-reply-form');
     if (!form) return;
     event.preventDefault();
-    const id = form.dataset.replyId;
+
+    const pesanId = form.dataset.replyId;
     const replyInput = form.querySelector<HTMLTextAreaElement>('#kom-reply-input');
-    const replyText = replyInput?.value.trim() ?? '';
-    if (!id || !replyText) return;
+    const submitBtn = form.querySelector<HTMLButtonElement>('#kom-reply-submit');
+    const statusBox = form.querySelector<HTMLElement>('#kom-reply-status');
+    const isiBalasan = replyInput?.value.trim() ?? '';
 
-    const replyTimeLabel = new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date());
+    if (!pesanId || isiBalasan.length < 3) {
+      if (statusBox) {
+        statusBox.textContent = 'Balasan minimal 3 karakter.';
+        statusBox.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-rose-50 text-rose-600 border border-rose-200';
+      }
+      return;
+    }
 
-    comments = comments.map((c) =>
-      c.id === id
-        ? {
-            ...c,
-            replied: true,
-            replyText,
-            replyTimeLabel,
-          }
-        : c,
-    );
-    saveComments(comments);
-    renderInbox();
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mengirim...';
+    }
+    if (statusBox) statusBox.className = 'hidden';
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/contact/${encodeURIComponent(pesanId)}/balasan`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ isiBalasan }),
+      });
+
+      if (!res.ok) {
+        throw new Error(await extractErrorMessage(res));
+      }
+
+      activeTab = 'replied';
+      tabButtons.forEach((b) => {
+        const isAct = b.dataset.komTab === 'replied';
+        b.classList.toggle('is-active', isAct);
+        b.setAttribute('aria-selected', String(isAct));
+      });
+      selectedId = pesanId;
+      await fetchCommentsFromApi();
+    } catch (err) {
+      if (statusBox) {
+        statusBox.textContent =
+          err instanceof Error ? err.message : 'Gagal mengirim balasan ke server.';
+        statusBox.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-rose-50 text-rose-600 border border-rose-200';
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Kirim Balasan';
+      }
+    }
   });
 
   openAddBtn?.addEventListener('click', () => {
@@ -658,58 +792,69 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   closeAddBtn?.addEventListener('click', () => addModal?.close());
   cancelAddBtn?.addEventListener('click', () => addModal?.close());
 
-  addForm?.addEventListener('submit', (event) => {
+  addForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const fd = new FormData(addForm);
-    const senderName = String(fd.get('senderName') || '').trim();
-    const message = String(fd.get('message') || '').trim();
-    if (!senderName || !message) return;
+    const namaPengirim = String(fd.get('senderName') || '').trim();
+    const noHPPengirim = String(fd.get('phone') || '').trim();
+    const isiPesan = String(fd.get('message') || '').trim();
+    const emailPengirim = String(fd.get('email') || '').trim();
+    const subjek = String(fd.get('subject') || '').trim();
 
-    const newItem: AdminCommentItem = {
-      id: `kom-${Date.now()}`,
-      senderName,
-      initials: getInitials(senderName),
-      senderRole: String(fd.get('senderRole') || '').trim() || 'Warga Belajar PKBM Kampus Desa',
-      email: String(fd.get('email') || '').trim() || '-',
-      phone: String(fd.get('phone') || '').trim() || '-',
-      subject: String(fd.get('subject') || '').trim() || 'Pertanyaan Umum',
-      sourceLabel: String(fd.get('sourceLabel') || '').trim() || 'Halaman Kontak PKBM Kampus Desa',
-      sourceUrl: '/kontak',
-      message,
-      timeLabel: 'Baru saja',
-      replied: false,
-      hidden: false,
-    };
-
-    comments.unshift(newItem);
-    saveComments(comments);
-    activeTab = 'unread';
-    tabButtons.forEach((b) => {
-      const isAct = b.dataset.komTab === 'unread';
-      b.classList.toggle('is-active', isAct);
-      b.setAttribute('aria-selected', String(isAct));
-    });
-    selectedId = newItem.id;
-    addModal?.close();
-    renderInbox();
-  });
-
-  async function refreshFromBackend() {
-    if (refreshApiBtn) refreshApiBtn.disabled = true;
-    if (refreshApiLabel) refreshApiLabel.textContent = 'Menyinkronkan...';
-    try {
-      comments = await syncAdminCommentsWithApi();
-      renderInbox();
-    } finally {
-      if (refreshApiBtn) refreshApiBtn.disabled = false;
-      if (refreshApiLabel) refreshApiLabel.textContent = 'Sinkronkan API';
+    if (namaPengirim.length < 3 || noHPPengirim.length < 10 || isiPesan.length < 3) {
+      window.alert('Nama minimal 3 karakter, Nomor HP minimal 10 digit, dan pesan minimal 3 karakter.');
+      return;
     }
-  }
+
+    const submitBtn = addForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mengirim...';
+    }
+
+    try {
+      const payload: Record<string, string> = {
+        namaPengirim,
+        noHPPengirim,
+        isiPesan,
+      };
+      if (emailPengirim) payload.emailPengirim = emailPengirim;
+      if (subjek) payload.subjek = subjek;
+
+      const res = await fetch(`${API_BASE_URL}/contact/pesan`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        throw new Error(await extractErrorMessage(res));
+      }
+
+      activeTab = 'unread';
+      tabButtons.forEach((b) => {
+        const isAct = b.dataset.komTab === 'unread';
+        b.classList.toggle('is-active', isAct);
+        b.setAttribute('aria-selected', String(isAct));
+      });
+      addModal?.close();
+      await fetchCommentsFromApi();
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Gagal mengirim pesan ke server.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Tambahkan';
+      }
+    }
+  });
 
   refreshApiBtn?.addEventListener('click', () => {
-    void refreshFromBackend();
+    void fetchCommentsFromApi();
   });
 
-  renderInbox();
-  void refreshFromBackend();
+  void fetchCommentsFromApi();
 </script>

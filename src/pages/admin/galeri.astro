@@ -540,20 +540,33 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
 <script>
   import {
     escapeHtml,
-    loadGalleryItems,
-    saveGalleryItems,
     type GalleryMediaItem,
     type GalSection,
   } from '../../data/adminStore';
+
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
 
   interface QueuedPhotoFile {
     id: string;
     name: string;
     sizeLabel: string;
     dataUrl: string;
+    file: File;
   }
 
-  let galleryItems: GalleryMediaItem[] = loadGalleryItems();
+  let galleryItems: GalleryMediaItem[] = [];
   let galActiveCat = 'Semua';
   let galActiveType = 'Semua';
   let galSearchQuery = '';
@@ -686,6 +699,7 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
           name: file.name,
           sizeLabel: formatFileSize(file.size),
           dataUrl: String(reader.result || '/images/carosel/MIT_Banner.jpg'),
+          file,
         });
         renderQueuedFiles();
       };
@@ -847,7 +861,23 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     renderGallerySection('suasana');
   }
 
+  async function fetchGalleryItems() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/gallery`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as GalleryMediaItem[] | { data?: GalleryMediaItem[] };
+      galleryItems = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+    } catch {
+      galleryItems = [];
+    } finally {
+      renderAllGallery();
+    }
+  }
+
   renderAllGallery();
+  void fetchGalleryItems();
 
   galDropdownBtn?.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -913,7 +943,7 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
   });
 
   // Modal 1 Submit: Folder Baru
-  folderForm?.addEventListener('submit', (event) => {
+  folderForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const fd = new FormData(folderForm);
     const name = String(fd.get('name') || '').trim();
@@ -921,82 +951,57 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     const description = String(fd.get('description') || '').trim();
     if (!name) return;
 
-    galleryItems.unshift({
-      id: `gal-${Date.now()}`,
-      section: targetSec,
-      title: name,
-      category: targetSec === 'suasana' ? 'Suasana PKBM' : 'Kegiatan Belajar',
-      meta: '0 Foto',
-      photoCount: 0,
-      dateLabel: formatDateId(),
-      description,
-      imageUrl: '/images/carosel/MIT_Banner.jpg',
-    });
-    saveGalleryItems(galleryItems);
-    galPage[targetSec] = 1;
-    folderModal?.close();
-    renderAllGallery();
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/gallery/folders`, {
+        method: 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({
+          name,
+          section: targetSec,
+          category: targetSec === 'suasana' ? 'Suasana PKBM' : 'Kegiatan Belajar',
+          description,
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchGalleryItems();
+      galPage[targetSec] = 1;
+      folderModal?.close();
+    } catch {
+      window.alert('Endpoint buat folder galeri belum tersedia di server API.');
+    }
   });
 
   // Modal 2 Submit: Upload Foto ke Folder
-  uploadForm?.addEventListener('submit', (event) => {
+  uploadForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (queuedPhotos.length === 0) return;
 
     const folderId = uploadFolderSelect?.value || '__new__';
     const showInSuasana = Boolean(uploadSuasanaToggle?.checked);
-    const firstPhoto = queuedPhotos[0];
-    const count = queuedPhotos.length;
+    const formData = new FormData();
+    formData.append('folderId', folderId);
+    formData.append('showInSuasana', String(showInSuasana));
+    queuedPhotos.forEach((item) => {
+      formData.append('photos', item.file, item.name);
+    });
 
-    if (folderId === '__new__') {
-      galleryItems.unshift({
-        id: `gal-${Date.now()}`,
-        section: 'foto',
-        title: firstPhoto.name.replace(/\.[^.]+$/, ''),
-        category: 'Kegiatan Belajar',
-        meta: `${count} Foto`,
-        photoCount: count,
-        dateLabel: formatDateId(),
-        description: `Album dokumentasi berisi ${count} foto kegiatan PKBM Kampus Desa.`,
-        imageUrl: firstPhoto.dataUrl,
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/gallery/photos`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: formData,
       });
-    } else {
-      galleryItems = galleryItems.map((item) => {
-        if (item.id !== folderId) return item;
-        const nextCount = (item.photoCount ?? 0) + count;
-        return {
-          ...item,
-          photoCount: nextCount,
-          meta: `${nextCount} Foto`,
-          imageUrl: firstPhoto.dataUrl,
-        };
-      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchGalleryItems();
+      queuedPhotos = [];
+      uploadModal?.close();
+    } catch {
+      window.alert('Endpoint upload foto galeri belum tersedia di server API.');
     }
-
-    if (showInSuasana) {
-      const targetFolder = galleryItems.find((i) => i.id === folderId);
-      galleryItems.unshift({
-        id: `gal-suasana-${Date.now()}`,
-        section: 'suasana',
-        title: targetFolder ? targetFolder.title : firstPhoto.name.replace(/\.[^.]+$/, ''),
-        category: 'Suasana PKBM',
-        meta: `${count} Foto`,
-        photoCount: count,
-        dateLabel: formatDateId(),
-        description: targetFolder?.description || 'Foto pilihan suasana lingkungan PKBM Kampus Desa.',
-        imageUrl: firstPhoto.dataUrl,
-      });
-      galPage.suasana = 1;
-    }
-
-    saveGalleryItems(galleryItems);
-    queuedPhotos = [];
-    uploadModal?.close();
-    renderAllGallery();
   });
 
   // Modal 3 Submit: Tautkan Video YouTube
-  youtubeForm?.addEventListener('submit', (event) => {
+  youtubeForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const fd = new FormData(youtubeForm);
     const title = String(fd.get('title') || '').trim();
@@ -1009,24 +1014,28 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
       ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
       : '/images/carosel/MIT_Banner.jpg';
 
-    galleryItems.unshift({
-      id: `gal-yt-${Date.now()}`,
-      section: 'video',
-      title,
-      category,
-      meta: 'YouTube',
-      dateLabel: formatDateId(),
-      description: url,
-      imageUrl: thumbUrl,
-      videoUrl: url,
-    });
-    saveGalleryItems(galleryItems);
-    galPage.video = 1;
-    youtubeModal?.close();
-    renderAllGallery();
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/gallery/videos`, {
+        method: 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({
+          title,
+          url,
+          category,
+          imageUrl: thumbUrl,
+          dateLabel: formatDateId(),
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchGalleryItems();
+      galPage.video = 1;
+      youtubeModal?.close();
+    } catch {
+      window.alert('Endpoint tautan video galeri belum tersedia di server API.');
+    }
   });
 
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', async (event) => {
     const target = event.target as HTMLElement | null;
 
     if (galDropdownMenu && !galDropdownMenu.classList.contains('hidden')) {
@@ -1064,9 +1073,18 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     const delGalBtn = target?.closest<HTMLButtonElement>('[data-gal-delete]');
     if (delGalBtn) {
       const id = delGalBtn.dataset.galDelete;
-      galleryItems = galleryItems.filter((item) => item.id !== id);
-      saveGalleryItems(galleryItems);
-      renderAllGallery();
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/gallery/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        galleryItems = galleryItems.filter((item) => item.id !== id);
+        renderAllGallery();
+      } catch {
+        window.alert('Gagal menghapus media galeri di server API.');
+      }
       return;
     }
 
