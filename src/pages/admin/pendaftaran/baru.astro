@@ -1,0 +1,521 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="pendaftaran"
+  pageTitle="Pendaftaran Siswa"
+  title="PKBM Kampus Desa - Pendaftaran Siswa Baru"
+  searchPlaceholder="Cari nama siswa atau kode registrasi..."
+>
+  <form id="reg-new-form" class="space-y-5">
+    <!-- Top Back Link + Page Header & Submit CTA -->
+    <div class="space-y-2.5">
+      <a
+        href="/admin/pendaftaran"
+        class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284C7] hover:underline"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="m12 19-7-7 7-7" />
+          <path d="M19 12H5" />
+        </svg>
+        <span>Kembali ke Pendaftaran Siswa</span>
+      </a>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+            Pendaftaran Siswa
+          </h2>
+          <span
+            id="reg-new-code"
+            class="mt-2 inline-flex px-2.5 py-0.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px] font-semibold text-slate-600"
+          >
+            #REG-2026-0001
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          class="px-5 py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Daftarkan Sekarang</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Form Layout -->
+    <div class="admin-dashboard-grid">
+      <!-- Left Column: Data Pribadi + Riwayat Pendidikan -->
+      <div class="space-y-5">
+        <!-- Card 1: Data Pribadi Calon Warga Belajar -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-start gap-3 pb-4 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="text-[15px] font-bold text-[#0F172A]">Data Pribadi Calon Warga Belajar</h3>
+              <p class="mt-0.5 text-[11px] text-slate-400">
+                Informasi identitas sesuai dokumen kependudukan resmi
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+            <div>
+              <label for="rf-name" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Nama Lengkap
+              </label>
+              <input
+                id="rf-name"
+                name="name"
+                type="text"
+                required
+                placeholder="Nama Lengkap"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-nik" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                NIK
+              </label>
+              <input
+                id="rf-nik"
+                name="nik"
+                type="text"
+                inputmode="numeric"
+                maxlength="16"
+                placeholder="NIK"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-gender" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Jenis Kelamin
+              </label>
+              <div class="relative">
+                <select
+                  id="rf-gender"
+                  name="gender"
+                  class="appearance-none w-full h-10 rounded-xl border border-sky-300/80 bg-white pl-3.5 pr-9 text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 cursor-pointer"
+                >
+                  <option value="Laki-laki">Laki - Laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+                <svg class="pointer-events-none w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+
+            <div>
+              <label for="rf-phone" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Nomor WhatsApp Aktif
+              </label>
+              <input
+                id="rf-phone"
+                name="phone"
+                type="tel"
+                required
+                placeholder="No.HP"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-email" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Alamat Email
+              </label>
+              <input
+                id="rf-email"
+                name="email"
+                type="email"
+                placeholder="Alamat Email"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-birth" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Tempat, Tanggal Lahir
+              </label>
+              <input
+                id="rf-birth"
+                name="birthPlaceDate"
+                type="text"
+                placeholder="Contoh: Ciomas, 19 September"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-parent" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Nama Orang Tua / Wali
+              </label>
+              <input
+                id="rf-parent"
+                name="parentName"
+                type="text"
+                placeholder="Nama Lengkap"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-special" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Berkebutuhan Khusus
+              </label>
+              <input
+                id="rf-special"
+                name="specialNeeds"
+                type="text"
+                value="Tidak Ada"
+                placeholder="Tidak Ada"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <label for="rf-address" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+              Alamat Domisili Lengkap
+            </label>
+            <textarea
+              id="rf-address"
+              name="address"
+              rows="3"
+              placeholder="Jl. Tebet Raya No. 45, RT 04 / RW 02, Kel. Tebet Timur, Kec. Tebet, Kota Jakarta Selatan, DKI Jakarta 12820"
+              class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 resize-y leading-relaxed"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Card 2: Riwayat & Jalur Pendidikan -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-start gap-3 pb-4 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                <path d="M22 10v6" />
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="text-[15px] font-bold text-[#0F172A]">Riwayat &amp; Jalur Pendidikan</h3>
+              <p class="mt-0.5 text-[11px] text-slate-400">
+                Program kesetaraan yang dipilih dan latar belakang akademik
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+            <div>
+              <label for="rf-last-edu" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Pendidikan Terakhir
+              </label>
+              <input
+                id="rf-last-edu"
+                name="lastEducation"
+                type="text"
+                placeholder="Pendidikan terakhir"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-prev-school" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Asal Sekolah Sebelumnya
+              </label>
+              <input
+                id="rf-prev-school"
+                name="previousSchool"
+                type="text"
+                placeholder="Asal Sekolah"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-grad-year" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Tahun Lulus / Terakhir Sekolah
+              </label>
+              <input
+                id="rf-grad-year"
+                name="graduationYear"
+                type="text"
+                placeholder="Tahun lulus"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-reason" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Alasan Melanjutkan Pendidikan
+              </label>
+              <input
+                id="rf-reason"
+                name="reason"
+                type="text"
+                placeholder="Contoh: Untuk bekerja"
+                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+            </div>
+
+            <div>
+              <label for="rf-program" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
+                Pilihan Paket
+              </label>
+              <div class="relative">
+                <select
+                  id="rf-program"
+                  name="program"
+                  class="appearance-none w-full h-10 rounded-xl border border-sky-300/80 bg-white pl-3.5 pr-9 text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 cursor-pointer"
+                >
+                  <option value="Paket A">Paket A</option>
+                  <option value="Paket B">Paket B</option>
+                  <option value="Paket C" selected>Paket C</option>
+                </select>
+                <svg class="pointer-events-none w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Berkas & Dokumen -->
+      <div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <div class="flex items-center gap-2.5 pb-4 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+              </svg>
+            </span>
+            <h3 class="text-[15px] font-bold text-[#0F172A] leading-snug">
+              Berkas &amp; Dokumen
+            </h3>
+          </div>
+
+          <div class="mt-4 rounded-xl border border-slate-200 overflow-hidden bg-white">
+            <div class="bg-[#F8FAFC] border-b border-slate-200 px-3 py-2 flex items-center gap-3 text-slate-600 text-xs select-none" aria-hidden="true">
+              <span class="font-bold">B</span>
+              <span class="italic font-serif">I</span>
+              <span class="underline">U</span>
+              <span class="w-px h-3.5 bg-slate-200"></span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="15" y2="12" />
+                <line x1="3" y1="18" x2="18" y2="18" />
+              </svg>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+            </div>
+
+            <label
+              id="rf-doc-dropzone"
+              for="rf-doc-input"
+              class="block p-5 cursor-pointer hover:bg-slate-50/70 transition-colors"
+            >
+              <input
+                id="rf-doc-input"
+                type="file"
+                accept=".pdf,image/*"
+                multiple
+                class="sr-only"
+              />
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Mohon Masukkan Berkas Persyaratan (Ijazah, KK, KTP / Akta) yang Akan Diunggah...
+              </p>
+              <div class="my-6 w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="m21 15-5-5L5 21" />
+                </svg>
+              </div>
+              <p class="text-center text-[11px] font-semibold text-[#0284C7]">
+                Klik atau seret file PDF / Gambar di sini
+              </p>
+            </label>
+          </div>
+
+          <!-- Uploaded Document Chips -->
+          <div id="rf-doc-list" class="mt-3 space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </form>
+</AdminLayout>
+
+<script>
+  import {
+    escapeHtml,
+    loadRegistrations,
+    PROGRAM_LABELS,
+    saveRegistrations,
+    type ProgramCode,
+    type RegistrationDocument,
+  } from '../../../data/adminStore';
+
+  const existing = loadRegistrations();
+  const nextSeq = String(existing.length + 1).padStart(4, '0');
+  const generatedCode = `REG-2026-${nextSeq}`;
+
+  const regCodeEl = document.getElementById('reg-new-code');
+  if (regCodeEl) regCodeEl.textContent = `#${generatedCode}`;
+
+  const form = document.getElementById('reg-new-form') as HTMLFormElement | null;
+  const docInput = document.getElementById('rf-doc-input') as HTMLInputElement | null;
+  const docDropzone = document.getElementById('rf-doc-dropzone');
+  const docListEl = document.getElementById('rf-doc-list');
+
+  let uploadedDocs: RegistrationDocument[] = [];
+
+  function formatFileSize(bytes: number): string {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  function renderDocList() {
+    if (!docListEl) return;
+    if (uploadedDocs.length === 0) {
+      docListEl.innerHTML = '';
+      return;
+    }
+    docListEl.innerHTML = uploadedDocs
+      .map(
+        (doc) => `
+          <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold text-[#0F172A] truncate">${escapeHtml(doc.fileName)}</p>
+              <p class="text-[10.5px] text-slate-400">${escapeHtml(doc.meta)}</p>
+            </div>
+            <button
+              type="button"
+              data-rf-remove-doc="${doc.id}"
+              aria-label="Hapus ${escapeHtml(doc.fileName)}"
+              class="w-6 h-6 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `,
+      )
+      .join('');
+  }
+
+  function addFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    Array.from(files).forEach((file) => {
+      uploadedDocs.push({
+        id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        fileName: file.name,
+        meta: `${formatFileSize(file.size)} • Terunggah lengkap`,
+        status: 'Valid',
+      });
+    });
+    renderDocList();
+  }
+
+  docInput?.addEventListener('change', () => {
+    addFiles(docInput.files);
+    docInput.value = '';
+  });
+
+  docDropzone?.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    docDropzone.classList.add('bg-sky-50/50');
+  });
+  docDropzone?.addEventListener('dragleave', () => {
+    docDropzone.classList.remove('bg-sky-50/50');
+  });
+  docDropzone?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    docDropzone.classList.remove('bg-sky-50/50');
+    addFiles(event.dataTransfer?.files ?? null);
+  });
+
+  docListEl?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-rf-remove-doc]');
+    if (!btn) return;
+    const id = btn.dataset.rfRemoveDoc;
+    uploadedDocs = uploadedDocs.filter((d) => d.id !== id);
+    renderDocList();
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    if (!name || !phone) return;
+
+    const program = (String(fd.get('program') || 'Paket C') as ProgramCode);
+    const now = new Date();
+    const dateLabel = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(now);
+    const timeLabel = new Intl.DateTimeFormat('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(now);
+
+    const newId = `reg-${Date.now()}`;
+    const list = loadRegistrations();
+    list.unshift({
+      id: newId,
+      regCode: generatedCode,
+      name,
+      phone,
+      program,
+      programLabel: PROGRAM_LABELS[program],
+      dateLabel,
+      status: 'Menunggu',
+      nik: String(fd.get('nik') || '').trim() || undefined,
+      gender: String(fd.get('gender') || '').trim() || undefined,
+      email: String(fd.get('email') || '').trim() || undefined,
+      birthPlaceDate: String(fd.get('birthPlaceDate') || '').trim() || undefined,
+      parentName: String(fd.get('parentName') || '').trim() || undefined,
+      specialNeeds: String(fd.get('specialNeeds') || '').trim() || 'Tidak Ada',
+      address: String(fd.get('address') || '').trim() || undefined,
+      lastEducation: String(fd.get('lastEducation') || '').trim() || undefined,
+      previousSchool: String(fd.get('previousSchool') || '').trim() || undefined,
+      graduationYear: String(fd.get('graduationYear') || '').trim() || undefined,
+      reason: String(fd.get('reason') || '').trim() || undefined,
+      registeredAt: `${dateLabel}, ${timeLabel} WIB`,
+      documents: uploadedDocs.length > 0 ? uploadedDocs : undefined,
+      history: [
+        {
+          title: 'Mendaftar via Formulir Online',
+          timestamp: `${dateLabel}, ${timeLabel} WIB`,
+        },
+      ],
+    });
+    saveRegistrations(list);
+
+    window.location.href = `/admin/pendaftaran/detail?id=${encodeURIComponent(newId)}`;
+  });
+</script>

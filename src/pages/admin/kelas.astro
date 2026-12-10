@@ -1,0 +1,880 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const programTabs = [
+  { value: 'ALL', label: 'Semua Program' },
+  { value: 'Paket A', label: 'Paket A (Setara SD)' },
+  { value: 'Paket B', label: 'Paket B (Setara SMP)' },
+  { value: 'Paket C', label: 'Paket C (Setara SMA)' },
+];
+---
+
+<AdminLayout
+  activeNav="kelas"
+  pageTitle="Manajemen Kelas"
+  searchPlaceholder="Cari nama kelas, kode, atau tutor..."
+>
+  <section class="space-y-5">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+          Manajemen Kelas
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Kelola rombongan belajar, tutor, jadwal, dan warga belajar Paket A, B, dan C.
+        </p>
+      </div>
+
+      <button
+        id="cls-open-add-btn"
+        type="button"
+        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer shadow-xs"
+      >
+        + Tambah Kelas
+      </button>
+    </div>
+
+    <!-- 3 KPI Cards -->
+    <div class="admin-kpi-grid">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Kelas Aktif</p>
+          <p id="cls-kpi-active" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
+            0 Kelas
+          </p>
+          <span class="mt-3 inline-flex px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F6AF5] text-[10.5px] font-bold">
+            Paket A, B &amp; C
+          </span>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 4h3a2 2 0 0 1 2 2v14" />
+            <path d="M2 20h3" />
+            <path d="M13 20h9" />
+            <path d="M10 12v.01" />
+            <path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Warga Belajar Terdaftar</p>
+          <p id="cls-kpi-students" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
+            0 Siswa
+          </p>
+          <span
+            id="cls-kpi-capacity"
+            class="mt-3 inline-flex px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10.5px] font-bold"
+          >
+            0% Kapasitas Terisi
+          </span>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Tutor Bertugas</p>
+          <p id="cls-kpi-tutors" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
+            0 Pengajar
+          </p>
+          <span class="mt-3 inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10.5px] font-bold">
+            Aktif Mengajar
+          </span>
+        </div>
+        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="M15 8h2" />
+            <path d="M15 12h2" />
+            <path d="M7 16h10" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <!-- Toolbar: Program Tabs + Status Dropdown -->
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div
+          class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F1F5F9]"
+          role="group"
+          aria-label="Filter program kelas"
+        >
+          {programTabs.map((tab, idx) => (
+            <button
+              type="button"
+              data-cls-prog={tab.value}
+              class:list={[
+                'px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap',
+                idx === 0
+                  ? 'bg-white text-[#4F6AF5] font-bold shadow-xs'
+                  : 'text-slate-600 hover:text-[#0F172A] font-medium',
+              ]}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="relative">
+          <select
+            id="cls-status-filter"
+            aria-label="Filter status kelas"
+            class="appearance-none h-9 rounded-xl border border-slate-200 bg-white pl-3.5 pr-9 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+          >
+            <option value="ALL">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Penuh">Penuh</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+          <svg
+            class="pointer-events-none w-3.5 h-3.5 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+              <th class="py-3.5 px-6">Nama Kelas &amp; Kode</th>
+              <th class="py-3.5 px-4">Program</th>
+              <th class="py-3.5 px-4">Tutor</th>
+              <th class="py-3.5 px-4">Jumlah Siswa</th>
+              <th class="py-3.5 px-4">Jadwal KBM</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 px-6 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="cls-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <span id="cls-count-label">Menampilkan 0 dari 0 kelas</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="cls-prev-page"
+            type="button"
+            disabled
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Sebelumnya
+          </button>
+          <div id="cls-page-numbers" class="flex items-center gap-1">
+            <span class="w-7 h-7 rounded-lg bg-[#4F6AF5] text-white text-xs font-bold inline-flex items-center justify-center">
+              1
+            </span>
+          </div>
+          <button
+            id="cls-next-page"
+            type="button"
+            disabled
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Tambah / Edit Kelas -->
+  <dialog
+    id="cls-modal"
+    aria-labelledby="cls-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[2px]"
+  >
+    <div class="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-3">
+      <div>
+        <h3 id="cls-modal-title" class="text-base font-extrabold text-[#0F172A]">
+          Tambah Kelas Baru
+        </h3>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Lengkapi informasi kelas dan jadwal kegiatan belajar mengajar.
+        </p>
+      </div>
+      <button
+        id="cls-modal-close"
+        type="button"
+        aria-label="Tutup modal kelas"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="cls-form" class="p-6 space-y-4">
+      <input id="cls-in-id" type="hidden" name="id" value="" />
+
+      <!-- Row 1: Nama Kelas & Kode Kelas -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="sm:col-span-2">
+          <label for="cls-in-name" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Nama Kelas <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="cls-in-name"
+            name="name"
+            type="text"
+            required
+            placeholder="Misal: Kelas Paket C - Angkatan 2025/2026"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="cls-in-code" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Kode Kelas <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="cls-in-code"
+            name="code"
+            type="text"
+            required
+            placeholder="KLS-C-01"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <!-- Row 2: Program Pendidikan & Tahun Ajaran -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="cls-in-program" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Program Pendidikan <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <select
+              id="cls-in-program"
+              name="program"
+              class="appearance-none w-full h-10 rounded-xl border border-slate-200 bg-white pl-3.5 pr-9 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+            >
+              <option value="Paket A">Paket A Setara SD</option>
+              <option value="Paket B">Paket B Setara SMP</option>
+              <option value="Paket C" selected>Paket C Setara SMA</option>
+            </select>
+            <svg class="pointer-events-none w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <label for="cls-in-term" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Tahun Ajaran &amp; Semester <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <select
+              id="cls-in-term"
+              name="term"
+              class="appearance-none w-full h-10 rounded-xl border border-slate-200 bg-white pl-3.5 pr-9 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+            >
+              <option value="2025/2026 - Semester Genap" selected>2025/2026 - Semester Genap</option>
+              <option value="2025/2026 - Semester Ganjil">2025/2026 - Semester Ganjil</option>
+              <option value="2026/2027 - Semester Ganjil">2026/2027 - Semester Ganjil</option>
+            </select>
+            <svg class="pointer-events-none w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Tutor Pengajar & Kapasitas Maksimal -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="cls-in-tutor" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Tutor Pengajar <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <select
+              id="cls-in-tutor"
+              name="tutorName"
+              required
+              class="appearance-none w-full h-10 rounded-xl border border-slate-200 bg-white pl-3.5 pr-9 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+            >
+              <option value="Budi Santoso, S.Pd">Budi Santoso, S.Pd</option>
+              <option value="Ratna Dewi, S.Pd">Ratna Dewi, S.Pd</option>
+              <option value="Siti Aminah, M.Pd.">Siti Aminah, M.Pd.</option>
+              <option value="Ahmad Fauzi, S.Pd.">Ahmad Fauzi, S.Pd.</option>
+              <option value="Dewi Lestari, S.Pd.">Dewi Lestari, S.Pd.</option>
+            </select>
+            <svg class="pointer-events-none w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <label for="cls-in-quota" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Kapasitas Maksimal Siswa <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="cls-in-quota"
+            name="quota"
+            type="number"
+            min="1"
+            max="200"
+            value="35"
+            required
+            class="w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <!-- Row 4: Hari Pertemuan & Jam KBM -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
+        <div>
+          <span class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Hari Pertemuan
+          </span>
+          <div id="cls-days-group" class="flex flex-wrap gap-1.5" role="group" aria-label="Pilih hari pertemuan">
+            {['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].map((day) => {
+              const isDefault = day === 'Senin' || day === 'Rabu';
+              return (
+                <button
+                  type="button"
+                  data-cls-day={day}
+                  aria-pressed={isDefault ? 'true' : 'false'}
+                  class:list={[
+                    'px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer',
+                    isDefault
+                      ? 'border-[#4F6AF5] bg-[#EEF2FF] text-[#4F6AF5] font-bold'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium',
+                  ]}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <label for="cls-in-time" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Jam KBM
+          </label>
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            <input
+              id="cls-in-time"
+              name="time"
+              type="text"
+              required
+              value="19:00 - 21:00 WIB"
+              placeholder="19:00 - 21:00 WIB"
+              class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button
+          id="cls-modal-cancel"
+          type="button"
+          class="px-5 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          id="cls-submit-btn"
+          type="submit"
+          class="admin-btn-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Simpan Kelas
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import {
+    escapeHtml,
+    loadClasses,
+    saveClasses,
+    type AdminClassItem,
+    type ClassStatus,
+    type ProgramCode,
+  } from '../../data/adminStore';
+
+  let classes: AdminClassItem[] = loadClasses();
+  let activeProgram = 'ALL';
+  let activeStatus = 'ALL';
+  let searchQuery = '';
+  let currentPage = 1;
+  const PAGE_SIZE = 6;
+  let openMenuId: string | null = null;
+
+  const progBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cls-prog]'));
+  const statusSelect = document.getElementById('cls-status-filter') as HTMLSelectElement | null;
+  const globalSearchInput = document.getElementById('admin-global-search') as HTMLInputElement | null;
+  const tbody = document.getElementById('cls-table-tbody');
+  const countLabel = document.getElementById('cls-count-label');
+  const prevBtn = document.getElementById('cls-prev-page') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('cls-next-page') as HTMLButtonElement | null;
+  const pageNumbersEl = document.getElementById('cls-page-numbers');
+
+  const kpiActiveEl = document.getElementById('cls-kpi-active');
+  const kpiStudentsEl = document.getElementById('cls-kpi-students');
+  const kpiCapacityEl = document.getElementById('cls-kpi-capacity');
+  const kpiTutorsEl = document.getElementById('cls-kpi-tutors');
+
+  const modal = document.getElementById('cls-modal') as HTMLDialogElement | null;
+  const modalTitle = document.getElementById('cls-modal-title');
+  const openAddBtn = document.getElementById('cls-open-add-btn');
+  const closeBtn = document.getElementById('cls-modal-close');
+  const cancelBtn = document.getElementById('cls-modal-cancel');
+  const form = document.getElementById('cls-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('cls-submit-btn');
+
+  const idInput = document.getElementById('cls-in-id') as HTMLInputElement | null;
+  const nameInput = document.getElementById('cls-in-name') as HTMLInputElement | null;
+  const codeInput = document.getElementById('cls-in-code') as HTMLInputElement | null;
+  const programInput = document.getElementById('cls-in-program') as HTMLSelectElement | null;
+  const tutorInput = document.getElementById('cls-in-tutor') as HTMLSelectElement | null;
+  const quotaInput = document.getElementById('cls-in-quota') as HTMLInputElement | null;
+  const timeInput = document.getElementById('cls-in-time') as HTMLInputElement | null;
+  const dayBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cls-day]'));
+
+  let selectedDays = new Set<string>(['Senin', 'Rabu']);
+
+  function syncDayButtons() {
+    dayBtns.forEach((btn) => {
+      const day = btn.dataset.clsDay || '';
+      const active = selectedDays.has(day);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-[#4F6AF5]', active);
+      btn.classList.toggle('bg-[#EEF2FF]', active);
+      btn.classList.toggle('text-[#4F6AF5]', active);
+      btn.classList.toggle('font-bold', active);
+      btn.classList.toggle('border-slate-200', !active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('text-slate-600', !active);
+      btn.classList.toggle('font-medium', !active);
+    });
+  }
+
+  dayBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const day = btn.dataset.clsDay || '';
+      if (!day) return;
+      if (selectedDays.has(day)) {
+        if (selectedDays.size > 1) selectedDays.delete(day);
+      } else {
+        selectedDays.add(day);
+      }
+      syncDayButtons();
+    });
+  });
+
+  function formatDaysList(): string {
+    const order = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const picked = order.filter((d) => selectedDays.has(d));
+    if (picked.length === 0) return 'Senin';
+    if (picked.length === 1) return picked[0];
+    if (picked.length === 2) return `${picked[0]} & ${picked[1]}`;
+    return `${picked.slice(0, -1).join(', ')} & ${picked[picked.length - 1]}`;
+  }
+
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'TR';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function getProgramBadgeClass(prog: ProgramCode): string {
+    if (prog === 'Paket A') return 'bg-amber-50 text-amber-700';
+    if (prog === 'Paket B') return 'bg-sky-50 text-sky-700';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function getStatusBadgeClass(status: ClassStatus): string {
+    if (status === 'Penuh') return 'bg-amber-50 text-amber-700';
+    if (status === 'Nonaktif') return 'bg-slate-100 text-slate-500';
+    return 'bg-[#EEF2FF] text-[#4F6AF5]';
+  }
+
+  function getStatusDotClass(status: ClassStatus): string {
+    if (status === 'Penuh') return 'bg-amber-500';
+    if (status === 'Nonaktif') return 'bg-slate-400';
+    return 'bg-[#4F6AF5]';
+  }
+
+  function updateKpis() {
+    const activeCount = classes.filter((c) => c.status !== 'Nonaktif').length;
+    const totalStudents = classes.reduce((s, c) => s + c.enrolled, 0);
+    const totalQuota = classes.reduce((s, c) => s + c.quota, 0);
+    const capPct = totalQuota > 0 ? Math.round((totalStudents / totalQuota) * 100) : 0;
+    const uniqueTutors = new Set(classes.map((c) => c.tutorName.trim().toLowerCase()).filter(Boolean)).size;
+
+    if (kpiActiveEl) kpiActiveEl.textContent = `${activeCount} Kelas`;
+    if (kpiStudentsEl) kpiStudentsEl.textContent = `${totalStudents.toLocaleString('id-ID')} Siswa`;
+    if (kpiCapacityEl) kpiCapacityEl.textContent = `${capPct}% Kapasitas Terisi`;
+    if (kpiTutorsEl) kpiTutorsEl.textContent = `${uniqueTutors} Pengajar`;
+  }
+
+  function renderClasses() {
+    updateKpis();
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = classes.filter((item) => {
+      const matchProg = activeProgram === 'ALL' || item.program === activeProgram;
+      const matchStatus = activeStatus === 'ALL' || item.status === activeStatus;
+      const matchSearch =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.code.toLowerCase().includes(q) ||
+        item.tutorName.toLowerCase().includes(q) ||
+        item.schedule.toLowerCase().includes(q);
+      return matchProg && matchStatus && matchSearch;
+    });
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    if (countLabel) {
+      if (total === 0) {
+        countLabel.textContent = 'Menampilkan 0 dari 0 kelas';
+      } else {
+        const from = startIdx + 1;
+        const to = startIdx + pageRows.length;
+        countLabel.innerHTML = `Menampilkan <strong class="text-[#0F172A]">${from}–${to}</strong> dari <strong class="text-[#0F172A]">${total}</strong> kelas`;
+      }
+    }
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    if (pageNumbersEl) {
+      pageNumbersEl.innerHTML = Array.from({ length: totalPages }, (_, i) => {
+        const page = i + 1;
+        const active = page === currentPage;
+        return `<button type="button" data-cls-page="${page}" class="w-7 h-7 rounded-lg text-xs font-bold inline-flex items-center justify-center cursor-pointer transition-colors ${
+          active
+            ? 'bg-[#4F6AF5] text-white'
+            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        }">${page}</button>`;
+      }).join('');
+    }
+
+    if (!tbody) return;
+    if (pageRows.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="py-16 px-6 text-center">
+            <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                <path d="M22 10v6" />
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+              </svg>
+            </div>
+            <p class="mt-3 text-sm font-bold text-[#0F172A]">Belum ada data rombongan belajar</p>
+            <p class="mt-1 text-xs text-slate-400 max-w-md mx-auto">
+              ${
+                classes.length === 0
+                  ? 'Daftar kelas masih kosong. Klik tombol <strong>+ Tambah Kelas</strong> di pojok kanan atas untuk menambahkan kelas baru.'
+                  : 'Tidak ada kelas yang cocok dengan filter atau pencarian saat ini.'
+              }
+            </p>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = pageRows
+      .map((item) => {
+        const pct = item.quota > 0 ? Math.min(100, Math.round((item.enrolled / item.quota) * 100)) : 0;
+        const isFull = pct >= 100 || item.status === 'Penuh';
+        const isMenuOpen = openMenuId === item.id;
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 px-6">
+              <p class="font-bold text-[#0F172A] leading-snug">${escapeHtml(item.name)}</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">Kode: ${escapeHtml(item.code)}</p>
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold ${getProgramBadgeClass(item.program)}">
+                ${escapeHtml(item.program)}
+              </span>
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-[#EEF2FF] text-[#4F6AF5] text-[10.5px] font-extrabold flex items-center justify-center shrink-0">
+                  ${escapeHtml(item.tutorInitials)}
+                </span>
+                <span class="font-semibold text-[#0F172A] leading-snug">${escapeHtml(item.tutorName)}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4 min-w-[155px]">
+              <div class="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                <span class="font-bold text-[#0F172A]">${item.enrolled} / ${item.quota} Siswa</span>
+                <span class="font-bold ${isFull ? 'text-amber-600' : 'text-slate-500'}">${pct}%</span>
+              </div>
+              <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  class="h-full rounded-full ${isFull ? 'bg-amber-600' : 'bg-[#4F6AF5]'}"
+                  style="width: ${pct}%;"
+                ></div>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-slate-600 font-medium leading-snug">
+              ${escapeHtml(item.schedule)}
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(item.status)}">
+                <span class="w-1.5 h-1.5 rounded-full ${getStatusDotClass(item.status)}"></span>
+                <span>${escapeHtml(item.status)}</span>
+              </span>
+            </td>
+            <td class="py-4 px-6 text-right relative">
+              <button
+                type="button"
+                data-cls-menu-toggle="${item.id}"
+                aria-label="Aksi untuk ${escapeHtml(item.name)}"
+                class="w-8 h-8 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.7" />
+                  <circle cx="12" cy="12" r="1.7" />
+                  <circle cx="12" cy="19" r="1.7" />
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                <div class="absolute right-6 top-12 z-30 w-36 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl text-left">
+                  <button
+                    type="button"
+                    data-cls-edit="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                    </svg>
+                    <span>Edit</span>
+                  </button>
+                  <div class="my-1 border-t border-slate-100"></div>
+                  <button
+                    type="button"
+                    data-cls-delete="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+                    </svg>
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  progBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeProgram = btn.dataset.clsProg ?? 'ALL';
+      currentPage = 1;
+      progBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('text-[#4F6AF5]', active);
+        b.classList.toggle('font-bold', active);
+        b.classList.toggle('shadow-xs', active);
+        b.classList.toggle('text-slate-600', !active);
+        b.classList.toggle('font-medium', !active);
+      });
+      renderClasses();
+    });
+  });
+
+  statusSelect?.addEventListener('change', () => {
+    activeStatus = statusSelect.value;
+    currentPage = 1;
+    renderClasses();
+  });
+
+  globalSearchInput?.addEventListener('input', () => {
+    searchQuery = globalSearchInput.value;
+    currentPage = 1;
+    renderClasses();
+  });
+
+  prevBtn?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderClasses();
+    }
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    currentPage += 1;
+    renderClasses();
+  });
+
+  pageNumbersEl?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-cls-page]');
+    if (!btn) return;
+    currentPage = Number(btn.dataset.clsPage ?? '1');
+    renderClasses();
+  });
+
+  openAddBtn?.addEventListener('click', () => {
+    form?.reset();
+    if (idInput) idInput.value = '';
+    selectedDays = new Set(['Senin', 'Rabu']);
+    syncDayButtons();
+    if (modalTitle) modalTitle.textContent = 'Tambah Kelas Baru';
+    if (submitBtn) submitBtn.textContent = 'Simpan Kelas';
+    modal?.showModal();
+  });
+
+  closeBtn?.addEventListener('click', () => modal?.close());
+  cancelBtn?.addEventListener('click', () => modal?.close());
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const editId = idInput?.value.trim() ?? '';
+    const name = nameInput?.value.trim() ?? '';
+    const code = codeInput?.value.trim().toUpperCase() ?? '';
+    const program = (programInput?.value || 'Paket C') as ProgramCode;
+    const tutorName = tutorInput?.value.trim() ?? '';
+    const quota = Math.max(1, Number(quotaInput?.value || 35));
+    const timeVal = timeInput?.value.trim() || '19:00 - 21:00 WIB';
+    const schedule = `${formatDaysList()}, ${timeVal}`;
+    if (!name || !code || !tutorName) return;
+
+    if (editId) {
+      classes = classes.map((item) => {
+        if (item.id !== editId) return item;
+        const nextStatus: ClassStatus = item.enrolled >= quota ? 'Penuh' : 'Aktif';
+        return {
+          ...item,
+          name,
+          code,
+          program,
+          tutorName,
+          tutorInitials: getInitials(tutorName),
+          quota,
+          schedule,
+          status: nextStatus,
+        };
+      });
+    } else {
+      classes.unshift({
+        id: `cls-${Date.now()}`,
+        name,
+        code,
+        program,
+        tutorName,
+        tutorInitials: getInitials(tutorName),
+        enrolled: 0,
+        quota,
+        schedule,
+        status: 'Aktif',
+      });
+    }
+
+    saveClasses(classes);
+    openMenuId = null;
+    modal?.close();
+    renderClasses();
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const menuToggle = target?.closest<HTMLButtonElement>('[data-cls-menu-toggle]');
+    if (menuToggle) {
+      const id = menuToggle.dataset.clsMenuToggle ?? null;
+      openMenuId = openMenuId === id ? null : id;
+      renderClasses();
+      return;
+    }
+
+    const editBtn = target?.closest<HTMLButtonElement>('[data-cls-edit]');
+    if (editBtn) {
+      const item = classes.find((c) => c.id === editBtn.dataset.clsEdit);
+      openMenuId = null;
+      renderClasses();
+      if (item) {
+        if (idInput) idInput.value = item.id;
+        if (nameInput) nameInput.value = item.name;
+        if (codeInput) codeInput.value = item.code;
+        if (programInput) programInput.value = item.program;
+        if (tutorInput) tutorInput.value = item.tutorName;
+        if (quotaInput) quotaInput.value = String(item.quota);
+        const parts = item.schedule.split(',');
+        const parsedTime = parts.length > 1 ? parts.slice(1).join(',').trim() : '19:00 - 21:00 WIB';
+        if (timeInput) timeInput.value = parsedTime;
+        const foundDays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].filter((d) =>
+          item.schedule.includes(d),
+        );
+        selectedDays = new Set(foundDays.length > 0 ? foundDays : ['Senin', 'Rabu']);
+        syncDayButtons();
+        if (modalTitle) modalTitle.textContent = 'Edit Data Kelas';
+        if (submitBtn) submitBtn.textContent = 'Simpan Perubahan';
+        modal?.showModal();
+      }
+      return;
+    }
+
+    const delBtn = target?.closest<HTMLButtonElement>('[data-cls-delete]');
+    if (delBtn) {
+      const id = delBtn.dataset.clsDelete;
+      classes = classes.filter((c) => c.id !== id);
+      saveClasses(classes);
+      openMenuId = null;
+      renderClasses();
+      return;
+    }
+
+    if (openMenuId) {
+      openMenuId = null;
+      renderClasses();
+    }
+  });
+
+  renderClasses();
+</script>

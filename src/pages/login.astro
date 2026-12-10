@@ -3,7 +3,6 @@ import MainLayout from '../layouts/MainLayout.astro';
 import { WHATSAPP_NUMBER } from '../data/contact';
 import {
   DUMMY_ADMIN_ACCOUNT,
-  DUMMY_SUPERVISOR_ACCOUNT,
   DUMMY_TEACHER_ACCOUNT,
 } from '../data/adminAuth';
 
@@ -272,22 +271,6 @@ const resetWaMessage = encodeURIComponent(
                 Isi Otomatis
               </button>
             </div>
-
-            <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-600">
-              <div class="min-w-0">
-                <span class="font-bold text-[#0B1628]">Demo Supervisor:</span>
-                <span class="ml-1 font-mono text-[10.5px] text-slate-500">
-                  {DUMMY_SUPERVISOR_ACCOUNT.email} / {DUMMY_SUPERVISOR_ACCOUNT.password}
-                </span>
-              </div>
-              <button
-                id="fill-supervisor-demo-btn"
-                type="button"
-                class="shrink-0 font-bold text-[#2563EB] hover:text-[#1d4ed8] transition-colors cursor-pointer"
-              >
-                Isi Otomatis
-              </button>
-            </div>
           </div>
         </form>
 
@@ -337,9 +320,7 @@ const resetWaMessage = encodeURIComponent(
   import {
     ADMIN_SESSION_KEY,
     DUMMY_ADMIN_ACCOUNT,
-    DUMMY_SUPERVISOR_ACCOUNT,
     DUMMY_TEACHER_ACCOUNT,
-    SUPERVISOR_SESSION_KEY,
     TEACHER_SESSION_KEY,
   } from '../data/adminAuth';
 
@@ -349,7 +330,6 @@ const resetWaMessage = encodeURIComponent(
   const rememberInput = document.getElementById('login-remember') as HTMLInputElement | null;
   const fillDemoBtn = document.getElementById('fill-admin-demo-btn');
   const fillTeacherDemoBtn = document.getElementById('fill-teacher-demo-btn');
-  const fillSupervisorDemoBtn = document.getElementById('fill-supervisor-demo-btn');
   const toggleBtn = document.getElementById('toggle-password-btn');
   const eyeOpen = document.getElementById('eye-open-icon');
   const eyeClosed = document.getElementById('eye-closed-icon');
@@ -413,18 +393,6 @@ const resetWaMessage = encodeURIComponent(
     }
     if (passwordInput) {
       passwordInput.value = DUMMY_TEACHER_ACCOUNT.password;
-      passwordInput.classList.remove('!border-[#DC2626]');
-    }
-    emailInput?.focus();
-  });
-
-  fillSupervisorDemoBtn?.addEventListener('click', () => {
-    if (emailInput) {
-      emailInput.value = DUMMY_SUPERVISOR_ACCOUNT.email;
-      emailInput.classList.remove('!border-[#DC2626]');
-    }
-    if (passwordInput) {
-      passwordInput.value = DUMMY_SUPERVISOR_ACCOUNT.password;
       passwordInput.classList.remove('!border-[#DC2626]');
     }
     emailInput?.focus();
@@ -519,40 +487,10 @@ const resetWaMessage = encodeURIComponent(
       return;
     }
 
-    const isSupervisorEmailMatch =
-      emailVal.toLowerCase() === DUMMY_SUPERVISOR_ACCOUNT.email.toLowerCase() ||
-      emailVal.toLowerCase() === DUMMY_SUPERVISOR_ACCOUNT.username.toLowerCase();
-
-    if (isSupervisorEmailMatch && passVal === DUMMY_SUPERVISOR_ACCOUNT.password) {
-      const sessionPayload = JSON.stringify({
-        id: DUMMY_SUPERVISOR_ACCOUNT.id,
-        email: DUMMY_SUPERVISOR_ACCOUNT.email,
-        name: DUMMY_SUPERVISOR_ACCOUNT.name,
-        role: DUMMY_SUPERVISOR_ACCOUNT.role,
-        initials: DUMMY_SUPERVISOR_ACCOUNT.initials,
-        loggedInAt: new Date().toISOString(),
-      });
-
-      localStorage.removeItem(SUPERVISOR_SESSION_KEY);
-      sessionStorage.removeItem(SUPERVISOR_SESSION_KEY);
-
-      if (rememberInput?.checked) {
-        localStorage.setItem(SUPERVISOR_SESSION_KEY, sessionPayload);
-      } else {
-        sessionStorage.setItem(SUPERVISOR_SESSION_KEY, sessionPayload);
-      }
-
-      showAlert('Login berhasil! Mengarahkan ke Panel Supervisor...', 'success');
-      window.setTimeout(() => {
-        window.location.href = '/supervisor';
-      }, 350);
-      return;
-    }
-
     emailInput?.classList.add('!border-[#DC2626]');
     passwordInput?.classList.add('!border-[#DC2626]');
     showAlert(
-      'Email atau kata sandi tidak sesuai. Gunakan akun Demo Admin, Pengajar, atau Supervisor di bawah.',
+      'Email atau kata sandi tidak sesuai. Gunakan akun Demo Admin atau Demo Pengajar di bawah.',
       'error',
     );
   });
