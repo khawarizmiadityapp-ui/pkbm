@@ -355,13 +355,25 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 <script>
   import {
     escapeHtml,
-    loadRegistrations,
-    saveRegistrations,
     type RegistrationDocument,
     type RegistrationHistoryItem,
     type RegStatus,
     type StudentRegistration,
   } from '../../../data/adminStore';
+
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
 
   const regCodeEl = document.getElementById('det-reg-code');
   const statusBadgeEl = document.getElementById('det-status-badge');
@@ -407,9 +419,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
   const params = new URLSearchParams(window.location.search);
   const requestedId = params.get('id') || '';
 
-  let registrations: StudentRegistration[] = loadRegistrations();
-  let currentStudent =
-    registrations.find((r) => r.id === requestedId) || registrations[0] || null;
+  let currentStudent: StudentRegistration | null = null;
 
   function showToast(message: string, isError = false) {
     if (!toastEl || !toastTextEl) return;
@@ -603,7 +613,31 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
     }
   }
 
-  function updateStudentStatus(nextStatus: RegStatus) {
+  async function fetchStudentDetail() {
+    if (!requestedId) {
+      renderDetailPage();
+      return;
+    }
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/admin/registrations/${encodeURIComponent(requestedId)}`,
+        { headers: getAuthHeaders() },
+      );
+      if (!res.ok) {
+        currentStudent = null;
+        renderDetailPage();
+        return;
+      }
+      const json = (await res.json()) as StudentRegistration | { data?: StudentRegistration };
+      currentStudent = 'data' in json && json.data ? json.data : (json as StudentRegistration);
+    } catch {
+      currentStudent = null;
+    } finally {
+      renderDetailPage();
+    }
+  }
+
+  async function updateStudentStatus(nextStatus: RegStatus) {
     if (!currentStudent) return;
     const note = verifierNoteInput?.value.trim() || '';
     const nowTime = new Intl.DateTimeFormat('id-ID', {
@@ -614,41 +648,49 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       minute: '2-digit',
     }).format(new Date());
 
-    const nextHistory: RegistrationHistoryItem[] = [
-      {
-        title:
-          nextStatus === 'Terverifikasi'
-            ? 'Berkas Diverifikasi oleh Admin PKBM'
-            : 'Berkas Ditolak oleh Admin PKBM',
-        timestamp: `${nowTime} WIB`,
-        note: note || undefined,
-      },
-      ...getHistory(currentStudent),
-    ];
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/admin/registrations/${encodeURIComponent(currentStudent.id)}/status`,
+        {
+          method: 'PATCH',
+          headers: getAuthHeaders(true),
+          body: JSON.stringify({ status: nextStatus, verifierNote: note }),
+        },
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-    const updatedStudent: StudentRegistration = {
-      ...currentStudent,
-      status: nextStatus,
-      verifierNote: note,
-      history: nextHistory,
-    };
+      const nextHistory: RegistrationHistoryItem[] = [
+        {
+          title:
+            nextStatus === 'Terverifikasi'
+              ? 'Berkas Diverifikasi oleh Admin PKBM'
+              : 'Berkas Ditolak oleh Admin PKBM',
+          timestamp: `${nowTime} WIB`,
+          note: note || undefined,
+        },
+        ...getHistory(currentStudent),
+      ];
 
-    registrations = registrations.map((r) =>
-      r.id === updatedStudent.id ? updatedStudent : r,
-    );
-    saveRegistrations(registrations);
-    currentStudent = updatedStudent;
-    renderDetailPage();
+      currentStudent = {
+        ...currentStudent,
+        status: nextStatus,
+        verifierNote: note,
+        history: nextHistory,
+      };
+      renderDetailPage();
 
-    if (nextStatus === 'Terverifikasi') {
-      showToast(`Berkas pendaftaran ${updatedStudent.name} berhasil diverifikasi.`);
-    } else {
-      showToast(`Berkas pendaftaran ${updatedStudent.name} ditandai ditolak.`, true);
+      if (nextStatus === 'Terverifikasi') {
+        showToast(`Berkas pendaftaran ${currentStudent.name} berhasil diverifikasi.`);
+      } else {
+        showToast(`Berkas pendaftaran ${currentStudent.name} ditandai ditolak.`, true);
+      }
+    } catch {
+      showToast('Gagal memperbarui status pendaftaran ke server API.', true);
     }
   }
 
-  verifyBtn?.addEventListener('click', () => updateStudentStatus('Terverifikasi'));
-  rejectBtn?.addEventListener('click', () => updateStudentStatus('Ditolak'));
+  verifyBtn?.addEventListener('click', () => void updateStudentStatus('Terverifikasi'));
+  rejectBtn?.addEventListener('click', () => void updateStudentStatus('Ditolak'));
   toastCloseBtn?.addEventListener('click', () => toastEl?.classList.add('hidden'));
   docCloseBtn?.addEventListener('click', () => docModal?.close());
 
@@ -684,5 +726,5 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
     }
   });
 
-  renderDetailPage();
+  void fetchStudentDetail();
 </script>

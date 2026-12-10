@@ -390,12 +390,24 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
   import { DUMMY_ADMIN_ACCOUNT } from '../../data/adminAuth';
   import {
     escapeHtml,
-    loadAccounts,
-    saveAccounts,
     type AccountRole,
     type AccountStatus,
     type AdminUserAccount,
   } from '../../data/adminStore';
+
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
 
   const DEFAULT_ADMIN_ROW: AdminUserAccount = {
     id: DUMMY_ADMIN_ACCOUNT.id,
@@ -409,7 +421,7 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
     isPrimary: true,
   };
 
-  let accounts: AdminUserAccount[] = loadAccounts(DEFAULT_ADMIN_ROW);
+  let accounts: AdminUserAccount[] = [DEFAULT_ADMIN_ROW];
   let activeRoleFilter = 'Semua Peran';
   let activeStatusFilter = 'ALL';
   let searchQuery = '';
@@ -704,7 +716,23 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
   roleCloseBtn?.addEventListener('click', () => roleModal?.close());
   roleCancelBtn?.addEventListener('click', () => roleModal?.close());
 
-  addForm?.addEventListener('submit', (event) => {
+  async function fetchAccounts() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/accounts`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as AdminUserAccount[] | { data?: AdminUserAccount[] };
+      const list = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+      if (list.length > 0) accounts = list;
+    } catch {
+      // Pertahankan DEFAULT_ADMIN_ROW jika endpoint akun belum tersedia
+    } finally {
+      renderAccounts();
+    }
+  }
+
+  addForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const fd = new FormData(addForm);
     const name = String(fd.get('name') || '').trim();
@@ -712,47 +740,55 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
     const nik = String(fd.get('nik') || '').trim();
     const role = (String(fd.get('role') || 'Tutor') as AccountRole);
     const password = String(fd.get('password') || '').trim();
-    const status: AccountStatus = 'Aktif';
     if (!name || !email || !nik || password.length < 8) return;
 
-    const joinedLabel = new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date());
-
-    accounts.unshift({
-      id: `acc-${Date.now()}`,
-      name,
-      initials: getInitials(name),
-      email,
-      nik,
-      role,
-      joinedLabel,
-      status,
-    });
-    saveAccounts(accounts);
-    currentPage = 1;
-    openMenuId = null;
-    addModal?.close();
-    renderAccounts();
-    showToast(`Akun baru "${name}" berhasil ditambahkan sebagai ${role}.`);
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/accounts`, {
+        method: 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({
+          name,
+          initials: getInitials(name),
+          email,
+          nik,
+          role,
+          password,
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchAccounts();
+      currentPage = 1;
+      openMenuId = null;
+      addModal?.close();
+      showToast(`Akun baru "${name}" berhasil ditambahkan sebagai ${role}.`);
+    } catch {
+      showToast('Endpoint tambah akun belum tersedia di server API.');
+    }
   });
 
-  roleForm?.addEventListener('submit', (event) => {
+  roleForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const id = editIdInput?.value ?? '';
     const newRole = (editRoleSelect?.value || 'Warga Belajar') as AccountRole;
     if (!id) return;
 
-    accounts = accounts.map((a) => (a.id === id ? { ...a, role: newRole } : a));
-    saveAccounts(accounts);
-    roleModal?.close();
-    renderAccounts();
-    showToast(`Peran akun berhasil diperbarui menjadi ${newRole}.`);
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/accounts/${encodeURIComponent(id)}/role`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({ role: newRole }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      accounts = accounts.map((a) => (a.id === id ? { ...a, role: newRole } : a));
+      roleModal?.close();
+      renderAccounts();
+      showToast(`Peran akun berhasil diperbarui menjadi ${newRole}.`);
+    } catch {
+      showToast('Gagal memperbarui peran akun di server API.');
+    }
   });
 
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', async (event) => {
     const target = event.target as HTMLElement | null;
 
     const menuToggle = target?.closest<HTMLButtonElement>('[data-acc-menu-toggle]');
@@ -783,7 +819,16 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
       openMenuId = null;
       renderAccounts();
       if (item) {
-        showToast(`Tautan reset kata sandi telah disiapkan untuk ${item.name} (${item.email}).`);
+        try {
+          const res = await fetch(
+            `${API_BASE_URL}/admin/accounts/${encodeURIComponent(item.id)}/reset-password`,
+            { method: 'POST', headers: getAuthHeaders() },
+          );
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          showToast(`Tautan reset kata sandi telah dikirim untuk ${item.name} (${item.email}).`);
+        } catch {
+          showToast('Endpoint reset kata sandi belum tersedia di server API.');
+        }
       }
       return;
     }
@@ -791,10 +836,20 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
     const toggleStatusBtn = target?.closest<HTMLButtonElement>('[data-acc-toggle-status]');
     if (toggleStatusBtn) {
       const id = toggleStatusBtn.dataset.accToggleStatus;
-      accounts = accounts.map((a) =>
-        a.id === id ? { ...a, status: a.status === 'Aktif' ? 'Nonaktif' : 'Aktif' } : a,
-      );
-      saveAccounts(accounts);
+      const current = accounts.find((a) => a.id === id);
+      if (!id || !current) return;
+      const nextStatus: AccountStatus = current.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/accounts/${encodeURIComponent(id)}/status`, {
+          method: 'PATCH',
+          headers: getAuthHeaders(true),
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        accounts = accounts.map((a) => (a.id === id ? { ...a, status: nextStatus } : a));
+      } catch {
+        showToast('Gagal mengubah status akun di server API.');
+      }
       openMenuId = null;
       renderAccounts();
       return;
@@ -803,8 +858,17 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
     const deleteBtn = target?.closest<HTMLButtonElement>('[data-acc-delete]');
     if (deleteBtn) {
       const id = deleteBtn.dataset.accDelete;
-      accounts = accounts.filter((a) => a.id !== id);
-      saveAccounts(accounts);
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/accounts/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        accounts = accounts.filter((a) => a.id !== id);
+      } catch {
+        showToast('Gagal menghapus akun di server API.');
+      }
       openMenuId = null;
       renderAccounts();
       return;
@@ -817,4 +881,5 @@ const roleFilterTabs = ['Semua Peran', 'Admin', 'Tutor', 'Warga Belajar'];
   });
 
   renderAccounts();
+  void fetchAccounts();
 </script>

@@ -369,16 +369,26 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 <script>
   import {
     escapeHtml,
-    loadRegistrations,
     PROGRAM_LABELS,
-    saveRegistrations,
     type ProgramCode,
     type RegistrationDocument,
   } from '../../../data/adminStore';
 
-  const existing = loadRegistrations();
-  const nextSeq = String(existing.length + 1).padStart(4, '0');
-  const generatedCode = `REG-2026-${nextSeq}`;
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
+
+  const generatedCode = `REG-2026-${String(Date.now()).slice(-4)}`;
 
   const regCodeEl = document.getElementById('reg-new-code');
   if (regCodeEl) regCodeEl.textContent = `#${generatedCode}`;
@@ -464,7 +474,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
     renderDocList();
   });
 
-  form?.addEventListener('submit', (event) => {
+  form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
@@ -483,10 +493,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       minute: '2-digit',
     }).format(now);
 
-    const newId = `reg-${Date.now()}`;
-    const list = loadRegistrations();
-    list.unshift({
-      id: newId,
+    const payload = {
       regCode: generatedCode,
       name,
       phone,
@@ -513,9 +520,24 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
           timestamp: `${dateLabel}, ${timeLabel} WIB`,
         },
       ],
-    });
-    saveRegistrations(list);
+    };
 
-    window.location.href = `/admin/pendaftaran/detail?id=${encodeURIComponent(newId)}`;
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/registrations`, {
+        method: 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const created = (await res.json().catch(() => null)) as
+        | { id?: string; data?: { id?: string } }
+        | null;
+      const createdId = created?.data?.id || created?.id || '';
+      window.location.href = createdId
+        ? `/admin/pendaftaran/detail?id=${encodeURIComponent(createdId)}`
+        : '/admin/pendaftaran';
+    } catch {
+      window.alert('Endpoint pendaftaran siswa belum tersedia di server API.');
+    }
   });
 </script>

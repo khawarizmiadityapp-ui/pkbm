@@ -420,14 +420,26 @@ const programTabs = [
 <script>
   import {
     escapeHtml,
-    loadClasses,
-    saveClasses,
     type AdminClassItem,
     type ClassStatus,
     type ProgramCode,
   } from '../../data/adminStore';
 
-  let classes: AdminClassItem[] = loadClasses();
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
+
+  let classes: AdminClassItem[] = [];
   let activeProgram = 'ALL';
   let activeStatus = 'ALL';
   let searchQuery = '';
@@ -773,7 +785,22 @@ const programTabs = [
   closeBtn?.addEventListener('click', () => modal?.close());
   cancelBtn?.addEventListener('click', () => modal?.close());
 
-  form?.addEventListener('submit', (event) => {
+  async function fetchClasses() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/classes`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as AdminClassItem[] | { data?: AdminClassItem[] };
+      classes = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+    } catch {
+      classes = [];
+    } finally {
+      renderClasses();
+    }
+  }
+
+  form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const editId = idInput?.value.trim() ?? '';
     const name = nameInput?.value.trim() ?? '';
@@ -785,44 +812,35 @@ const programTabs = [
     const schedule = `${formatDaysList()}, ${timeVal}`;
     if (!name || !code || !tutorName) return;
 
-    if (editId) {
-      classes = classes.map((item) => {
-        if (item.id !== editId) return item;
-        const nextStatus: ClassStatus = item.enrolled >= quota ? 'Penuh' : 'Aktif';
-        return {
-          ...item,
-          name,
-          code,
-          program,
-          tutorName,
-          tutorInitials: getInitials(tutorName),
-          quota,
-          schedule,
-          status: nextStatus,
-        };
-      });
-    } else {
-      classes.unshift({
-        id: `cls-${Date.now()}`,
-        name,
-        code,
-        program,
-        tutorName,
-        tutorInitials: getInitials(tutorName),
-        enrolled: 0,
-        quota,
-        schedule,
-        status: 'Aktif',
-      });
-    }
+    const payload = {
+      name,
+      code,
+      program,
+      tutorName,
+      tutorInitials: getInitials(tutorName),
+      quota,
+      schedule,
+    };
 
-    saveClasses(classes);
-    openMenuId = null;
-    modal?.close();
-    renderClasses();
+    try {
+      const url = editId
+        ? `${API_BASE_URL}/admin/classes/${encodeURIComponent(editId)}`
+        : `${API_BASE_URL}/admin/classes`;
+      const res = await fetch(url, {
+        method: editId ? 'PUT' : 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchClasses();
+      openMenuId = null;
+      modal?.close();
+    } catch {
+      window.alert('Endpoint manajemen kelas belum tersedia di server API.');
+    }
   });
 
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', async (event) => {
     const target = event.target as HTMLElement | null;
 
     const menuToggle = target?.closest<HTMLButtonElement>('[data-cls-menu-toggle]');
@@ -863,8 +881,17 @@ const programTabs = [
     const delBtn = target?.closest<HTMLButtonElement>('[data-cls-delete]');
     if (delBtn) {
       const id = delBtn.dataset.clsDelete;
-      classes = classes.filter((c) => c.id !== id);
-      saveClasses(classes);
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/classes/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        classes = classes.filter((c) => c.id !== id);
+      } catch {
+        window.alert('Gagal menghapus kelas di server API.');
+      }
       openMenuId = null;
       renderClasses();
       return;
@@ -877,4 +904,5 @@ const programTabs = [
   });
 
   renderClasses();
+  void fetchClasses();
 </script>

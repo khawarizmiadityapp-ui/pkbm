@@ -272,6 +272,10 @@ export interface CreatePesanDto {
   noHPPengirim: string;
 }
 
+export interface CreateBalasanDto {
+  isiBalasan: string;
+}
+
 export interface ContactBalasanItem {
   id?: number | string;
   namaAdmin?: string;
@@ -449,6 +453,16 @@ export const pkbmApi = {
     createPesan: (dto: CreatePesanDto) =>
       apiClient.post<ContactPesanItem | { message?: string; data?: ContactPesanItem }>(
         '/contact/pesan',
+        dto,
+        {
+          skipAuth: true,
+          redirectOnUnauthorized: false,
+        },
+      ),
+
+    createBalasan: (pesanId: number | string, dto: CreateBalasanDto) =>
+      apiClient.post<ContactBalasanItem | { message?: string; data?: ContactBalasanItem }>(
+        `/contact/${encodeURIComponent(String(pesanId))}/balasan`,
         dto,
         {
           skipAuth: true,

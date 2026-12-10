@@ -259,13 +259,25 @@ const blogCategories = ['Pendidikan', 'Keterampilan', 'Kegiatan PKBM', 'Pengumum
 <script>
   import {
     escapeHtml,
-    loadBlogs,
-    saveBlogs,
     type AdminBlogItem,
     type BlogCategoryType,
   } from '../../data/adminStore';
 
-  let adminBlogs: AdminBlogItem[] = loadBlogs();
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
+
+  let adminBlogs: AdminBlogItem[] = [];
   let blogSearchQuery = '';
   let selectedBlogId = '';
   let blogPendingImageDataUrl = '';
@@ -444,7 +456,23 @@ const blogCategories = ['Pendidikan', 'Keterampilan', 'Kegiatan PKBM', 'Pengumum
       .join('');
   }
 
+  async function fetchBlogs() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/blogs`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as AdminBlogItem[] | { data?: AdminBlogItem[] };
+      adminBlogs = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+    } catch {
+      adminBlogs = [];
+    } finally {
+      renderBlogList();
+    }
+  }
+
   renderBlogList();
+  void fetchBlogs();
 
   blogSearchInput?.addEventListener('input', () => {
     blogSearchQuery = blogSearchInput.value;
@@ -503,7 +531,7 @@ const blogCategories = ['Pendidikan', 'Keterampilan', 'Kegiatan PKBM', 'Pengumum
     });
   });
 
-  blogEditorForm?.addEventListener('submit', (event) => {
+  blogEditorForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const title = blogInputTitle?.value.trim() ?? '';
     const content = blogInputContent?.value.trim() ?? '';
@@ -516,55 +544,53 @@ const blogCategories = ['Pendidikan', 'Keterampilan', 'Kegiatan PKBM', 'Pengumum
     const editId = blogInputId?.value.trim() ?? '';
     const fallbackThumb = '/images/carosel/MIT_Banner.jpg';
 
-    if (editId) {
-      adminBlogs = adminBlogs.map((item) =>
-        item.id === editId
-          ? {
-              ...item,
-              title,
-              category,
-              summary,
-              content,
-              imageUrl: blogPendingImageDataUrl || item.imageUrl || fallbackThumb,
-            }
-          : item,
-      );
-    } else {
-      const dateLabel = new Intl.DateTimeFormat('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      }).format(new Date());
+    const payload = {
+      title,
+      category,
+      summary,
+      content,
+      imageUrl: blogPendingImageDataUrl || fallbackThumb,
+    };
 
-      adminBlogs.unshift({
-        id: `blog-${Date.now()}`,
-        title,
-        category,
-        summary,
-        content,
-        dateLabel,
-        views: 0,
-        imageUrl: blogPendingImageDataUrl || fallbackThumb,
+    try {
+      const url = editId
+        ? `${API_BASE_URL}/blogs/${encodeURIComponent(editId)}`
+        : `${API_BASE_URL}/blogs`;
+      const res = await fetch(url, {
+        method: editId ? 'PUT' : 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchBlogs();
+      resetBlogEditor();
+    } catch {
+      window.alert('Endpoint kelola blog belum tersedia di server API.');
     }
-
-    saveBlogs(adminBlogs);
-    resetBlogEditor();
   });
 
-  blogListEl?.addEventListener('click', (event) => {
+  blogListEl?.addEventListener('click', async (event) => {
     const target = event.target as HTMLElement | null;
 
     const delBtn = target?.closest<HTMLButtonElement>('[data-blog-delete]');
     if (delBtn) {
       event.stopPropagation();
       const id = delBtn.dataset.blogDelete;
-      adminBlogs = adminBlogs.filter((item) => item.id !== id);
-      saveBlogs(adminBlogs);
-      if (selectedBlogId === id) {
-        resetBlogEditor();
-      } else {
-        renderBlogList();
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/blogs/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        adminBlogs = adminBlogs.filter((item) => item.id !== id);
+        if (selectedBlogId === id) {
+          resetBlogEditor();
+        } else {
+          renderBlogList();
+        }
+      } catch {
+        window.alert('Gagal menghapus artikel blog di server API.');
       }
       return;
     }

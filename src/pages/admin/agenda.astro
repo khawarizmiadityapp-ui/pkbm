@@ -247,15 +247,27 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
 <script>
   import {
     escapeHtml,
-    loadAgendas,
-    saveAgendas,
     type AdminAgendaItem,
     type AgendaStatusType,
   } from '../../data/adminStore';
 
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
+
   const MONTH_SHORT_ID = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
 
-  let adminAgendas: AdminAgendaItem[] = loadAgendas();
+  let adminAgendas: AdminAgendaItem[] = [];
   let agActiveFilter = 'Semua';
   let agPendingImageDataUrl = '';
 
@@ -402,7 +414,23 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
       .join('');
   }
 
+  async function fetchAgendas() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/agendas`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as AdminAgendaItem[] | { data?: AdminAgendaItem[] };
+      adminAgendas = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+    } catch {
+      adminAgendas = [];
+    } finally {
+      renderAgendaList();
+    }
+  }
+
   renderAgendaList();
+  void fetchAgendas();
 
   agFilterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -441,7 +469,7 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
     reader.readAsDataURL(file);
   });
 
-  agEditorForm?.addEventListener('submit', (event) => {
+  agEditorForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const title = agInputTitle?.value.trim() ?? '';
     const dateIso = agInputDate?.value ?? '';
@@ -454,44 +482,36 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
     const { monthShort, dayNum } = parseDateParts(dateIso);
     const editId = agInputId?.value.trim() ?? '';
 
-    if (editId) {
-      adminAgendas = adminAgendas.map((item) =>
-        item.id === editId
-          ? {
-              ...item,
-              title,
-              status,
-              dateIso,
-              monthShort,
-              dayNum,
-              time,
-              location,
-              description,
-              imageUrl: agPendingImageDataUrl || item.imageUrl,
-            }
-          : item,
-      );
-    } else {
-      adminAgendas.unshift({
-        id: `ag-${Date.now()}`,
-        title,
-        status,
-        dateIso,
-        monthShort,
-        dayNum,
-        time,
-        location,
-        description,
-        imageUrl: agPendingImageDataUrl || undefined,
-      });
-    }
+    const payload = {
+      title,
+      status,
+      dateIso,
+      monthShort,
+      dayNum,
+      time,
+      location,
+      description,
+      imageUrl: agPendingImageDataUrl || undefined,
+    };
 
-    saveAgendas(adminAgendas);
-    resetAgendaEditor();
-    renderAgendaList();
+    try {
+      const url = editId
+        ? `${API_BASE_URL}/admin/agendas/${encodeURIComponent(editId)}`
+        : `${API_BASE_URL}/admin/agendas`;
+      const res = await fetch(url, {
+        method: editId ? 'PUT' : 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchAgendas();
+      resetAgendaEditor();
+    } catch {
+      window.alert('Endpoint kelola agenda belum tersedia di server API.');
+    }
   });
 
-  agListEl?.addEventListener('click', (event) => {
+  agListEl?.addEventListener('click', async (event) => {
     const target = event.target as HTMLElement | null;
 
     const editBtn = target?.closest<HTMLButtonElement>('[data-ag-edit]');
@@ -523,10 +543,19 @@ const agendaStatusTabs = ['Semua', 'Terjadwal', 'Pendaftaran', 'Selesai'];
     const delBtn = target?.closest<HTMLButtonElement>('[data-ag-delete]');
     if (delBtn) {
       const id = delBtn.dataset.agDelete;
-      adminAgendas = adminAgendas.filter((a) => a.id !== id);
-      saveAgendas(adminAgendas);
-      if (agInputId?.value === id) resetAgendaEditor();
-      renderAgendaList();
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/agendas/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        adminAgendas = adminAgendas.filter((a) => a.id !== id);
+        if (agInputId?.value === id) resetAgendaEditor();
+        renderAgendaList();
+      } catch {
+        window.alert('Gagal menghapus agenda di server API.');
+      }
     }
   });
 </script>
