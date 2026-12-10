@@ -241,6 +241,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     saveRegistrations,
     type RegStatus,
   } from '../../data/adminStore';
+  import { syncAdminCommentsWithApi } from '../../lib/apiClient';
 
   const dashKpiTotal = document.getElementById('dash-kpi-total');
   const dashKpiTotalNote = document.getElementById('dash-kpi-total-note');
@@ -423,4 +424,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   });
 
   renderDashboard();
+  void syncAdminCommentsWithApi().then(() => {
+    renderDashboard();
+  });
 </script>

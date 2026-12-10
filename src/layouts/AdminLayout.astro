@@ -704,12 +704,16 @@ const navItems: Array<{
 <script>
   import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
   import { loadComments } from '../data/adminStore';
+  import { syncAdminCommentsWithApi } from '../lib/apiClient';
 
   const sidebar = document.getElementById('admin-sidebar');
   const komentarBadge = document.getElementById('admin-nav-komentar-badge');
   if (komentarBadge) {
     const unreadCount = loadComments().filter((c) => !c.replied).length;
     komentarBadge.textContent = String(unreadCount);
+    void syncAdminCommentsWithApi().then((merged) => {
+      komentarBadge.textContent = String(merged.filter((c) => !c.replied).length);
+    });
   }
   const backdrop = document.getElementById('admin-sidebar-backdrop');
   const openSidebarBtn = document.getElementById('admin-sidebar-open');
