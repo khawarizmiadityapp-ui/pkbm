@@ -19,13 +19,12 @@ const programFilterTabs = ['Semua', 'Paket A', 'Paket B', 'Paket C'];
           Kelola data calon warga belajar dan verifikasi kelengkapan berkas pendaftaran.
         </p>
       </div>
-      <button
-        id="reg-open-add-btn"
-        type="button"
-        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer shadow-xs"
+      <a
+        href="/admin/pendaftaran/baru"
+        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold transition-colors shadow-xs"
       >
         + Daftarkan Siswa Baru
-      </button>
+      </a>
     </div>
 
     <div class="admin-kpi-grid">
@@ -422,7 +421,7 @@ const programFilterTabs = ['Semua', 'Paket A', 'Paket B', 'Paket C'];
             </p>
             ${
               registrations.length === 0
-                ? `<button type="button" data-open-reg-modal="true" class="admin-btn-primary mt-4 px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer">+ Daftarkan Siswa Baru</button>`
+                ? `<a href="/admin/pendaftaran/baru" class="admin-btn-primary mt-4 inline-block px-4 py-2 rounded-full text-xs font-bold transition-colors">+ Daftarkan Siswa Baru</a>`
                 : ''
             }
           </td>

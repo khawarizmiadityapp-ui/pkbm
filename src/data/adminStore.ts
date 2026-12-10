@@ -125,6 +125,21 @@ export interface AdminUserAccount {
   isPrimary?: boolean;
 }
 
+export type ClassStatus = 'Aktif' | 'Penuh' | 'Nonaktif';
+
+export interface AdminClassItem {
+  id: string;
+  name: string;
+  code: string;
+  program: ProgramCode;
+  tutorName: string;
+  tutorInitials: string;
+  enrolled: number;
+  quota: number;
+  schedule: string;
+  status: ClassStatus;
+}
+
 const KEYS = {
   registrations: 'pkbm_admin_registrations',
   gallery: 'pkbm_admin_gallery',
@@ -132,6 +147,7 @@ const KEYS = {
   blogs: 'pkbm_admin_blogs',
   comments: 'pkbm_admin_comments',
   accounts: 'pkbm_admin_accounts',
+  classes: 'pkbm_admin_classes',
 } as const;
 
 function readList<T>(key: string): T[] {
@@ -201,6 +217,14 @@ export function loadAccounts(defaultAdmin?: AdminUserAccount): AdminUserAccount[
 
 export function saveAccounts(items: AdminUserAccount[]): void {
   writeList(KEYS.accounts, items);
+}
+
+export function loadClasses(): AdminClassItem[] {
+  return readList<AdminClassItem>(KEYS.classes);
+}
+
+export function saveClasses(items: AdminClassItem[]): void {
+  writeList(KEYS.classes, items);
 }
 
 export function escapeHtml(text: string): string {
