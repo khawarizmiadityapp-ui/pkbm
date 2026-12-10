@@ -1,239 +1,346 @@
 ---
-interface CommentReply {
-  id: string;
-  author: string;
-  isAdmin?: boolean;
-  timeAgo: string;
-  body: string;
-  likes: number;
-  dislikes: number;
-  initials: string;
-  avatarBg: string;
-}
-
-interface CommentItem {
-  id: string;
-  author: string;
-  timeAgo: string;
-  subject?: string;
-  body: string;
-  likes: number;
-  isLiked?: boolean;
-  dislikes: number;
-  initials: string;
-  avatarBg: string;
-  replies?: CommentReply[];
-}
-
-const comments: CommentItem[] = [
-  {
-    id: 'c-1',
-    author: 'Rizky Pratama',
-    timeAgo: '4 jam lalu',
-    subject: 'Antusias Belajar',
-    body: 'Besok saya mulai belajar di PKBM ini, semoga lancar!',
-    likes: 12,
-    isLiked: true,
-    dislikes: 0,
-    initials: 'RP',
-    avatarBg: 'bg-sky-100 text-sky-700',
-  },
-  {
-    id: 'c-2',
-    author: 'Siti Nurhaliza',
-    timeAgo: '14 Nov 2026',
-    subject: 'Tanya Rekomendasi Vokasi',
-    body: 'Bisa rekomendasikan program keterampilan vokasi yang cocok untuk pemula? Saya ingin tahu mulai dari mana.',
-    likes: 0,
-    dislikes: 0,
-    initials: 'SN',
-    avatarBg: 'bg-amber-100 text-amber-800',
-    replies: [
-      {
-        id: 'r-1',
-        author: 'Admin PKBM',
-        isAdmin: true,
-        timeAgo: '14 Nov 2026',
-        body: 'Bisa sekali! Anda dapat mulai dari kelas Barista atau Kewirausahaan Digital sesuai minat dan jadwal Anda.',
-        likes: 1,
-        dislikes: 0,
-        initials: 'AD',
-        avatarBg: 'bg-[#0B2239] text-[#F5BA28]',
-      },
-    ],
-  },
-  {
-    id: 'c-3',
-    author: 'Bagus Santoso',
-    timeAgo: '12 Nov 2026',
-    subject: 'Pertanyaan Administrasi',
-    body: 'Bagaimana alur menyelesaikan administrasi pendaftaran untuk warga belajar pindahan?',
-    likes: 2,
-    dislikes: 1,
-    initials: 'BS',
-    avatarBg: 'bg-emerald-100 text-emerald-700',
-  },
-  {
-    id: 'c-4',
-    author: 'Dewi Lestari',
-    timeAgo: '10 Nov 2026',
-    subject: 'Informasi Warga Belajar',
-    body: 'Berapa jumlah warga belajar aktif di PKBM pada tahun ajaran ini?',
-    likes: 0,
-    dislikes: 0,
-    initials: 'DL',
-    avatarBg: 'bg-violet-100 text-violet-700',
-  },
-];
 ---
 
 <div class="bg-white border border-[#DCE3EA] rounded-2xl p-6 sm:p-8 shadow-[0_2px_12px_rgba(16,47,77,0.05)]">
-  <div>
-    <h2 class="text-xl sm:text-2xl font-bold text-[#102F4D] tracking-tight">
-      Comments
-    </h2>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#102F4D] tracking-tight">
+        Comments
+      </h2>
+      <p class="mt-1 text-xs text-[#687789]">
+        Di bagian ini, Anda dapat membaca komentar dan pertanyaan seputar PKBM Kampus Desa.
+      </p>
+    </div>
+
+    <button
+      id="contact-comments-refresh"
+      type="button"
+      aria-label="Muat ulang komentar"
+      class="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE3EA] bg-white hover:bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-[#102F4D] transition-colors cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+        <path d="M16 16h5v5" />
+      </svg>
+      <span>Muat Ulang</span>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div id="contact-comments-loading" class="mt-6 space-y-5" aria-live="polite">
+    <div class="flex items-start gap-3.5 animate-pulse">
+      <div class="w-9 h-9 rounded-full bg-slate-200 shrink-0"></div>
+      <div class="flex-1 space-y-2 py-1">
+        <div class="h-3 w-40 rounded bg-slate-200"></div>
+        <div class="h-3 w-full max-w-md rounded bg-slate-100"></div>
+      </div>
+    </div>
+    <div class="flex items-start gap-3.5 animate-pulse">
+      <div class="w-9 h-9 rounded-full bg-slate-200 shrink-0"></div>
+      <div class="flex-1 space-y-2 py-1">
+        <div class="h-3 w-32 rounded bg-slate-200"></div>
+        <div class="h-3 w-full max-w-sm rounded bg-slate-100"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div
+    id="contact-comments-error"
+    class="hidden mt-6 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3.5 text-xs text-[#991B1B]"
+    role="alert"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p id="contact-comments-error-text">Gagal memuat daftar komentar dari server.</p>
+      <button
+        id="contact-comments-retry"
+        type="button"
+        class="rounded-lg bg-white border border-[#FCA5A5] px-3 py-1 font-bold text-[#991B1B] hover:bg-red-50 transition-colors cursor-pointer"
+      >
+        Coba Lagi
+      </button>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div id="contact-comments-empty" class="hidden mt-6 py-10 text-center">
+    <p class="text-sm font-bold text-[#102F4D]">Belum ada komentar atau pertanyaan</p>
     <p class="mt-1 text-xs text-[#687789]">
-      Di bagian ini, Anda dapat membaca komentar dan pertanyaan seputar PKBM.
+      Jadilah yang pertama mengirim pertanyaan melalui formulir Kirim Pesan di atas.
     </p>
   </div>
 
-  <div id="contact-comments-list" class="mt-6 space-y-6">
-    {comments.map((item) => {
-      const adminReplies = (item.replies ?? []).filter((reply) => reply.isAdmin);
-      return (
+  <!-- Live Comments List -->
+  <div id="contact-comments-list" class="hidden mt-6 space-y-6"></div>
+
+  <!-- Cursor Pagination Footer -->
+  <div id="contact-comments-more-wrap" class="hidden mt-6 pt-4 border-t border-slate-100 text-center">
+    <button
+      id="contact-comments-more-btn"
+      type="button"
+      class="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE3EA] bg-white hover:bg-slate-50 px-4 py-2 text-xs font-semibold text-[#102F4D] disabled:opacity-60 transition-colors cursor-pointer"
+    >
+      Muat Lebih Banyak
+    </button>
+  </div>
+</div>
+
+<script>
+  import { escapeHtml } from '../../data/adminStore';
+  import {
+    ApiError,
+    extractBalasanText,
+    formatRelativeTimeId,
+    getInitialsFromName,
+    pkbmApi,
+    type ContactBalasanItem,
+    type ContactPesanItem,
+  } from '../../lib/apiClient';
+
+  const PAGE_LIMIT = 15;
+  const AVATAR_PALETTES = [
+    'bg-sky-100 text-sky-700',
+    'bg-amber-100 text-amber-800',
+    'bg-emerald-100 text-emerald-700',
+    'bg-violet-100 text-violet-700',
+    'bg-blue-100 text-[#2563EB]',
+  ];
+
+  const listEl = document.getElementById('contact-comments-list');
+  const loadingEl = document.getElementById('contact-comments-loading');
+  const errorEl = document.getElementById('contact-comments-error');
+  const errorTextEl = document.getElementById('contact-comments-error-text');
+  const retryBtn = document.getElementById('contact-comments-retry');
+  const refreshBtn = document.getElementById('contact-comments-refresh');
+  const emptyEl = document.getElementById('contact-comments-empty');
+  const moreWrapEl = document.getElementById('contact-comments-more-wrap');
+  const moreBtn = document.getElementById('contact-comments-more-btn') as HTMLButtonElement | null;
+
+  let loadedItems: ContactPesanItem[] = [];
+  let seenIds = new Set<number>();
+  let nextCursorId: number | null = null;
+  let hasMore = false;
+  let isFetching = false;
+
+  function renderReplyHtml(reply: ContactBalasanItem): string {
+    const bodyText = extractBalasanText(reply);
+    if (!bodyText) return '';
+    const author = (reply.namaAdmin || reply.author || reply.namaPengirim || 'Admin PKBM').trim();
+    const initials = getInitialsFromName(author);
+    const timeAgo = formatRelativeTimeId(reply.createdAt);
+
+    return `
+      <div class="flex items-start gap-3">
+        <div
+          class="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 select-none bg-[#0B2239] text-[#F5BA28]"
+          aria-hidden="true"
+        >
+          ${escapeHtml(initials)}
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+            <span class="font-bold text-[#102F4D]">${escapeHtml(author)}</span>
+            <span class="bg-blue-50 text-[#2563EB] text-[10px] font-bold px-1.5 py-0.5 rounded">
+              Admin
+            </span>
+            <span class="text-slate-400">&bull;</span>
+            <span class="text-[11px] text-slate-400">${escapeHtml(timeAgo)}</span>
+          </div>
+
+          <p class="mt-1 text-xs text-[#334155] leading-relaxed whitespace-pre-line">${escapeHtml(bodyText)}</p>
+
+          <div class="mt-2 flex items-center gap-4 text-[11px] text-slate-500">
+            <button
+              type="button"
+              data-like-btn
+              data-liked="false"
+              class="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M7 10v12" />
+                <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" />
+              </svg>
+              <span data-like-count>0</span>
+            </button>
+
+            <button
+              type="button"
+              data-dislike-btn
+              data-disliked="false"
+              class="inline-flex items-center gap-1 hover:text-red-500 transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17 14V2" />
+                <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z" />
+              </svg>
+              <span data-dislike-count>0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCommentItemHtml(item: ContactPesanItem, index: number): string {
+    const author = (item.namaPengirim || 'Pengunjung').trim();
+    const initials = getInitialsFromName(author);
+    const avatarBg = AVATAR_PALETTES[index % AVATAR_PALETTES.length];
+    const timeAgo = formatRelativeTimeId(item.createdAt);
+    const subject = (item.subjek || '').trim();
+    const repliesHtml = (item.balasan ?? [])
+      .map((reply) => renderReplyHtml(reply))
+      .filter(Boolean);
+
+    return `
       <article data-comment-item class="relative">
-        {adminReplies.length > 0 && (
-          <div
-            aria-hidden="true"
-            class="absolute left-[18px] top-11 bottom-3 w-px bg-slate-200 pointer-events-none"
-          ></div>
-        )}
+        ${
+          repliesHtml.length > 0
+            ? '<div aria-hidden="true" class="absolute left-[18px] top-11 bottom-3 w-px bg-slate-200 pointer-events-none"></div>'
+            : ''
+        }
 
         <div class="flex items-start gap-3.5">
           <div
-            class:list={[
-              'relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 select-none',
-              item.avatarBg,
-            ]}
+            class="relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 select-none ${avatarBg}"
             aria-hidden="true"
           >
-            {item.initials}
+            ${escapeHtml(initials)}
           </div>
 
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-              <span class="font-bold text-[#102F4D]">{item.author}</span>
+              <span class="font-bold text-[#102F4D]">${escapeHtml(author)}</span>
               <span class="text-slate-400">&bull;</span>
-              <span class="text-[11px] text-slate-400">{item.timeAgo}</span>
-              {item.subject && (
-                <span class="font-bold text-[#102F4D] ml-0.5">{item.subject}</span>
-              )}
+              <span class="text-[11px] text-slate-400">${escapeHtml(timeAgo)}</span>
+              ${
+                subject
+                  ? `<span class="font-bold text-[#102F4D] ml-0.5">${escapeHtml(subject)}</span>`
+                  : ''
+              }
             </div>
 
-            <p class="mt-1.5 text-xs sm:text-[13px] text-[#334155] leading-relaxed">
-              {item.body}
-            </p>
+            <p class="mt-1.5 text-xs sm:text-[13px] text-[#334155] leading-relaxed whitespace-pre-line">${escapeHtml(item.isiPesan || '')}</p>
 
             <div class="mt-2.5 flex items-center gap-4 text-[11px] text-slate-500">
               <button
                 type="button"
                 data-like-btn
-                data-liked={item.isLiked ? 'true' : 'false'}
-                class:list={[
-                  'inline-flex items-center gap-1 hover:text-[#6D28D9] transition-colors cursor-pointer',
-                  item.isLiked && 'text-[#6D28D9] font-bold',
-                ]}
+                data-liked="false"
+                class="inline-flex items-center gap-1 hover:text-[#6D28D9] transition-colors cursor-pointer"
               >
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill={item.isLiked ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M7 10v12" />
                   <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" />
                 </svg>
-                <span data-like-count>{item.likes}</span>
+                <span data-like-count>0</span>
               </button>
 
               <button
                 type="button"
                 data-dislike-btn
+                data-disliked="false"
                 class="inline-flex items-center gap-1 hover:text-red-500 transition-colors cursor-pointer"
               >
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M17 14V2" />
                   <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z" />
                 </svg>
-                <span data-dislike-count>{item.dislikes}</span>
+                <span data-dislike-count>0</span>
               </button>
             </div>
           </div>
         </div>
 
-        {adminReplies.length > 0 && (
-          <div class="pl-11 mt-4 space-y-4">
-            {adminReplies.map((reply) => (
-              <div class="flex items-start gap-3">
-                <div
-                  class:list={[
-                    'w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 select-none',
-                    reply.avatarBg,
-                  ]}
-                  aria-hidden="true"
-                >
-                  {reply.initials}
-                </div>
-
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                    <span class="font-bold text-[#102F4D]">{reply.author}</span>
-                    {reply.isAdmin && (
-                      <span class="bg-blue-50 text-[#2563EB] text-[10px] font-bold px-1.5 py-0.5 rounded">
-                        Admin
-                      </span>
-                    )}
-                    <span class="text-slate-400">&bull;</span>
-                    <span class="text-[11px] text-slate-400">{reply.timeAgo}</span>
-                  </div>
-
-                  <p class="mt-1 text-xs text-[#334155] leading-relaxed">
-                    {reply.body}
-                  </p>
-
-                  <div class="mt-2 flex items-center gap-4 text-[11px] text-slate-500">
-                    <button
-                      type="button"
-                      data-like-btn
-                      class="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors cursor-pointer"
-                    >
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M7 10v12" />
-                        <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" />
-                      </svg>
-                      <span data-like-count>{reply.likes}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      data-dislike-btn
-                      class="inline-flex items-center gap-1 hover:text-red-500 transition-colors cursor-pointer"
-                    >
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M17 14V2" />
-                        <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z" />
-                      </svg>
-                      <span data-dislike-count>{reply.dislikes}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        ${
+          repliesHtml.length > 0
+            ? `<div class="pl-11 mt-4 space-y-4">${repliesHtml.join('')}</div>`
+            : ''
+        }
       </article>
-      );
-    })}
-  </div>
-</div>
+    `;
+  }
 
-<script>
-  const listEl = document.getElementById('contact-comments-list');
+  function renderList() {
+    if (!listEl) return;
+
+    if (loadedItems.length === 0) {
+      listEl.classList.add('hidden');
+      emptyEl?.classList.remove('hidden');
+      moreWrapEl?.classList.add('hidden');
+      return;
+    }
+
+    emptyEl?.classList.add('hidden');
+    listEl.innerHTML = loadedItems
+      .map((item, idx) => renderCommentItemHtml(item, idx))
+      .join('');
+    listEl.classList.remove('hidden');
+    moreWrapEl?.classList.toggle('hidden', !hasMore);
+  }
+
+  async function loadCommentsPage(reset = false) {
+    if (isFetching) return;
+    isFetching = true;
+
+    if (reset) {
+      errorEl?.classList.add('hidden');
+      if (loadedItems.length === 0) {
+        loadingEl?.classList.remove('hidden');
+        listEl?.classList.add('hidden');
+        emptyEl?.classList.add('hidden');
+      }
+    } else if (moreBtn) {
+      moreBtn.disabled = true;
+      moreBtn.textContent = 'Memuat...';
+    }
+
+    try {
+      const response = await pkbmApi.contact.findAll({
+        withBalasan: true,
+        limit: PAGE_LIMIT,
+        cursorId: reset ? undefined : nextCursorId ?? undefined,
+      });
+
+      const incoming = Array.isArray(response?.data) ? response.data : [];
+
+      if (reset) {
+        loadedItems = [];
+        seenIds = new Set<number>();
+      }
+
+      for (const item of incoming) {
+        if (!seenIds.has(item.id)) {
+          seenIds.add(item.id);
+          loadedItems.push(item);
+        }
+      }
+
+      const effectiveLimit = response?.limit || PAGE_LIMIT;
+      nextCursorId = response?.nextCursorId ?? null;
+      hasMore = incoming.length >= effectiveLimit && nextCursorId !== null;
+
+      loadingEl?.classList.add('hidden');
+      errorEl?.classList.add('hidden');
+      renderList();
+    } catch (err) {
+      loadingEl?.classList.add('hidden');
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat komentar dari server API.';
+      if (errorTextEl) errorTextEl.textContent = msg;
+      errorEl?.classList.remove('hidden');
+    } finally {
+      isFetching = false;
+      if (moreBtn) {
+        moreBtn.disabled = false;
+        moreBtn.textContent = 'Muat Lebih Banyak';
+      }
+    }
+  }
 
   listEl?.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
@@ -262,82 +369,24 @@ const comments: CommentItem[] = [
       dislikeBtn.classList.toggle('text-red-500', !disliked);
       dislikeBtn.classList.toggle('font-bold', !disliked);
       countEl.textContent = String(disliked ? Math.max(0, current - 1) : current + 1);
-      return;
     }
   });
 
-  window.addEventListener('pkbm:new-contact-comment', (event) => {
-    if (!listEl) return;
-    const detail = (event as CustomEvent<{ name: string; subject?: string; message: string }>).detail;
-    if (!detail?.name || !detail?.message) return;
-
-    const initials = detail.name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'WB';
-
-    const article = document.createElement('article');
-    article.dataset.commentItem = '';
-    article.className = 'space-y-4';
-
-    const row = document.createElement('div');
-    row.className = 'flex items-start gap-3.5';
-
-    const avatar = document.createElement('div');
-    avatar.className = 'w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 select-none bg-blue-100 text-[#2563EB]';
-    avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = initials;
-
-    const content = document.createElement('div');
-    content.className = 'min-w-0 flex-1';
-
-    const meta = document.createElement('div');
-    meta.className = 'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs';
-    const nameSpan = document.createElement('span');
-    nameSpan.className = 'font-bold text-[#102F4D]';
-    nameSpan.textContent = detail.name;
-    const dotSpan = document.createElement('span');
-    dotSpan.className = 'text-slate-400';
-    dotSpan.textContent = '•';
-    const timeSpan = document.createElement('span');
-    timeSpan.className = 'text-[11px] text-slate-400';
-    timeSpan.textContent = 'Baru saja';
-    meta.append(nameSpan, dotSpan, timeSpan);
-
-    if (detail.subject) {
-      const subjectSpan = document.createElement('span');
-      subjectSpan.className = 'font-bold text-[#102F4D] ml-0.5';
-      subjectSpan.textContent = detail.subject;
-      meta.append(subjectSpan);
-    }
-
-    const body = document.createElement('p');
-    body.className = 'mt-1.5 text-xs sm:text-[13px] text-[#334155] leading-relaxed';
-    body.textContent = detail.message;
-
-    const actions = document.createElement('div');
-    actions.className = 'mt-2.5 flex items-center gap-4 text-[11px] text-slate-500';
-    actions.innerHTML = `
-      <button type="button" data-like-btn data-liked="false" class="inline-flex items-center gap-1 hover:text-[#6D28D9] transition-colors cursor-pointer">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M7 10v12" />
-          <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" />
-        </svg>
-        <span data-like-count>0</span>
-      </button>
-      <button type="button" data-dislike-btn class="inline-flex items-center gap-1 hover:text-red-500 transition-colors cursor-pointer">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M17 14V2" />
-          <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z" />
-        </svg>
-        <span data-dislike-count>0</span>
-      </button>
-    `;
-
-    content.append(meta, body, actions);
-    row.append(avatar, content);
-    article.appendChild(row);
-    listEl.prepend(article);
+  moreBtn?.addEventListener('click', () => {
+    void loadCommentsPage(false);
   });
+
+  retryBtn?.addEventListener('click', () => {
+    void loadCommentsPage(true);
+  });
+
+  refreshBtn?.addEventListener('click', () => {
+    void loadCommentsPage(true);
+  });
+
+  window.addEventListener('pkbm:contact-created', () => {
+    void loadCommentsPage(true);
+  });
+
+  void loadCommentsPage(true);
 </script>

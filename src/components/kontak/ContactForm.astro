@@ -13,8 +13,8 @@
     class="hidden mb-6 rounded-lg border border-[#20C968]/35 bg-[#ECFDF3] px-4 py-3 text-sm text-[#0F5132]"
   >
     <div class="flex items-start justify-between gap-3">
-      <p>
-        Terima kasih! Pesan berhasil disimulasikan pada mockup UI statis ini (belum terhubung ke server/API).
+      <p id="contact-form-feedback-text">
+        Terima kasih! Pesan Anda berhasil dikirim ke PKBM Kampus Desa dan akan segera ditindaklanjuti.
       </p>
       <button
         id="contact-feedback-close"
@@ -66,6 +66,8 @@
           name="name"
           type="text"
           required
+          minlength="3"
+          maxlength="150"
           placeholder="Nama Lengkap"
           class="w-full h-10 rounded-lg bg-white border border-[#DCE3EA] px-3.5 text-xs sm:text-sm text-[#102F4D] placeholder:text-[#687789]/70 focus:outline-none focus:border-[#102F4D] focus:ring-2 focus:ring-[#102F4D]/10 transition-colors"
         />
@@ -79,6 +81,7 @@
           id="contact-email"
           name="email"
           type="email"
+          maxlength="255"
           placeholder="email@contoh.com"
           class="w-full h-10 rounded-lg bg-white border border-[#DCE3EA] px-3.5 text-xs sm:text-sm text-[#102F4D] placeholder:text-[#687789]/70 focus:outline-none focus:border-[#102F4D] focus:ring-2 focus:ring-[#102F4D]/10 transition-colors"
         />
@@ -86,12 +89,15 @@
 
       <div>
         <label for="contact-phone" class="block text-xs font-semibold text-[#102F4D] mb-1.5">
-          Nomor HP
+          Nomor HP <span class="text-[#C84B17]" aria-hidden="true">*</span>
         </label>
         <input
           id="contact-phone"
           name="phone"
           type="tel"
+          required
+          minlength="10"
+          maxlength="20"
           placeholder="08xxxxxxxxxx"
           class="w-full h-10 rounded-lg bg-white border border-[#DCE3EA] px-3.5 text-xs sm:text-sm text-[#102F4D] placeholder:text-[#687789]/70 focus:outline-none focus:border-[#102F4D] focus:ring-2 focus:ring-[#102F4D]/10 transition-colors"
         />
@@ -105,6 +111,7 @@
           id="contact-subject"
           name="subject"
           type="text"
+          maxlength="150"
           placeholder="Seperti Apa Lingkungan..."
           class="w-full h-10 rounded-lg bg-white border border-[#DCE3EA] px-3.5 text-xs sm:text-sm text-[#102F4D] placeholder:text-[#687789]/70 focus:outline-none focus:border-[#102F4D] focus:ring-2 focus:ring-[#102F4D]/10 transition-colors"
         />
@@ -120,6 +127,8 @@
         name="message"
         rows="4"
         required
+        minlength="3"
+        maxlength="1000"
         placeholder="Tulis pesan Anda di sini..."
         class="w-full rounded-lg bg-white border border-[#DCE3EA] p-3.5 text-xs sm:text-sm text-[#102F4D] placeholder:text-[#687789]/70 focus:outline-none focus:border-[#102F4D] focus:ring-2 focus:ring-[#102F4D]/10 transition-colors resize-y"
       ></textarea>
@@ -127,19 +136,21 @@
 
     <div class="pt-1">
       <button
+        id="contact-submit-btn"
         type="submit"
-        class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1E33] hover:bg-[#153A5B] text-white font-semibold text-xs px-5 py-2.5 shadow-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A820]"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1E33] hover:bg-[#153A5B] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-xs px-5 py-2.5 shadow-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A820]"
       >
         <svg width="14" height="14" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" />
         </svg>
-        <span>Kirim Pesan</span>
+        <span id="contact-submit-label">Kirim Pesan</span>
       </button>
     </div>
   </form>
 </div>
 
 <script>
+  import { ApiError, pkbmApi, type CreatePesanDto } from '../../lib/apiClient';
   import { attachCustomFormValidation, clearAllFormErrors } from '../../scripts/formValidation';
 
   const form = document.getElementById('contact-mockup-form') as HTMLFormElement | null;
@@ -148,24 +159,73 @@
   const errorBox = document.getElementById('contact-form-error');
   const errorText = document.getElementById('contact-form-error-text');
   const closeError = document.getElementById('contact-error-close');
+  const submitBtn = document.getElementById('contact-submit-btn') as HTMLButtonElement | null;
+  const submitLabel = document.getElementById('contact-submit-label');
+
+  function showServerError(msg: string) {
+    feedback?.classList.add('hidden');
+    if (errorText) errorText.textContent = msg;
+    errorBox?.classList.remove('hidden');
+  }
 
   attachCustomFormValidation(form, {
     summaryBox: errorBox,
     summaryTextEl: errorText,
-    onValidSubmit: (validForm) => {
+    onValidSubmit: async (validForm) => {
       const fd = new FormData(validForm);
-      window.dispatchEvent(
-        new CustomEvent('pkbm:new-contact-comment', {
-          detail: {
-            name: String(fd.get('name') || '').trim(),
-            subject: String(fd.get('subject') || '').trim(),
-            message: String(fd.get('message') || '').trim(),
-          },
-        }),
-      );
-      clearAllFormErrors(validForm, errorBox);
-      feedback?.classList.remove('hidden');
-      validForm.reset();
+      const namaPengirim = String(fd.get('name') || '').trim();
+      const emailPengirim = String(fd.get('email') || '').trim();
+      const noHPPengirim = String(fd.get('phone') || '').trim();
+      const subjek = String(fd.get('subject') || '').trim();
+      const isiPesan = String(fd.get('message') || '').trim();
+
+      if (namaPengirim.length < 3) {
+        showServerError('Nama Lengkap minimal 3 karakter.');
+        return;
+      }
+      if (noHPPengirim.length < 10) {
+        showServerError('Nomor HP minimal 10 digit.');
+        return;
+      }
+      if (isiPesan.length < 3) {
+        showServerError('Pesan minimal 3 karakter.');
+        return;
+      }
+
+      const payload: CreatePesanDto = {
+        namaPengirim,
+        noHPPengirim,
+        isiPesan,
+      };
+      if (subjek) payload.subjek = subjek;
+      if (emailPengirim) payload.emailPengirim = emailPengirim;
+
+      feedback?.classList.add('hidden');
+      errorBox?.classList.add('hidden');
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Mengirim...';
+
+      try {
+        const result = await pkbmApi.contact.createPesan(payload);
+        clearAllFormErrors(validForm, errorBox);
+        feedback?.classList.remove('hidden');
+        validForm.reset();
+
+        window.dispatchEvent(
+          new CustomEvent('pkbm:contact-created', {
+            detail: { payload, result },
+          }),
+        );
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal mengirim pesan ke server. Silakan periksa koneksi Anda lalu coba lagi.';
+        showServerError(msg);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = 'Kirim Pesan';
+      }
     },
   });
 

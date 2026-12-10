@@ -47,6 +47,14 @@ function getErrorMessage(form: HTMLFormElement, field: ValidatableField): string
     return 'Format email belum valid (contoh: nama@email.com).';
   }
 
+  if (field.validity.tooShort && field.minLength > 0) {
+    return `${label} minimal ${field.minLength} karakter.`;
+  }
+
+  if (field.validity.tooLong && field.maxLength > 0) {
+    return `${label} maksimal ${field.maxLength} karakter.`;
+  }
+
   return `Mohon periksa kembali isian ${label}.`;
 }
 
