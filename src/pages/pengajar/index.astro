@@ -9,8 +9,8 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
   title="PKBM Kampus Desa - Dashboard Pengajar"
 >
   <section class="space-y-5">
-    <!-- Top Greeting & Moodle CTA -->
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <!-- Top Greeting & Moodle CTA Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-4">
       <div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
           Dashboard Pengajar
@@ -105,12 +105,12 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
         </div>
       </div>
 
-      <!-- Card 3: Pengumuman Aktif -->
+      <!-- Card 3: Jumlah Blog aktif -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-4">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-medium text-slate-500">Pengumuman Aktif</p>
-            <p id="pg-kpi-ann" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
+            <p class="text-xs font-medium text-slate-500">Jumlah Blog aktif</p>
+            <p id="pg-kpi-blogs" class="mt-2.5 text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight tabular-nums leading-none">
               0
             </p>
           </div>
@@ -123,8 +123,8 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
         </div>
 
         <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span>Terpublikasi ke papan kelas</span>
-          <a href="/pengajar/pengumuman" class="font-bold text-[#4F6AF5] hover:underline shrink-0">
+          <span>Terpublikasi ke Papan artikel</span>
+          <a href="/pengajar/blog" class="font-bold text-[#4F6AF5] hover:underline shrink-0">
             Kelola
           </a>
         </div>
@@ -136,10 +136,10 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
       <p class="text-[13px] font-bold text-[#0F172A]">Aksi Cepat Pengajar</p>
       <div class="flex flex-wrap items-center gap-2.5">
         <a
-          href="/pengajar/pengumuman?add=1"
+          href="/pengajar/blog?add=1"
           class="pg-btn-primary px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
         >
-          <span>+ Buat Pengumuman</span>
+          <span>+ Buat Artikel Terbaru</span>
         </a>
         <a
           href="/pengajar/absensi"
@@ -154,20 +154,20 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
       </div>
     </div>
 
-    <!-- Main 2-Column Section: Rekap Nilai Terbaru + Pengumuman Kelas Terbaru -->
+    <!-- Main 2-Column Section: Rekap Nilai Terbaru + Artikel terbaru -->
     <div class="pg-dashboard-grid">
-      <!-- Left: Rekap Nilai Terbaru (via Moodle API) -->
+      <!-- Left: Rekap Nilai Terbaru -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
         <div class="px-6 py-5 flex items-start justify-between gap-3">
           <div>
             <h3 class="text-[15px] font-bold text-[#0F172A]">
-              Rekap Nilai Terbaru (via Moodle API)
+              Rekap Nilai Terbaru
             </h3>
             <p class="mt-0.5 text-xs text-slate-400">
               Pembaruan otomatis dari tugas dan kuis di Moodle
             </p>
           </div>
-          <a href="/pengajar/nilai" class="text-xs font-bold text-[#4F6AF5] hover:underline shrink-0">
+          <a href="/pengajar/absensi" class="text-xs font-bold text-[#4F6AF5] hover:underline shrink-0">
             Lihat Semua
           </a>
         </div>
@@ -186,31 +186,24 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
         </div>
       </div>
 
-      <!-- Right: Pengumuman Kelas Terbaru -->
+      <!-- Right: Artikel terbaru -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
-        <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="text-[15px] font-bold text-[#0F172A] leading-snug">
-            Pengumuman Kelas Terbaru
+            Artikel terbaru
           </h3>
-          <a
-            href="/pengajar/pengumuman?add=1"
-            class="pg-btn-primary px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors"
-          >
-            + Buat Pengumuman
-          </a>
         </div>
 
-        <div id="pg-recent-announcements" class="mt-4 space-y-3"></div>
+        <div id="pg-recent-blogs" class="mt-4 space-y-3"></div>
       </div>
     </div>
   </section>
 </PengajarLayout>
 
 <script>
-  import { escapeHtml } from '../../data/adminStore';
+  import { escapeHtml, loadBlogs } from '../../data/adminStore';
   import { TEACHER_SESSION_KEY } from '../../data/adminAuth';
   import {
-    loadTeacherAnnouncements,
     loadTeacherAttendance,
     loadTeacherGrades,
   } from '../../data/pengajarStore';
@@ -235,20 +228,20 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
   const attNoteEl = document.getElementById('pg-kpi-att-note');
   const avgEl = document.getElementById('pg-kpi-avg');
   const avgSyncEl = document.getElementById('pg-kpi-avg-sync');
-  const annCountEl = document.getElementById('pg-kpi-ann');
+  const blogsCountEl = document.getElementById('pg-kpi-blogs');
   const gradesTbody = document.getElementById('pg-recent-grades');
-  const annListEl = document.getElementById('pg-recent-announcements');
+  const blogsListEl = document.getElementById('pg-recent-blogs');
 
-  function getSubjectBadgeClass(subject: string): string {
-    const lower = subject.toLowerCase();
-    if (lower.includes('umum')) return 'bg-slate-200/70 text-slate-600';
+  function getCategoryBadgeClass(category: string): string {
+    const lower = category.toLowerCase();
+    if (lower.includes('pengumuman')) return 'bg-slate-200/70 text-slate-600';
     return 'bg-[#EEF2FF] text-[#4F6AF5]';
   }
 
   function renderTeacherDashboard() {
     const attendance = loadTeacherAttendance();
     const grades = loadTeacherGrades();
-    const announcements = loadTeacherAnnouncements();
+    const blogs = loadBlogs();
 
     // Attendance KPI
     const totalAtt = attendance.length;
@@ -276,8 +269,8 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
         grades.length > 0 ? `Terakhir sinkron: ${grades[0].syncedAt}` : 'Belum disinkronkan';
     }
 
-    // Announcements KPI
-    if (annCountEl) annCountEl.textContent = String(announcements.length);
+    // Active Blogs KPI
+    if (blogsCountEl) blogsCountEl.textContent = String(blogs.length);
 
     // Recent Grades Table
     if (gradesTbody) {
@@ -295,7 +288,7 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
               </div>
               <p class="mt-3 text-xs font-bold text-[#0F172A]">Belum ada data nilai dari Moodle</p>
               <p class="mt-1 text-[11px] text-slate-400 max-w-xs mx-auto">
-                Rekap nilai tugas dan kuis siswa akan muncul otomatis setelah sinkronisasi Moodle API aktif.
+                Rekap nilai tugas dan kuis siswa akan muncul otomatis setelah sinkronisasi atau input di Absensi Kelas.
               </p>
             </td>
           </tr>
@@ -325,43 +318,45 @@ import { DUMMY_TEACHER_ACCOUNT } from '../../data/adminAuth';
       }
     }
 
-    // Recent Announcements
-    if (annListEl) {
-      if (announcements.length === 0) {
-        annListEl.innerHTML = `
+    // Recent Blog Articles
+    if (blogsListEl) {
+      if (blogs.length === 0) {
+        blogsListEl.innerHTML = `
           <div class="py-10 px-4 text-center rounded-xl border border-dashed border-slate-200">
             <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="m3 11 18-5v12L3 14v-3z" />
-                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
               </svg>
             </div>
-            <p class="mt-3 text-xs font-bold text-[#0F172A]">Belum ada pengumuman kelas</p>
+            <p class="mt-3 text-xs font-bold text-[#0F172A]">Belum ada artikel terbaru</p>
             <p class="mt-1 text-[11px] text-slate-400">
-              Pengumuman terbaru yang dipublikasikan akan tampil di sini.
+              Artikel yang diterbitkan melalui Kelola Blog akan tampil di sini.
             </p>
           </div>
         `;
       } else {
-        annListEl.innerHTML = announcements
+        blogsListEl.innerHTML = blogs
           .slice(0, 3)
           .map(
-            (ann) => `
+            (post) => `
               <a
-                href="/pengajar/pengumuman"
+                href="/pengajar/blog"
                 class="block rounded-xl bg-[#F8FAFC] border border-slate-200/70 hover:border-indigo-200 p-4 transition-colors"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${getSubjectBadgeClass(ann.subject)}">
-                    ${escapeHtml(ann.subject)}
+                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${getCategoryBadgeClass(post.category)}">
+                    ${escapeHtml(post.category)}
                   </span>
-                  <span class="text-[10.5px] text-slate-400 shrink-0">${escapeHtml(ann.timeLabel)}</span>
+                  <span class="text-[10.5px] text-slate-400 shrink-0">${escapeHtml(post.dateLabel)}</span>
                 </div>
                 <p class="mt-2 text-xs font-bold text-[#0F172A] leading-snug">
-                  ${escapeHtml(ann.title)}
+                  ${escapeHtml(post.title)}
                 </p>
                 <p class="mt-1 text-[11.5px] text-slate-500 leading-relaxed line-clamp-2">
-                  ${escapeHtml(ann.body)}
+                  ${escapeHtml(post.summary)}
                 </p>
               </a>
             `,

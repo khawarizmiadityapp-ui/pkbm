@@ -11,6 +11,7 @@ export interface AdminAccount {
 
 export const ADMIN_SESSION_KEY = 'pkbm_admin_session';
 export const TEACHER_SESSION_KEY = 'pkbm_teacher_session';
+export const SUPERVISOR_SESSION_KEY = 'pkbm_supervisor_session';
 
 export const DUMMY_ADMIN_ACCOUNT: AdminAccount = {
   id: 'admin-1',
@@ -31,4 +32,14 @@ export const DUMMY_TEACHER_ACCOUNT: AdminAccount = {
   role: 'Tutor Paket C',
   subtitle: 'Tutor Paket C - Bahasa Indonesia & IPS',
   initials: 'RD',
+};
+
+export const DUMMY_SUPERVISOR_ACCOUNT: AdminAccount = {
+  id: 'supervisor-1',
+  username: 'supervisor',
+  email: 'supervisor@pkbmkampusdesa.id',
+  password: 'supervisor123',
+  name: 'Koordinator Utama (Supervisor)',
+  role: 'PKBM Kampus Desa',
+  initials: 'KU',
 };

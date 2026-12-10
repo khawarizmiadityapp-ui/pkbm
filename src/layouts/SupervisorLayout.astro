@@ -1,0 +1,548 @@
+---
+import MainLayout from './MainLayout.astro';
+import { DUMMY_SUPERVISOR_ACCOUNT, SUPERVISOR_SESSION_KEY } from '../data/adminAuth';
+
+export type SupervisorNavId = 'dashboard' | 'monitoring';
+
+interface Props {
+  activeNav: SupervisorNavId;
+  pageTitle?: string;
+  title?: string;
+  description?: string;
+  searchPlaceholder?: string;
+}
+
+const {
+  activeNav,
+  pageTitle = 'Dashboard & Laporan',
+  title = `PKBM Kampus Desa - ${pageTitle} (Supervisor)`,
+  description = 'Panel Supervisor PKBM Kampus Desa untuk pemantauan statistik akademik, laporan berkala, dan monitoring KBM & LMS.',
+  searchPlaceholder = 'Cari warga belajar, rombel, atau laporan...',
+} = Astro.props;
+
+const navItems: Array<{
+  id: SupervisorNavId;
+  label: string;
+  href: string;
+  icon: string;
+}> = [
+  { id: 'dashboard', label: 'Dashboard & Laporan', href: '/supervisor', icon: 'dashboard' },
+  { id: 'monitoring', label: 'Monitoring KBM & LMS', href: '/supervisor/monitoring', icon: 'monitoring' },
+];
+---
+
+<MainLayout title={title} description={description} hideChrome={true}>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </Fragment>
+
+  <!-- Instant Auth Guard Script -->
+  <script is:inline define:vars={{ sessionKey: SUPERVISOR_SESSION_KEY }}>
+    (function () {
+      var raw = window.localStorage.getItem(sessionKey) || window.sessionStorage.getItem(sessionKey);
+      if (!raw) {
+        window.location.replace('/login?auth=required');
+      }
+    })();
+  </script>
+
+  <div id="supervisor-shell" class="sv-shell min-h-screen bg-[#F7F9FC] text-[#0F172A]">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sv-sidebar-backdrop" class="sv-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside
+      id="sv-sidebar"
+      aria-label="Navigasi Panel Supervisor"
+      class="sv-sidebar bg-white border-r border-slate-200/80"
+    >
+      <div class="flex flex-col flex-1 min-h-0">
+        <!-- Brand Header -->
+        <div class="px-5 h-[72px] flex items-center justify-between gap-3 shrink-0">
+          <a href="/" class="flex items-center gap-3 group min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF2FF] border border-indigo-100 text-[#4F6AF5] flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path>
+                <path d="M22 10v6"></path>
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+              </svg>
+            </div>
+            <div class="leading-tight min-w-0">
+              <span class="block text-[13.5px] font-extrabold text-[#0F172A] tracking-tight truncate">
+                PKBM Kampus Desa
+              </span>
+              <span class="block text-[11px] font-medium text-slate-400 truncate">
+                Panel Supervisor
+              </span>
+            </div>
+          </a>
+
+          <button
+            id="sv-sidebar-close"
+            type="button"
+            aria-label="Tutup menu supervisor"
+            class="sv-mobile-only w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="px-3.5 py-2 space-y-1 overflow-y-auto flex-1">
+          {navItems.map((item) => {
+            const isActive = item.id === activeNav;
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors text-left',
+                  isActive
+                    ? 'sv-nav-active'
+                    : 'text-slate-500 hover:bg-slate-50 hover:text-[#0F172A]',
+                ]}
+              >
+                {item.icon === 'dashboard' && (
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                )}
+                {item.icon === 'monitoring' && (
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                  </svg>
+                )}
+                <span class="leading-snug truncate">{item.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+
+      <!-- Bottom Academic Period -->
+      <div class="p-4 border-t border-slate-100 shrink-0">
+        <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-3">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#4F6AF5]">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>Periode Aktif</span>
+          </div>
+          <p class="mt-1 text-[11px] font-bold text-[#0F172A] leading-snug">
+            Tahun Ajaran 2025/2026 &bull; Semester Genap
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="sv-main">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 h-[72px] bg-white border-b border-slate-200/80 px-5 sm:px-7 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            id="sv-sidebar-open"
+            type="button"
+            aria-label="Buka menu navigasi supervisor"
+            class="sv-mobile-only w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 items-center justify-center shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-4 shrink-0">
+          <!-- Top Search Box -->
+          <div class="sv-search-wrap relative">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              id="sv-global-search"
+              type="search"
+              placeholder={searchPlaceholder}
+              aria-label="Cari di panel supervisor"
+              class="w-full h-10 rounded-full border border-slate-200/80 bg-[#F1F5F9]/80 focus:bg-white pl-9 pr-4 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-colors"
+            />
+          </div>
+
+          <!-- Supervisor Profile Dropdown -->
+          <div class="relative">
+            <button
+              id="sv-profile-btn"
+              type="button"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:bg-slate-50 transition-colors cursor-pointer text-left"
+            >
+              <span
+                id="sv-profile-initials"
+                class="sv-avatar-primary w-9 h-9 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0"
+              >
+                {DUMMY_SUPERVISOR_ACCOUNT.initials}
+              </span>
+              <span class="sv-profile-meta leading-tight">
+                <span id="sv-profile-name" class="block text-xs font-bold text-[#0F172A]">
+                  {DUMMY_SUPERVISOR_ACCOUNT.name}
+                </span>
+                <span id="sv-profile-role" class="block text-[11px] text-slate-400">
+                  {DUMMY_SUPERVISOR_ACCOUNT.role}
+                </span>
+              </span>
+              <svg
+                id="sv-profile-chevron"
+                class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            <div
+              id="sv-profile-menu"
+              role="menu"
+              class="hidden absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl z-40"
+            >
+              <div class="px-3 py-2 border-b border-slate-100">
+                <p id="sv-menu-name" class="text-xs font-bold text-[#0F172A] truncate">
+                  {DUMMY_SUPERVISOR_ACCOUNT.name}
+                </p>
+                <p id="sv-menu-email" class="text-[11px] text-slate-400 truncate">
+                  {DUMMY_SUPERVISOR_ACCOUNT.email}
+                </p>
+              </div>
+              <button
+                id="sv-logout-btn"
+                type="button"
+                role="menuitem"
+                class="mt-1 w-full inline-flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 p-5 sm:p-7 max-w-[1400px] w-full mx-auto">
+        <slot />
+      </main>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <dialog
+    id="sv-logout-modal"
+    aria-labelledby="sv-logout-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+  >
+    <div class="p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </div>
+      <h3 id="sv-logout-modal-title" class="mt-4 text-base font-extrabold text-[#0F172A]">
+        Keluar dari Panel Supervisor?
+      </h3>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+        Sesi login Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses Panel Supervisor PKBM Kampus Desa.
+      </p>
+
+      <div class="mt-6 flex items-center justify-center gap-2.5">
+        <button
+          id="sv-logout-cancel"
+          type="button"
+          class="flex-1 px-4 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          id="sv-logout-confirm"
+          type="button"
+          class="flex-1 px-4 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer"
+        >
+          Ya, Keluar
+        </button>
+      </div>
+    </div>
+  </dialog>
+</MainLayout>
+
+<style is:global>
+  html,
+  body,
+  .sv-shell,
+  .sv-shell button,
+  .sv-shell input,
+  .sv-shell select,
+  .sv-shell textarea,
+  dialog {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .sv-shell {
+    display: flex;
+    width: 100%;
+  }
+
+  .sv-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: 244px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .sv-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .sv-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .sv-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sv-main {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sv-mobile-only {
+    display: inline-flex;
+  }
+
+  .sv-search-wrap {
+    display: none;
+    width: 280px;
+  }
+
+  .sv-profile-meta {
+    display: none;
+  }
+
+  .sv-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.125rem;
+  }
+
+  .sv-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 640px) {
+    .sv-profile-meta {
+      display: block;
+    }
+
+    .sv-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .sv-search-wrap {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sv-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      transform: none;
+    }
+
+    .sv-backdrop {
+      display: none;
+    }
+
+    .sv-mobile-only {
+      display: none;
+    }
+
+    .sv-search-wrap {
+      width: 320px;
+    }
+
+    .sv-dashboard-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .sv-kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .sv-nav-active {
+    background-color: #eef2ff !important;
+    color: #4f6af5 !important;
+  }
+
+  .sv-avatar-primary {
+    background-color: #4f6af5;
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  import { DUMMY_SUPERVISOR_ACCOUNT, SUPERVISOR_SESSION_KEY } from '../data/adminAuth';
+
+  const sidebar = document.getElementById('sv-sidebar');
+  const backdrop = document.getElementById('sv-sidebar-backdrop');
+  const openSidebarBtn = document.getElementById('sv-sidebar-open');
+  const closeSidebarBtn = document.getElementById('sv-sidebar-close');
+  const logoutBtn = document.getElementById('sv-logout-btn');
+  const logoutModal = document.getElementById('sv-logout-modal') as HTMLDialogElement | null;
+  const logoutCancelBtn = document.getElementById('sv-logout-cancel');
+  const logoutConfirmBtn = document.getElementById('sv-logout-confirm');
+
+  const profileInitials = document.getElementById('sv-profile-initials');
+  const profileName = document.getElementById('sv-profile-name');
+  const profileRole = document.getElementById('sv-profile-role');
+  const profileBtn = document.getElementById('sv-profile-btn');
+  const profileMenu = document.getElementById('sv-profile-menu');
+  const profileChevron = document.getElementById('sv-profile-chevron');
+  const menuName = document.getElementById('sv-menu-name');
+  const menuEmail = document.getElementById('sv-menu-email');
+
+  const rawSession =
+    localStorage.getItem(SUPERVISOR_SESSION_KEY) ?? sessionStorage.getItem(SUPERVISOR_SESSION_KEY);
+  if (rawSession) {
+    try {
+      const session = JSON.parse(rawSession);
+      if (profileInitials && session.initials) profileInitials.textContent = session.initials;
+      if (profileName && session.name) profileName.textContent = session.name;
+      if (profileRole && session.role) profileRole.textContent = session.role;
+      if (menuName && session.name) menuName.textContent = session.name;
+      if (menuEmail && session.email) menuEmail.textContent = session.email;
+    } catch {
+      localStorage.removeItem(SUPERVISOR_SESSION_KEY);
+      sessionStorage.removeItem(SUPERVISOR_SESSION_KEY);
+      window.location.replace('/login?auth=required');
+    }
+  } else if (DUMMY_SUPERVISOR_ACCOUNT) {
+    window.location.replace('/login?auth=required');
+  }
+
+  function setSidebarOpen(open: boolean) {
+    sidebar?.classList.toggle('is-open', open);
+    backdrop?.classList.toggle('is-open', open);
+  }
+
+  function setProfileMenuOpen(open: boolean) {
+    profileMenu?.classList.toggle('hidden', !open);
+    profileBtn?.setAttribute('aria-expanded', String(open));
+    profileChevron?.classList.toggle('rotate-180', open);
+  }
+
+  profileBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const isHidden = profileMenu?.classList.contains('hidden');
+    setProfileMenuOpen(Boolean(isHidden));
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (profileMenu && !profileMenu.classList.contains('hidden')) {
+      if (!profileMenu.contains(target) && !profileBtn?.contains(target)) {
+        setProfileMenuOpen(false);
+      }
+    }
+  });
+
+  openSidebarBtn?.addEventListener('click', () => setSidebarOpen(true));
+  closeSidebarBtn?.addEventListener('click', () => setSidebarOpen(false));
+  backdrop?.addEventListener('click', () => setSidebarOpen(false));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      setSidebarOpen(false);
+      setProfileMenuOpen(false);
+    }
+  });
+
+  logoutBtn?.addEventListener('click', () => {
+    setProfileMenuOpen(false);
+    logoutModal?.showModal();
+  });
+
+  logoutCancelBtn?.addEventListener('click', () => {
+    logoutModal?.close();
+  });
+
+  logoutConfirmBtn?.addEventListener('click', () => {
+    localStorage.removeItem(SUPERVISOR_SESSION_KEY);
+    sessionStorage.removeItem(SUPERVISOR_SESSION_KEY);
+    window.location.href = '/login?logout=1';
+  });
+</script>
