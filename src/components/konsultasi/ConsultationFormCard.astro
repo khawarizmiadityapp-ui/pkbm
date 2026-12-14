@@ -1,5 +1,6 @@
 ---
 import { WHATSAPP_NUMBER } from '../../data/contact';
+import ContactSuccessModal from '../kontak/ContactSuccessModal.astro';
 
 interface Props {
   whatsappNumber?: string;
@@ -1221,6 +1222,13 @@ const purposeOptions = [
     </form>
   </div>
 
+  <ContactSuccessModal
+    id="consultation-success-modal"
+    title="Simulasi pendaftaran selesai"
+    description="Data pendaftaran tidak dikirim. Tutup pesan ini untuk kembali ke ringkasan."
+    closeLabel="Tutup"
+  />
+
   <!-- Bottom Support Footer -->
   <div class="w-full max-w-[780px] mx-auto pt-5 pb-2 text-center text-[11px] text-slate-500 space-y-0.5">
     <p>
@@ -1612,47 +1620,23 @@ const purposeOptions = [
     });
   });
 
+  const successModal = document.getElementById('consultation-success-modal') as HTMLDialogElement | null;
+  const closeModalBtn = successModal?.querySelector<HTMLButtonElement>('[data-contact-modal-close]');
+
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!validateStep(3)) return;
+    successModal?.showModal();
+  });
 
-    const fd = new FormData(form);
-    const waNumber = form.dataset.waNumber ?? '6285722459994';
-    const message = isLembagaRole
-      ? [
-          '*Pendaftaran Lembaga / Mitra / Alumni PKBM*',
-          `Kategori: ${fd.get('role') || '-'}`,
-          `Nama Pengirim: ${fd.get('lembaga_sender') || '-'}`,
-          `No. WhatsApp: ${fd.get('lembaga_wa') || '-'}`,
-          `Jabatan: ${fd.get('lembaga_position') || '-'}`,
-          `Nama Lembaga: ${fd.get('org_name') || '-'}`,
-          `Alamat Lembaga: ${fd.get('lembaga_address') || '-'}`,
-          `Tujuan Kerjasama: ${fd.get('purpose') || '-'}`,
-          `Catatan / Pesan: ${fd.get('lembaga_notes') || '-'}`,
-        ].join('\n')
-      : [
-          '*Pendaftaran Peserta Didik PKBM*',
-          `Kategori: ${fd.get('role') || '-'}`,
-          `Nama: ${fd.get('fullname') || '-'}`,
-          `NIK: ${fd.get('nik') || '-'}`,
-          `TTL: ${fd.get('birthplace') || '-'}, ${fd.get('birthdate') || '-'}`,
-          `Jenis Kelamin: ${fd.get('gender') || '-'}`,
-          `No. WhatsApp: ${fd.get('whatsapp') || '-'}`,
-          `Alamat: ${fd.get('address') || '-'}`,
-          `Orang Tua/Wali: ${fd.get('parent_name') || '-'}`,
-          `Program Paket: ${fd.get('program') || '-'}`,
-          `Sekolah Asal: ${fd.get('prev_school') || '-'}`,
-          `Tahun Lulus/Terakhir: ${fd.get('grad_year') || '-'}`,
-          `Pendidikan Terakhir: ${fd.get('last_education') || '-'}`,
-          `No. Ijazah/SKL: ${fd.get('diploma_no') || '-'}`,
-          `Alasan/Kebutuhan: ${fd.get('learning_reason') || '-'}`,
-        ].join('\n');
+  closeModalBtn?.addEventListener('click', () => {
+    successModal?.close();
+  });
 
-    window.open(
-      `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`,
-      '_blank',
-      'noopener,noreferrer',
-    );
+  successModal?.addEventListener('click', (event) => {
+    if (event.target === successModal) {
+      successModal.close();
+    }
   });
 
   syncRoleCards();

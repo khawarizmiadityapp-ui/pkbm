@@ -1,6 +1,5 @@
 ---
 import MainLayout from '../../../layouts/MainLayout.astro';
-import PageHero from '../../../components/common/PageHero.astro';
 import PhotoAlbumDetail from '../../../components/galeri/PhotoAlbumDetail.astro';
 import { PHOTO_GALLERY_ITEMS } from '../../../data/gallery';
 
@@ -13,17 +12,58 @@ export function getStaticPaths() {
 
 const { album } = Astro.props;
 const photos = album.photos ?? [];
+
+const heroSubtitleMap: Record<string, string> = {
+  'foto-1': 'Kegiatan Belajar & Pelatihan',
+  'foto-2': 'Diskusi Kelompok & Kolaborasi',
+  'foto-3': 'Ujian & Asesmen Kesetaraan',
+};
+
+const heroAccentLine = heroSubtitleMap[album.id] ?? album.title;
 ---
 
 <MainLayout
   title={`${album.title} | Galeri Foto | PKBM`}
   description={album.description}
 >
-  <PageHero
-    title={album.title}
-    currentPage={album.title}
-    parentPage={{ label: 'Galeri Foto', href: '/galeri/foto' }}
-    variant="photo"
-  />
+  <!-- Centered Photo Hero Banner -->
+  <section class="relative overflow-hidden bg-[#081C2D] border-b-2 border-[#1785B6]">
+    <img
+      src="/images/carosel/MIT_Banner.jpg"
+      alt="Suasana kegiatan PKBM Kampus Desa"
+      loading="eager"
+      class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+    />
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-gradient-to-b from-[#081C2D]/70 via-[#081C2D]/55 to-[#081C2D]/75 pointer-events-none"
+    ></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-20 lg:py-24 text-center">
+      <nav aria-label="Breadcrumb" class="flex items-center justify-center flex-wrap text-xs sm:text-sm">
+        <a href="/" class="text-slate-200 hover:text-white transition-colors">
+          Beranda
+        </a>
+        <span class="mx-2 text-slate-400" aria-hidden="true">/</span>
+        <a href="/galeri/foto" class="text-slate-200 hover:text-white transition-colors">
+          Galeri Foto
+        </a>
+        <span class="mx-2 text-slate-400" aria-hidden="true">/</span>
+        <span aria-current="page" class="text-[#38A9DB] font-medium">
+          {album.title}
+        </span>
+      </nav>
+
+      <h1 class="mt-3 text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.16] text-white">
+        <span class="block">Galeri Kegiatan Paket A, B, C.</span>
+        <span class="block text-[#38A9DB] mt-0.5">{heroAccentLine}</span>
+      </h1>
+
+      <p class="mt-4 max-w-2xl mx-auto text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+        Dokumentasi lengkap aktivitas pembelajaran warga belajar Paket A, B, dan C, pelatihan keterampilan, serta suasana lingkungan PKBM Kampus Desa.
+      </p>
+    </div>
+  </section>
+
   <PhotoAlbumDetail albumTitle={album.title} photos={photos} />
 </MainLayout>
