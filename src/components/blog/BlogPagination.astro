@@ -15,7 +15,7 @@ const pages = [1];
     <li>
       <span
         aria-disabled="true"
-        class="h-9 px-3 inline-flex items-center gap-1 rounded-md border border-[#DCE3EA] bg-white text-xs font-medium text-[#687789] opacity-60 cursor-not-allowed select-none"
+        class="h-9 px-3 inline-flex items-center gap-1 rounded-md border border-[#DCE3EA] bg-white text-xs font-medium text-[#9AA3A8] opacity-60 cursor-not-allowed select-none"
       >
         <svg
           class="w-3.5 h-3.5"
@@ -42,10 +42,10 @@ const pages = [1];
             aria-label={`Halaman ${page}`}
             aria-current={isActive ? 'page' : undefined}
             class:list={[
-              'h-9 min-w-9 px-3 inline-flex items-center justify-center rounded-md border text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#102F4D]',
+              'h-9 min-w-9 px-3 inline-flex items-center justify-center rounded-md border text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#081C2D]',
               isActive
-                ? 'bg-[#102F4D] text-white border-[#102F4D]'
-                : 'bg-white text-[#102F4D] border-[#DCE3EA] hover:bg-[#EDF2F7]',
+                ? 'bg-[#081C2D] text-white border-[#081C2D]'
+                : 'bg-white text-[#081C2D] border-[#DCE3EA] hover:bg-[#F5F7FA]',
             ]}
           >
             {page}
@@ -58,7 +58,7 @@ const pages = [1];
       <a
         href="#page-2"
         aria-label="Halaman berikutnya"
-        class="h-9 px-3 inline-flex items-center gap-1 rounded-md border border-[#DCE3EA] bg-white hover:bg-[#EDF2F7] text-xs font-medium text-[#102F4D] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#102F4D]"
+        class="h-9 px-3 inline-flex items-center gap-1 rounded-md border border-[#DCE3EA] bg-white hover:bg-[#F5F7FA] text-xs font-medium text-[#081C2D] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#081C2D]"
       >
         <span>Next</span>
         <svg

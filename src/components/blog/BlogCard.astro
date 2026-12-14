@@ -17,7 +17,7 @@ const badgeClasses = CATEGORY_BADGE_STYLES[article.category];
   data-search-text={`${article.title} ${article.description} ${article.category}`.toLowerCase()}
   class="group bg-white border border-[#DCE3EA] rounded-xl overflow-hidden shadow-[0_2px_10px_rgba(16,47,77,0.05)] hover:shadow-[0_10px_24px_rgba(16,47,77,0.10)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full"
 >
-  <div class="relative aspect-video bg-[#091E32] overflow-hidden shrink-0">
+  <div class="relative aspect-video bg-[#081C2D] overflow-hidden shrink-0">
     <img
       src={article.thumbnail}
       alt={article.thumbnailAlt}
@@ -36,10 +36,10 @@ const badgeClasses = CATEGORY_BADGE_STYLES[article.category];
       </span>
 
       <div class="bg-white rounded-md px-2 py-1 text-center shadow-sm border border-[#DCE3EA]/80 min-w-[40px]">
-        <span class="block text-sm font-bold text-[#102F4D] leading-none">
+        <span class="block text-sm font-bold text-[#081C2D] leading-none">
           {article.day}
         </span>
-        <span class="block text-[9.5px] font-bold uppercase tracking-wider text-[#687789] mt-0.5 leading-none">
+        <span class="block text-[9.5px] font-bold uppercase tracking-wider text-[#9AA3A8] mt-0.5 leading-none">
           {article.month}
         </span>
       </div>
@@ -47,7 +47,7 @@ const badgeClasses = CATEGORY_BADGE_STYLES[article.category];
   </div>
 
   <div class="p-5 sm:p-6 flex flex-col flex-1">
-    <h2 class="text-[17px] font-bold text-[#102F4D] leading-snug group-hover:text-[#153A5B] transition-colors line-clamp-3">
+    <h2 class="text-[17px] font-bold text-[#081C2D] leading-snug group-hover:text-[#0E2B44] transition-colors line-clamp-3">
       <a
         href={`/blog/${article.slug}`}
         class="focus:outline-none focus-visible:underline"
@@ -56,14 +56,14 @@ const badgeClasses = CATEGORY_BADGE_STYLES[article.category];
       </a>
     </h2>
 
-    <p class="mt-2.5 mb-5 text-sm text-[#687789] leading-relaxed line-clamp-3">
+    <p class="mt-2.5 mb-5 text-sm text-[#9AA3A8] leading-relaxed line-clamp-3">
       {article.description}
     </p>
 
-    <div class="mt-auto pt-4 border-t border-[#EDF1F5] flex items-center justify-between gap-3 text-xs">
-      <div class="inline-flex items-center gap-1.5 text-[#687789] min-w-0 truncate">
+    <div class="mt-auto pt-4 border-t border-[#F5F7FA] flex items-center justify-between gap-3 text-xs">
+      <div class="inline-flex items-center gap-1.5 text-[#9AA3A8] min-w-0 truncate">
         <svg
-          class="w-3.5 h-3.5 text-[#687789] shrink-0"
+          class="w-3.5 h-3.5 text-[#9AA3A8] shrink-0"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -85,7 +85,7 @@ const badgeClasses = CATEGORY_BADGE_STYLES[article.category];
       <a
         href={`/blog/${article.slug}`}
         aria-label={`Baca selengkapnya: ${article.title}`}
-        class="inline-flex items-center gap-1 font-semibold text-[#102F4D] hover:text-[#B87A0E] transition-colors shrink-0"
+        class="inline-flex items-center gap-1 font-semibold text-[#081C2D] hover:text-[#126B93] transition-colors shrink-0"
       >
         <span>Baca Selengkapnya</span>
         <svg

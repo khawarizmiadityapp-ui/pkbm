@@ -57,7 +57,7 @@ const title2Words = title2.trim().split(/\s+/);
 const descriptionWords = description.trim().split(/\s+/);
 ---
 
-<section class="relative bg-[#07192c]">
+<section class="relative bg-[#081C2D]">
   <div class="relative min-h-[540px] lg:min-h-[600px] flex flex-col justify-between overflow-hidden">
     <!-- Background Image Carousel with Parallax & GSAP Ken Burns -->
     <div class="absolute -inset-y-12 inset-x-0 overflow-hidden" data-parallax="0.22">
@@ -87,7 +87,7 @@ const descriptionWords = description.trim().split(/\s+/);
     <!-- Directional Linear Gradient Overlay: Full Navy on Text Side, Clear on Photo Side -->
     <div
       aria-hidden="true"
-      class="absolute inset-0 bg-[linear-gradient(90deg,#06182c_0%,#06182c_32%,rgba(6,24,44,0.88)_55%,rgba(6,24,44,0.35)_82%,rgba(6,24,44,0)_100%)] md:bg-[linear-gradient(90deg,#06182c_0%,#06182c_28%,rgba(6,24,44,0.88)_48%,rgba(6,24,44,0.4)_68%,rgba(6,24,44,0)_90%)] pointer-events-none z-10"
+      class="absolute inset-0 bg-[linear-gradient(90deg,#05131F_0%,#05131F_32%,rgba(6,24,44,0.88)_55%,rgba(6,24,44,0.35)_82%,rgba(6,24,44,0)_100%)] md:bg-[linear-gradient(90deg,#05131F_0%,#05131F_28%,rgba(6,24,44,0.88)_48%,rgba(6,24,44,0.4)_68%,rgba(6,24,44,0)_90%)] pointer-events-none z-10"
     ></div>
 
     <!-- Main Hero Content -->
@@ -101,7 +101,7 @@ const descriptionWords = description.trim().split(/\s+/);
               </span>
             ))}
           </span>
-          <span class="block text-[#F5BA28]">
+          <span class="block text-[#1785B6]">
             {title2Words.map((word) => (
               <span class="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0">
                 <span data-hero-word class="inline-block will-change-transform">{word}</span>
@@ -122,7 +122,7 @@ const descriptionWords = description.trim().split(/\s+/);
           <a
             href={contactHref}
             data-motion-button
-            class="inline-flex items-center justify-center bg-[#F5A623] hover:bg-[#E59615] text-white font-semibold text-sm px-8 py-3 rounded-lg shadow-lg shadow-[#F5A623]/25 transition-colors"
+            class="inline-flex items-center justify-center bg-[#1785B6] hover:bg-[#126B93] text-white font-semibold text-sm px-8 py-3 rounded-lg shadow-lg shadow-[#1785B6]/25 transition-colors"
           >
             Kontak
           </a>
@@ -130,7 +130,7 @@ const descriptionWords = description.trim().split(/\s+/);
           <a
             href={programHref}
             data-motion-button
-            class="inline-flex items-center justify-center border border-white/50 hover:border-white/85 bg-[#091c30]/55 hover:bg-white/15 text-white font-medium text-sm px-7 py-3 rounded-lg backdrop-blur-xs transition-colors"
+            class="inline-flex items-center justify-center border border-white/50 hover:border-white/85 bg-[#081C2D]/55 hover:bg-white/15 text-white font-medium text-sm px-7 py-3 rounded-lg backdrop-blur-xs transition-colors"
           >
             Lihat Program
           </a>
@@ -180,7 +180,7 @@ const descriptionWords = description.trim().split(/\s+/);
           <div class="w-16 h-[3px] bg-white/25 rounded-full overflow-hidden">
             <div
               id="banner-progress-fill"
-              class="w-full h-full bg-[#F5BA28] rounded-full origin-left will-change-transform"
+              class="w-full h-full bg-[#1785B6] rounded-full origin-left will-change-transform"
               style={`transform: scaleX(${1 / totalSlides})`}
             ></div>
           </div>
@@ -195,7 +195,7 @@ const descriptionWords = description.trim().split(/\s+/);
       <div class="grid grid-cols-3 divide-x divide-slate-200/80 text-center">
         {stats.map((item) => (
           <div class="px-2 sm:px-4 flex flex-col justify-center">
-            <div data-count-up={item.value} class="text-xl sm:text-2xl font-black text-[#0F2537] leading-tight">
+            <div data-count-up={item.value} class="text-xl sm:text-2xl font-black text-[#081C2D] leading-tight">
               {item.value}
             </div>
             <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold tracking-wider uppercase mt-1">

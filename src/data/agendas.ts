@@ -49,9 +49,9 @@ export const AGENDA_FILTERS: AgendaFilterOption[] = [
 
 export const AGENDA_CATEGORY_BADGES: Record<AgendaCategory, string> = {
   Edukasi: 'bg-[#F97316] text-white',
-  Olahraga: 'bg-[#10B981] text-white',
+  Olahraga: 'bg-[#081C2D] text-[#F5F7FA]',
   Webinar: 'bg-[#0284C7] text-white',
-  Lainnya: 'bg-[#E9A820] text-white',
+  Lainnya: 'bg-[#1785B6] text-[#F5F7FA]',
 };
 
 export const AGENDAS: AgendaItem[] = [

@@ -71,7 +71,7 @@ const items: AtmosphereItem[] = [
     <!-- Section Header + Always-Accessible Mobile/Desktop Arrow Controls -->
     <div data-gsap-reveal="up" class="flex items-end justify-between gap-4 mb-6">
       <div>
-        <h2 id="suasana-pkbm-heading" class="text-2xl sm:text-3xl font-extrabold text-[#0F2537] tracking-tight">
+        <h2 id="suasana-pkbm-heading" class="text-2xl sm:text-3xl font-extrabold text-[#081C2D] tracking-tight">
           Suasana PKBM
         </h2>
         <p class="mt-1 text-xs sm:text-[13px] text-slate-500">
@@ -87,7 +87,7 @@ const items: AtmosphereItem[] = [
           id="suasana-prev"
           type="button"
           aria-label="Foto sebelumnya"
-          class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-[#0F2537] hover:border-slate-300 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
+          class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-[#081C2D] hover:border-slate-300 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
@@ -97,7 +97,7 @@ const items: AtmosphereItem[] = [
           id="suasana-next"
           type="button"
           aria-label="Foto berikutnya"
-          class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-[#0F2537] hover:border-slate-300 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
+          class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-[#081C2D] hover:border-slate-300 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
@@ -122,7 +122,7 @@ const items: AtmosphereItem[] = [
             type="button"
             data-suasana-open={index}
             aria-label={`Perbesar foto ${item.title}`}
-            class="w-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2537] rounded-2xl"
+            class="w-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#081C2D] rounded-2xl"
           >
             <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs">
               <img
@@ -132,11 +132,11 @@ const items: AtmosphereItem[] = [
                 decoding="async"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <span class="absolute top-2.5 right-2.5 bg-[#0F2537]/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+              <span class="absolute top-2.5 right-2.5 bg-[#081C2D]/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                 {index + 1}/{items.length}
               </span>
             </div>
-            <p class="mt-2.5 text-xs sm:text-[13px] font-bold text-[#0F2537] group-hover:text-[#0284C7] transition-colors">
+            <p class="mt-2.5 text-xs sm:text-[13px] font-bold text-[#081C2D] group-hover:text-[#0284C7] transition-colors">
               {item.title}
             </p>
           </button>
@@ -154,7 +154,7 @@ const items: AtmosphereItem[] = [
           aria-selected={idx === 0 ? 'true' : 'false'}
           class:list={[
             'h-2 rounded-full transition-all duration-300 cursor-pointer',
-            idx === 0 ? 'w-6 bg-[#0F2537]' : 'w-2 bg-slate-300 hover:bg-slate-400',
+            idx === 0 ? 'w-6 bg-[#081C2D]' : 'w-2 bg-slate-300 hover:bg-slate-400',
           ]}
         ></button>
       ))}
@@ -166,7 +166,7 @@ const items: AtmosphereItem[] = [
     id="suasana-modal"
     data-suasana-items={JSON.stringify(items)}
     aria-labelledby="suasana-modal-title"
-    class="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none bg-transparent p-0 border-0 backdrop:bg-[#0B2239]/90 backdrop:backdrop-blur-xs focus:outline-none"
+    class="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none bg-transparent p-0 border-0 backdrop:bg-[#081C2D]/90 backdrop:backdrop-blur-xs focus:outline-none"
   >
     <div
       id="suasana-modal-backdrop"
@@ -199,7 +199,7 @@ const items: AtmosphereItem[] = [
 
       <!-- Centered Photo Frame + Caption Row -->
       <div id="suasana-modal-content" class="relative w-full max-w-[780px] mx-8 sm:mx-14">
-        <div class="rounded-2xl overflow-hidden border-[3px] border-white bg-[#0B2239] shadow-2xl aspect-[16/10] sm:aspect-[3/2]">
+        <div class="rounded-2xl overflow-hidden border-[3px] border-white bg-[#081C2D] shadow-2xl aspect-[16/10] sm:aspect-[3/2]">
           <img
             id="suasana-modal-image"
             src=""
@@ -264,7 +264,7 @@ const items: AtmosphereItem[] = [
       const active = i === idx;
       dot.setAttribute('aria-selected', String(active));
       dot.classList.toggle('w-6', active);
-      dot.classList.toggle('bg-[#0F2537]', active);
+      dot.classList.toggle('bg-[#081C2D]', active);
       dot.classList.toggle('w-2', !active);
       dot.classList.toggle('bg-slate-300', !active);
     });

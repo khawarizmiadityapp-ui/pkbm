@@ -2,16 +2,21 @@
 @source "../";
 
 @theme {
-  --color-navy-primary: #102F4D;
-  --color-navy-dark: #091E32;
-  --color-navy-secondary: #153A5B;
-  --color-gold-accent: #E9A820;
-  --color-surface-page: #F5F7F9;
+  --color-navy-primary: #081C2D;
+  --color-navy-dark: #05131F;
+  --color-navy-secondary: #0E2B44;
+  --color-gold-accent: #1785B6;
+  --color-brand-blue: #081C2D;
+  --color-brand-accent: #1785B6;
+  --color-brand-green: #1F7A63;
+  --color-brand-white: #F5F7FA;
+  --color-brand-gray: #9AA3A8;
+  --color-surface-page: #F5F7FA;
   --color-surface-card: #FFFFFF;
-  --color-text-primary: #102F4D;
-  --color-text-secondary: #687789;
-  --color-border-subtle: #DCE3EA;
-  --color-whatsapp: #20C968;
+  --color-text-primary: #081C2D;
+  --color-text-secondary: #9AA3A8;
+  --color-border-subtle: #DCE2E6;
+  --color-whatsapp: #1F7A63;
   --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 }
 
@@ -38,6 +43,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
@@ -48,4 +54,3 @@
     }
   }
 }
-
