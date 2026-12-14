@@ -17,7 +17,19 @@ const { title, currentPage, parentPage, badge, variant = 'default' } = Astro.pro
 const heroSlides = [
   {
     src: '/images/carosel/MIT_Banner.jpg',
-    alt: 'Suasana lingkungan akademik PKBM',
+    alt: 'Suasana Belajar dan Akademik PKBM',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80',
+    alt: 'Kegiatan Pembelajaran Bersama Tenaga Pendidik',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=80',
+    alt: 'Diskusi Warga Belajar PKBM',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1600&q=80',
+    alt: 'Pembelajaran Fleksibel Daring dan Luring',
   },
 ];
 ---
@@ -44,6 +56,7 @@ const heroSlides = [
               alt={slide.alt}
               class="w-full h-full object-cover object-center"
               loading={idx === 0 ? 'eager' : 'lazy'}
+              onerror="this.onerror=null;this.src='/images/carosel/MIT_Banner.jpg';"
             />
           </div>
         ))}
@@ -51,12 +64,17 @@ const heroSlides = [
 
       <div
         aria-hidden="true"
-        class="absolute inset-0 bg-[#05131F]/80 z-10 pointer-events-none"
+        class="absolute inset-0 bg-gradient-to-r from-[#081C2D]/75 via-[#081C2D]/45 to-[#081C2D]/25 z-10 pointer-events-none"
       ></div>
     </>
   )}
 
-  <div class="relative z-20 max-w-[1528px] mx-auto px-4 sm:px-6 lg:px-10 py-11 sm:py-14 lg:py-16 flex items-end justify-between gap-4">
+  <div
+    class:list={[
+      'relative z-20 max-w-[1528px] mx-auto px-4 sm:px-6 lg:px-10 flex items-end justify-between gap-4',
+      variant === 'photo' ? 'py-16 sm:py-20 lg:py-24' : 'py-11 sm:py-14 lg:py-16',
+    ]}
+  >
     <div>
       {badge && (
         <span class="inline-block bg-[#1785B6] text-white text-xs sm:text-[13px] font-semibold px-4 py-1.5 rounded-md mb-4 shadow-xs">

@@ -1,31 +1,11 @@
 ---
+import ContactSuccessModal from './ContactSuccessModal.astro';
 ---
 
 <div class="bg-white border border-[#DCE3EA] rounded-2xl p-6 sm:p-8 shadow-[0_2px_12px_rgba(16,47,77,0.05)]">
   <h2 class="text-lg sm:text-xl font-bold text-[#081C2D] tracking-tight mb-5">
     Kirim Pesan
   </h2>
-
-  <div
-    id="contact-form-feedback"
-    role="status"
-    aria-live="polite"
-    class="hidden mb-6 rounded-lg border border-[#20C968]/35 bg-[#E6F4FA] px-4 py-3 text-sm text-[#0F5132]"
-  >
-    <div class="flex items-start justify-between gap-3">
-      <p id="contact-form-feedback-text">
-        Terima kasih! Pesan Anda berhasil dikirim ke PKBM Kampus Desa dan akan segera ditindaklanjuti.
-      </p>
-      <button
-        id="contact-feedback-close"
-        type="button"
-        aria-label="Tutup notifikasi"
-        class="text-[#0F5132]/70 hover:text-[#0F5132] font-bold text-xs cursor-pointer shrink-0"
-      >
-        Tutup
-      </button>
-    </div>
-  </div>
 
   <div
     id="contact-form-error"
@@ -149,13 +129,15 @@
   </form>
 </div>
 
+<ContactSuccessModal />
+
 <script>
   import { ApiError, pkbmApi, type CreatePesanDto } from '../../lib/apiClient';
   import { attachCustomFormValidation, clearAllFormErrors } from '../../scripts/formValidation';
 
   const form = document.getElementById('contact-mockup-form') as HTMLFormElement | null;
-  const feedback = document.getElementById('contact-form-feedback');
-  const closeFeedback = document.getElementById('contact-feedback-close');
+  const successModal = document.getElementById('contact-success-modal') as HTMLDialogElement | null;
+  const closeModalBtn = successModal?.querySelector<HTMLButtonElement>('[data-contact-modal-close]');
   const errorBox = document.getElementById('contact-form-error');
   const errorText = document.getElementById('contact-form-error-text');
   const closeError = document.getElementById('contact-error-close');
@@ -163,7 +145,6 @@
   const submitLabel = document.getElementById('contact-submit-label');
 
   function showServerError(msg: string) {
-    feedback?.classList.add('hidden');
     if (errorText) errorText.textContent = msg;
     errorBox?.classList.remove('hidden');
   }
@@ -200,7 +181,6 @@
       if (subjek) payload.subjek = subjek;
       if (emailPengirim) payload.emailPengirim = emailPengirim;
 
-      feedback?.classList.add('hidden');
       errorBox?.classList.add('hidden');
       if (submitBtn) submitBtn.disabled = true;
       if (submitLabel) submitLabel.textContent = 'Mengirim...';
@@ -208,8 +188,8 @@
       try {
         const result = await pkbmApi.contact.createPesan(payload);
         clearAllFormErrors(validForm, errorBox);
-        feedback?.classList.remove('hidden');
         validForm.reset();
+        successModal?.showModal();
 
         window.dispatchEvent(
           new CustomEvent('pkbm:contact-created', {
@@ -229,8 +209,14 @@
     },
   });
 
-  closeFeedback?.addEventListener('click', () => {
-    feedback?.classList.add('hidden');
+  closeModalBtn?.addEventListener('click', () => {
+    successModal?.close();
+  });
+
+  successModal?.addEventListener('click', (event) => {
+    if (event.target === successModal) {
+      successModal.close();
+    }
   });
 
   closeError?.addEventListener('click', () => {
