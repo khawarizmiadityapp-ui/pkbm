@@ -34,7 +34,7 @@ const {
     ></div>
     {!hideChrome && <Header />}
 
-    <main class="flex-1 pt-[57px]">
+    <main class:list={["flex-1", !hideChrome && "pt-[65px] md:pt-[69px]"]}>
       <slot />
     </main>
 
