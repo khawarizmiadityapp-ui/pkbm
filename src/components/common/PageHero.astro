@@ -24,8 +24,8 @@ const heroSlides = [
 
 <section
   class:list={[
-    'relative overflow-hidden border-b-2 border-[#E9A820]',
-    variant === 'photo' ? 'bg-[#07192c]' : 'bg-gradient-to-b from-[#091E32] to-[#0D253E]',
+    'relative overflow-hidden border-b-2 border-[#1785B6]',
+    variant === 'photo' ? 'bg-[#081C2D]' : 'bg-gradient-to-b from-[#081C2D] to-[#081C2D]',
   ]}
 >
   {variant === 'photo' && (
@@ -51,7 +51,7 @@ const heroSlides = [
 
       <div
         aria-hidden="true"
-        class="absolute inset-0 bg-[#071524]/80 z-10 pointer-events-none"
+        class="absolute inset-0 bg-[#05131F]/80 z-10 pointer-events-none"
       ></div>
     </>
   )}
@@ -59,7 +59,7 @@ const heroSlides = [
   <div class="relative z-20 max-w-[1528px] mx-auto px-4 sm:px-6 lg:px-10 py-11 sm:py-14 lg:py-16 flex items-end justify-between gap-4">
     <div>
       {badge && (
-        <span class="inline-block bg-[#E9A820] text-white text-xs sm:text-[13px] font-semibold px-4 py-1.5 rounded-md mb-4 shadow-xs">
+        <span class="inline-block bg-[#1785B6] text-white text-xs sm:text-[13px] font-semibold px-4 py-1.5 rounded-md mb-4 shadow-xs">
           {badge}
         </span>
       )}
@@ -91,7 +91,7 @@ const heroSlides = [
           </>
         )}
         <span class="mx-2 text-slate-400" aria-hidden="true">/</span>
-        <span aria-current="page" class="text-[#E9A820] font-medium">
+        <span aria-current="page" class="text-[#1785B6] font-medium">
           {currentPage}
         </span>
       </nav>

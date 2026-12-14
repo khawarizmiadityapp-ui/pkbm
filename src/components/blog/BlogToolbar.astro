@@ -15,12 +15,12 @@ import { CATEGORY_FILTERS } from '../../data/articles';
       type="search"
       placeholder="Cari artikel..."
       autocomplete="off"
-      class="h-10 flex-1 min-w-0 bg-white border border-[#DCE3EA] rounded-md px-3.5 text-sm text-[#102F4D] placeholder:text-[#687789] focus:outline-none focus:border-[#102F4D] focus:ring-2 focus:ring-[#102F4D]/10 transition-colors"
+      class="h-10 flex-1 min-w-0 bg-white border border-[#DCE3EA] rounded-md px-3.5 text-sm text-[#081C2D] placeholder:text-[#9AA3A8] focus:outline-none focus:border-[#081C2D] focus:ring-2 focus:ring-[#081C2D]/10 transition-colors"
     />
     <button
       type="submit"
       aria-label="Cari artikel"
-      class="h-10 w-11 shrink-0 bg-[#102F4D] hover:bg-[#153A5B] text-white rounded-md inline-flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A820]"
+      class="h-10 w-11 shrink-0 bg-[#081C2D] hover:bg-[#0E2B44] text-white rounded-md inline-flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1785B6]"
     >
       <svg
         class="w-4 h-4"
@@ -53,7 +53,7 @@ import { CATEGORY_FILTERS } from '../../data/articles';
           data-inactive-class={cat.inactiveClasses}
           aria-pressed={isDefaultActive ? 'true' : 'false'}
           class:list={[
-            'h-10 px-4 rounded-md border text-xs font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#102F4D]',
+            'h-10 px-4 rounded-md border text-xs font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#081C2D]',
             isDefaultActive ? cat.activeClasses : cat.inactiveClasses,
           ]}
         >

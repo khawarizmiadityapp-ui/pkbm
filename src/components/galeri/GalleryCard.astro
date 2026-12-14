@@ -13,7 +13,7 @@ const isVideo = item.type === 'video';
 
 <article
   class:list={[
-    'group relative bg-white rounded-2xl border border-[#EAECEF] shadow-[0_2px_12px_rgba(15,37,55,0.04)] hover:shadow-[0_12px_28px_rgba(15,37,55,0.10)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full',
+    'group relative bg-white rounded-2xl border border-[#F5F7FA] shadow-[0_2px_12px_rgba(15,37,55,0.04)] hover:shadow-[0_12px_28px_rgba(15,37,55,0.10)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full',
     isPhoto && 'cursor-pointer',
   ]}
 >
@@ -21,7 +21,7 @@ const isVideo = item.type === 'video';
     <a
       href={item.href}
       aria-label={`Lihat album ${item.title}`}
-      class="absolute inset-0 z-20 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A820]"
+      class="absolute inset-0 z-20 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1785B6]"
     ></a>
   )}
   <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden shrink-0">
@@ -40,7 +40,7 @@ const isVideo = item.type === 'video';
 
     {isPhoto && (
       <div
-        class="absolute inset-0 bg-[#102336]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center text-white pointer-events-none"
+        class="absolute inset-0 bg-[#081C2D]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center text-white pointer-events-none"
         aria-hidden="true"
       >
         <div class="flex flex-col items-center transform translate-y-2 scale-95 group-hover:translate-y-0 group-hover:scale-100 transition-all duration-300 ease-out">
@@ -58,7 +58,7 @@ const isVideo = item.type === 'video';
         </div>
 
         {item.photoCount && (
-          <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#0D1E2E]/85 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transform translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+          <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#081C2D]/85 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transform translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
@@ -71,7 +71,7 @@ const isVideo = item.type === 'video';
     )}
 
     {isVideo && (
-      <div class="absolute inset-0 bg-[#091E32]/25 flex items-center justify-center">
+      <div class="absolute inset-0 bg-[#081C2D]/25 flex items-center justify-center">
         <span
           class="w-12 h-12 rounded-full bg-[#EE0000] text-white shadow-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
           aria-hidden="true"
@@ -82,7 +82,7 @@ const isVideo = item.type === 'video';
         </span>
 
         {item.duration && (
-          <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-[#091E32]/80 text-white text-[10px] font-semibold tracking-wide">
+          <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-[#081C2D]/80 text-white text-[10px] font-semibold tracking-wide">
             {item.duration}
           </span>
         )}
@@ -91,15 +91,15 @@ const isVideo = item.type === 'video';
   </div>
 
   <div class="p-6 pb-8 flex flex-col flex-1 items-start">
-    <span class="inline-flex items-center px-3.5 py-1 rounded-md text-[11px] font-semibold bg-[#FFFDF5] border border-[#FDE68A] text-[#C27803]">
+    <span class="inline-flex items-center px-3.5 py-1 rounded-md text-[11px] font-semibold bg-[#E6F4FA] border border-[#B4DDEF] text-[#126B93]">
       {item.badge}
     </span>
 
-    <h2 class="mt-3.5 text-lg font-extrabold text-[#0F2537] tracking-tight">
+    <h2 class="mt-3.5 text-lg font-extrabold text-[#081C2D] tracking-tight">
       {item.title}
     </h2>
 
-    <p class="mt-2 text-xs sm:text-[13.5px] text-[#687789] leading-relaxed">
+    <p class="mt-2 text-xs sm:text-[13.5px] text-[#9AA3A8] leading-relaxed">
       {item.description}
     </p>
 
