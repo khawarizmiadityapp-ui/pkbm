@@ -105,7 +105,10 @@ const descriptionWords = description.trim().split(/\s+/);
     <!-- Main Hero Content -->
     <div data-hero-content class="relative z-20 w-full px-8 sm:px-12 md:px-16 lg:px-20 pt-28 sm:pt-36 lg:pt-40 pb-10 sm:pb-12 flex-1 flex items-end will-change-transform">
       <div class="max-w-xl space-y-5">
-        <h1 style="font-family: 'Zalando Sans', system-ui, ui-sans-serif, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; font-size: clamp(36px, 5vw, 56px); font-weight: 500; line-height: 1.2; color: #fff;">
+        <h1
+          class="text-4xl sm:text-5xl lg:text-[56px] leading-[1.2] lg:leading-[67px] font-medium text-white"
+          style={`font-family: "Zalando Sans", system-ui, ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; font-weight: 500; color: #fff;`}
+        >
           <span class="block">
             {title1Words.map((word) => (
               <span class="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0">
