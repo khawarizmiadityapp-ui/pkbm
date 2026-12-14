@@ -93,7 +93,7 @@ function isRouteActive(item: NavItem): boolean {
 
 <header
   id="site-header"
-  class="sticky top-0 z-50 bg-white border-b border-slate-200/80 text-[#081C2D] px-4 sm:px-6 md:px-10 py-3 md:py-3.5 flex items-center justify-between shadow-xs transition-[background-color,box-shadow,border-color] duration-300"
+  class="fixed top-0 left-0 right-0 z-50 bg-transparent border-b border-transparent text-white px-4 sm:px-6 md:px-10 py-3 md:py-3.5 flex items-center justify-between transition-[background-color,box-shadow,border-color,color] duration-300"
 >
   <a href="/" class="flex items-center gap-3 group shrink-0">
     <div class="w-10 h-10 rounded-xl bg-[#1785B6] flex items-center justify-center text-[#F5F7FA] shadow-xs group-hover:scale-105 transition-transform">
@@ -114,10 +114,10 @@ function isRouteActive(item: NavItem): boolean {
       </svg>
     </div>
     <div class="flex flex-col">
-      <span class="font-extrabold text-[#081C2D] text-base leading-tight tracking-wide">
+      <span id="brand-name" class="font-extrabold text-white text-base leading-tight tracking-wide transition-colors duration-300">
         {brandName}
       </span>
-      <span class="text-[11px] text-slate-500">
+      <span id="brand-tagline" class="text-[11px] text-white/70 transition-colors duration-300">
         {tagline}
       </span>
     </div>
@@ -135,10 +135,10 @@ function isRouteActive(item: NavItem): boolean {
           <a
             href={item.href}
             class:list={[
-              "relative py-1 text-sm font-semibold transition-colors duration-200 group",
+              "relative py-1 text-sm font-semibold transition-colors duration-200 group nav-link",
               isActive
-                ? "text-[#1785B6]"
-                : "text-slate-700 hover:text-[#1785B6]",
+                ? "nav-active"
+                : "nav-inactive",
             ]}
           >
             <span>{item.label}</span>
@@ -163,10 +163,10 @@ function isRouteActive(item: NavItem): boolean {
             aria-haspopup="true"
             aria-controls={panelId}
             class:list={[
-              "relative py-1 text-sm font-semibold transition-colors duration-200 group cursor-pointer inline-flex items-center gap-1 focus:outline-none",
+              "relative py-1 text-sm font-semibold transition-colors duration-200 group cursor-pointer inline-flex items-center gap-1 focus:outline-none nav-link",
               isActive
-                ? "text-[#1785B6]"
-                : "text-slate-700 hover:text-[#1785B6]",
+                ? "nav-active"
+                : "nav-inactive",
             ]}
           >
             <span>{item.label}</span>
@@ -228,7 +228,7 @@ function isRouteActive(item: NavItem): boolean {
       aria-expanded="false"
       aria-controls="header-mobile-menu"
       aria-label="Buka menu navigasi"
-      class="md:hidden inline-flex flex-col items-center justify-center gap-[5px] w-10 h-10 rounded-lg border border-slate-200 text-[#081C2D] hover:bg-slate-100 transition-colors cursor-pointer"
+      class="md:hidden inline-flex flex-col items-center justify-center gap-[5px] w-10 h-10 rounded-lg border border-white/40 text-white hover:bg-white/10 transition-colors cursor-pointer"
     >
       <span data-hamburger-line="1" class="block w-5 h-[2px] rounded-full bg-current transition-transform duration-300 ease-out origin-center"></span>
       <span data-hamburger-line="2" class="block w-5 h-[2px] rounded-full bg-current transition-all duration-200 ease-out origin-center"></span>
@@ -307,24 +307,62 @@ function isRouteActive(item: NavItem): boolean {
     document.querySelectorAll<HTMLButtonElement>("[data-dropdown-trigger]"),
   );
 
-  // Frosted glass blur when page is scrolled (text stays crisp)
-  function updateHeaderBlur() {
+  const brandName = document.getElementById("brand-name");
+  const brandTagline = document.getElementById("brand-tagline");
+  const mobileToggleEl = document.getElementById("header-mobile-toggle");
+  const navLinks = Array.from(document.querySelectorAll<HTMLElement>(".nav-link"));
+
+  function updateHeaderScroll() {
     if (!header) return;
     const isScrolled = window.scrollY > 20;
 
-    header.classList.toggle("bg-white", !isScrolled);
-    header.classList.toggle("border-slate-200/80", !isScrolled);
-    header.classList.toggle("shadow-xs", !isScrolled);
+    // Background & border
+    header.classList.toggle("bg-transparent", !isScrolled);
+    header.classList.toggle("border-transparent", !isScrolled);
+    header.classList.toggle("bg-white", isScrolled);
+    header.classList.toggle("border-b", isScrolled);
+    header.classList.toggle("border-slate-200/80", isScrolled);
+    header.classList.toggle("shadow-sm", isScrolled);
 
-    header.classList.toggle("bg-white/80", isScrolled);
-    header.classList.toggle("backdrop-blur-md", isScrolled);
-    header.classList.toggle("md:backdrop-blur-lg", isScrolled);
-    header.classList.toggle("border-slate-200/60", isScrolled);
-    header.classList.toggle("shadow-[0_8px_30px_rgba(15,37,55,0.08)]", isScrolled);
+    // Brand name & tagline
+    if (brandName) {
+      brandName.classList.toggle("text-white", !isScrolled);
+      brandName.classList.toggle("text-[#081C2D]", isScrolled);
+    }
+    if (brandTagline) {
+      brandTagline.classList.toggle("text-white/70", !isScrolled);
+      brandTagline.classList.toggle("text-slate-500", isScrolled);
+    }
+
+    // Mobile toggle button
+    if (mobileToggleEl) {
+      mobileToggleEl.classList.toggle("border-white/40", !isScrolled);
+      mobileToggleEl.classList.toggle("text-white", !isScrolled);
+      mobileToggleEl.classList.toggle("hover:bg-white/10", !isScrolled);
+      mobileToggleEl.classList.toggle("border-slate-200", isScrolled);
+      mobileToggleEl.classList.toggle("text-[#081C2D]", isScrolled);
+      mobileToggleEl.classList.toggle("hover:bg-slate-100", isScrolled);
+    }
+
+    // Nav links
+    for (const link of navLinks) {
+      const isActive = link.classList.contains("nav-active");
+      if (isScrolled) {
+        link.classList.remove("text-white", "hover:text-white/80");
+        if (isActive) {
+          link.classList.add("text-[#1785B6]");
+        } else {
+          link.classList.add("text-slate-700");
+        }
+      } else {
+        link.classList.remove("text-[#1785B6]", "text-slate-700");
+        link.classList.add("text-white");
+      }
+    }
   }
 
-  updateHeaderBlur();
-  window.addEventListener("scroll", updateHeaderBlur, { passive: true });
+  updateHeaderScroll();
+  window.addEventListener("scroll", updateHeaderScroll, { passive: true });
 
   const closeTimers = new WeakMap<HTMLElement, number>();
 
@@ -333,6 +371,7 @@ function isRouteActive(item: NavItem): boolean {
     const panel = targetId ? document.getElementById(targetId) : null;
     const bar = btn.querySelector("[data-dropdown-bar]");
     const wasActiveRoute = btn.dataset.routeActive === "true";
+    const isScrolled = window.scrollY > 20;
 
     btn.setAttribute("aria-expanded", String(open));
     panel?.setAttribute("aria-hidden", String(!open));
@@ -340,7 +379,7 @@ function isRouteActive(item: NavItem): boolean {
     if (open) {
       panel?.classList.remove("opacity-0", "-translate-y-2", "scale-[0.97]", "pointer-events-none", "invisible");
       panel?.classList.add("opacity-100", "translate-y-0", "scale-100", "pointer-events-auto", "visible");
-      btn.classList.remove("text-slate-700");
+      btn.classList.remove("text-slate-700", "text-white");
       btn.classList.add("text-[#1785B6]");
       bar?.classList.remove("scale-x-0", "opacity-0");
       bar?.classList.add("scale-x-100", "opacity-100");
@@ -349,7 +388,11 @@ function isRouteActive(item: NavItem): boolean {
       panel?.classList.add("opacity-0", "-translate-y-2", "scale-[0.97]", "pointer-events-none", "invisible");
       if (!wasActiveRoute) {
         btn.classList.remove("text-[#1785B6]");
-        btn.classList.add("text-slate-700");
+        if (isScrolled) {
+          btn.classList.add("text-slate-700");
+        } else {
+          btn.classList.add("text-white");
+        }
         bar?.classList.remove("scale-x-100", "opacity-100");
         bar?.classList.add("scale-x-0", "opacity-0");
       }

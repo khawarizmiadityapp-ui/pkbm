@@ -57,10 +57,10 @@ const title2Words = title2.trim().split(/\s+/);
 const descriptionWords = description.trim().split(/\s+/);
 ---
 
-<section class="relative bg-[#081C2D]">
-  <div class="relative min-h-[540px] lg:min-h-[600px] flex flex-col justify-between overflow-hidden">
+<section class="relative bg-[#081C2D] -mt-[57px]">
+  <div class="relative min-h-[92vh] lg:min-h-screen flex flex-col justify-between overflow-hidden">
     <!-- Background Image Carousel with Parallax & GSAP Ken Burns -->
-    <div class="absolute -inset-y-12 inset-x-0 overflow-hidden" data-parallax="0.22">
+    <div class="absolute -inset-y-16 inset-x-0 overflow-hidden" data-parallax="0.22">
       <div id="banner-track" class="relative w-full h-full">
         {slides.map((slide, index) => (
           <div
@@ -84,16 +84,28 @@ const descriptionWords = description.trim().split(/\s+/);
       </div>
     </div>
 
+    <!-- Top gradient overlay for header readability -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#081c2d]/60 to-transparent pointer-events-none z-10"
+    ></div>
+
     <!-- Directional Linear Gradient Overlay: Full Navy on Text Side, Clear on Photo Side -->
     <div
       aria-hidden="true"
-      class="absolute inset-0 bg-[linear-gradient(90deg,#05131F_0%,#05131F_32%,rgba(6,24,44,0.88)_55%,rgba(6,24,44,0.35)_82%,rgba(6,24,44,0)_100%)] md:bg-[linear-gradient(90deg,#05131F_0%,#05131F_28%,rgba(6,24,44,0.88)_48%,rgba(6,24,44,0.4)_68%,rgba(6,24,44,0)_90%)] pointer-events-none z-10"
+      class="absolute inset-0 bg-[linear-gradient(90deg,#05131F_0%,#05131F_30%,rgba(6,24,44,0.85)_52%,rgba(6,24,44,0.25)_78%,rgba(6,24,44,0)_100%)] md:bg-[linear-gradient(90deg,#05131F_0%,#05131F_26%,rgba(6,24,44,0.82)_46%,rgba(6,24,44,0.3)_66%,rgba(6,24,44,0)_88%)] pointer-events-none z-10"
+    ></div>
+
+    <!-- Bottom fade to blend into next section -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#081c2d]/60 to-transparent pointer-events-none z-10"
     ></div>
 
     <!-- Main Hero Content -->
-    <div data-hero-content class="relative z-20 max-w-7xl mx-auto px-6 md:px-10 pt-16 sm:pt-20 pb-6 w-full flex-1 flex items-center will-change-transform">
-      <div class="max-w-2xl space-y-5">
-        <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-black text-white tracking-tight leading-[1.12]">
+    <div data-hero-content class="relative z-20 w-full px-8 sm:px-12 md:px-16 lg:px-20 pt-28 sm:pt-36 lg:pt-40 pb-10 sm:pb-12 flex-1 flex items-end will-change-transform">
+      <div class="max-w-xl space-y-5">
+        <h1 style="font-family: 'Zalando Sans', system-ui, ui-sans-serif, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; font-size: clamp(36px, 5vw, 56px); font-weight: 500; line-height: 1.2; color: #fff;">
           <span class="block">
             {title1Words.map((word) => (
               <span class="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0">
@@ -110,7 +122,7 @@ const descriptionWords = description.trim().split(/\s+/);
           </span>
         </h1>
 
-        <p data-hero-desc class="text-slate-200/95 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
+        <p data-hero-desc class="text-slate-200/90 text-base sm:text-lg leading-relaxed max-w-lg font-normal">
           {descriptionWords.map((word) => (
             <span class="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0">
               <span data-hero-desc-word class="inline-block will-change-transform">{word}</span>
@@ -118,11 +130,11 @@ const descriptionWords = description.trim().split(/\s+/);
           ))}
         </p>
 
-        <div data-hero-stagger class="flex flex-wrap items-center gap-3.5 pt-2">
+        <div data-hero-stagger class="flex flex-wrap items-center gap-4 pt-1">
           <a
             href={contactHref}
             data-motion-button
-            class="inline-flex items-center justify-center bg-[#1785B6] hover:bg-[#126B93] text-white font-semibold text-sm px-8 py-3 rounded-lg shadow-lg shadow-[#1785B6]/25 transition-colors"
+            class="inline-flex items-center justify-center bg-[#1785B6] hover:bg-[#126B93] text-white font-semibold text-sm px-8 py-3.5 rounded-lg shadow-lg shadow-[#1785B6]/25 transition-colors"
           >
             Kontak
           </a>
@@ -130,13 +142,13 @@ const descriptionWords = description.trim().split(/\s+/);
           <a
             href={programHref}
             data-motion-button
-            class="inline-flex items-center justify-center border border-white/50 hover:border-white/85 bg-[#081C2D]/55 hover:bg-white/15 text-white font-medium text-sm px-7 py-3 rounded-lg backdrop-blur-xs transition-colors"
+            class="inline-flex items-center justify-center border border-white/50 hover:border-white/85 bg-[#081C2D]/40 hover:bg-white/15 text-white font-medium text-sm px-7 py-3.5 rounded-lg backdrop-blur-sm transition-colors"
           >
             Lihat Program
           </a>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 text-xs sm:text-sm text-slate-200">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-2 text-xs sm:text-sm text-slate-200">
           <div data-hero-badge class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center shrink-0">
               <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -167,8 +179,8 @@ const descriptionWords = description.trim().split(/\s+/);
       </div>
     </div>
 
-    <!-- Bottom Spacer / Carousel Indicator Row -->
-    <div data-hero-controls class="relative z-20 max-w-7xl mx-auto px-6 md:px-10 pb-20 sm:pb-24 w-full flex items-center justify-between">
+    <!-- Bottom Carousel Indicator -->
+    <div data-hero-controls class="relative z-20 w-full px-8 sm:px-12 md:px-16 lg:px-20 pb-20 sm:pb-24 flex items-center justify-between">
       {totalSlides > 1 && (
         <div class="flex items-center gap-3">
           <div class="text-xs font-bold tracking-widest tabular-nums">
@@ -177,7 +189,7 @@ const descriptionWords = description.trim().split(/\s+/);
             <span class="text-slate-400">{totalSlidesPadded}</span>
           </div>
 
-          <div class="w-16 h-[3px] bg-white/25 rounded-full overflow-hidden">
+          <div class="w-20 h-[3px] bg-white/20 rounded-full overflow-hidden">
             <div
               id="banner-progress-fill"
               class="w-full h-full bg-[#1785B6] rounded-full origin-left will-change-transform"

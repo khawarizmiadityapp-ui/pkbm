@@ -194,16 +194,18 @@ function initCountUp() {
     const targetValue = parseInt(numericStr.replace(/\./g, ''), 10);
     if (Number.isNaN(targetValue)) return;
 
+    // Set initial value to 0
+    const initialValue = '0' + suffix;
+    el.textContent = initialValue;
+
     const obj = { val: 0 };
+
+    // Always animate with delay to ensure page is ready
     gsap.to(obj, {
       val: targetValue,
-      duration: 1.4,
+      duration: 2,
       ease: 'power2.out',
-      scrollTrigger: {
-        trigger: el,
-        start: 'top 92%',
-        once: true,
-      },
+      delay: 0.8,
       onUpdate: () => {
         const rounded = Math.round(obj.val);
         const formatted = usesDotThousands
