@@ -23,6 +23,7 @@ const photos = album.photos ?? [];
     title={album.title}
     currentPage={album.title}
     parentPage={{ label: 'Galeri Foto', href: '/galeri/foto' }}
+    variant="photo"
   />
   <PhotoAlbumDetail albumTitle={album.title} photos={photos} />
 </MainLayout>
