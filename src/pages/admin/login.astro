@@ -1,0 +1,506 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { WHATSAPP_NUMBER } from '../../data/contact';
+import { DUMMY_ADMIN_ACCOUNT } from '../../data/adminAuth';
+
+const resetWaMessage = encodeURIComponent(
+  'Halo Koordinator PKBM Kampus Desa, saya lupa kata sandi akun Panel Admin. Mohon bantuannya untuk reset kata sandi.',
+);
+---
+
+<MainLayout
+  title="Masuk ke Admin Dashboard | PKBM Kampus Desa"
+  description="Halaman login khusus Administrator dan Koordinator PKBM Kampus Desa untuk mengelola sistem akademik dan operasional."
+  hideChrome={true}
+>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </Fragment>
+
+  <div class="admin-login-shell min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
+    <!-- Left Visual Panel (Dark Navy + Admin Analytics & Team Illustration) -->
+    <aside
+      class="relative hidden lg:flex flex-col items-center justify-center overflow-hidden bg-[#081C2D] p-12 select-none"
+      aria-hidden="true"
+    >
+      <div class="relative z-10 w-full max-w-[460px] flex flex-col items-center">
+        <!-- Illustration SVG matching Login/Admin mockup -->
+        <svg
+          viewBox="0 0 460 440"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-full h-auto drop-shadow-2xl"
+        >
+          <!-- Soft Blue Organic Cloud Blob -->
+          <path
+            d="M78 212C45 212 24 238 28 272C32 308 68 336 124 338C170 340 212 360 278 358C354 356 426 322 432 254C438 192 384 148 326 156C282 162 254 196 204 198C156 200 116 212 78 212Z"
+            fill="#DCEAF7"
+            fill-opacity="0.92"
+          />
+
+          <!-- Floating Analytics Card (Top Left-Center) -->
+          <g>
+            <rect x="108" y="26" width="106" height="128" rx="12" fill="#FFFFFF" />
+            <rect x="108" y="26" width="106" height="22" rx="12" fill="#E6F4FA" />
+            <rect x="108" y="38" width="106" height="10" fill="#E6F4FA" />
+            <circle cx="196" cy="37" r="2.5" fill="#1785B6" />
+            <circle cx="187" cy="37" r="2.5" fill="#9AA3A8" />
+            <circle cx="178" cy="37" r="2.5" fill="#DC2626" />
+
+            <!-- Growth Bars -->
+            <rect x="122" y="88" width="12" height="18" rx="3" fill="#1785B6" />
+            <rect x="142" y="76" width="12" height="30" rx="3" fill="#38A9DB" />
+            <rect x="162" y="80" width="12" height="26" rx="3" fill="#1F7A63" />
+            <rect x="182" y="64" width="12" height="42" rx="3" fill="#081C2D" />
+
+            <!-- Trend Line -->
+            <path
+              d="M124 78L146 64L166 70L192 52"
+              stroke="#1785B6"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M185 51H193V59"
+              stroke="#1785B6"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Mini Text Lines & Pie Chart -->
+            <rect x="120" y="118" width="42" height="4" rx="2" fill="#CBD5E1" />
+            <rect x="120" y="126" width="34" height="4" rx="2" fill="#E2E8F0" />
+            <rect x="120" y="134" width="38" height="4" rx="2" fill="#E2E8F0" />
+            <circle cx="184" cy="128" r="14" fill="#1785B6" />
+            <path d="M184 128L184 114A14 14 0 0 1 196 135Z" fill="#081C2D" />
+          </g>
+
+          <!-- Connector Dots -->
+          <circle cx="154" cy="166" r="4" fill="#FFFFFF" />
+          <circle cx="144" cy="179" r="3" fill="#FFFFFF" fill-opacity="0.85" />
+
+          <!-- Ground Shadows -->
+          <ellipse cx="104" cy="382" rx="54" ry="7" fill="#DCEAF7" fill-opacity="0.9" />
+          <ellipse cx="228" cy="382" rx="48" ry="7" fill="#DCEAF7" fill-opacity="0.9" />
+          <ellipse cx="338" cy="382" rx="52" ry="7" fill="#DCEAF7" fill-opacity="0.9" />
+
+          <!-- Person 1 (Left Admin with Laptop) -->
+          <g>
+            <!-- Legs -->
+            <path d="M92 292L80 374H92L104 308L116 374H128L118 292H92Z" fill="#0F172A" />
+            <ellipse cx="83" cy="377" rx="11" ry="4" fill="#1785B6" />
+            <ellipse cx="126" cy="377" rx="11" ry="4" fill="#1785B6" />
+            <!-- Torso -->
+            <path d="M74 228C74 218 82 212 94 212H116C126 212 134 220 134 232V294H78L74 228Z" fill="#1785B6" />
+            <!-- Left Arm Pointing Up -->
+            <path d="M78 228L54 250L44 218" stroke="#1785B6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="43" cy="210" r="6" fill="#FDBA8C" />
+            <!-- Right Arm Holding Laptop -->
+            <path d="M128 232L152 252L170 246" stroke="#1785B6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Laptop -->
+            <polygon points="156,246 196,246 204,224 164,224" fill="#081C2D" />
+            <rect x="154" y="245" width="44" height="5" rx="2.5" fill="#38A9DB" />
+            <!-- Head -->
+            <circle cx="105" cy="196" r="14" fill="#FDBA8C" />
+            <path d="M91 194C91 182 103 177 114 182C119 185 121 191 119 196C113 190 99 191 91 194Z" fill="#081C2D" />
+          </g>
+
+          <!-- Person 2 (Center Coordinator with Briefcase) -->
+          <g>
+            <!-- Legs -->
+            <path d="M214 294L204 374H214L226 312L242 374H252L242 294H214Z" fill="#1785B6" />
+            <ellipse cx="204" cy="377" rx="10" ry="3.5" fill="#081C2D" />
+            <ellipse cx="251" cy="377" rx="10" ry="3.5" fill="#081C2D" />
+            <!-- Blazer -->
+            <path d="M208 224C208 214 216 208 228 208H240C250 208 258 216 258 228V296H210L208 224Z" fill="#0E2B44" />
+            <!-- Left Arm Gesturing -->
+            <path d="M212 228L192 248L182 236" stroke="#0E2B44" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="179" cy="232" r="5" fill="#FDBA8C" />
+            <!-- Briefcase -->
+            <rect x="218" y="274" width="44" height="32" rx="5" fill="#081C2D" stroke="#38A9DB" stroke-width="1.5" />
+            <rect x="234" y="268" width="12" height="6" rx="2" stroke="#38A9DB" stroke-width="2" />
+            <!-- Head -->
+            <circle cx="232" cy="194" r="13" fill="#FDBA8C" />
+            <path d="M218 196C218 182 228 176 240 180C248 184 250 198 247 210H238C241 200 240 192 232 190C225 190 221 194 218 196Z" fill="#081C2D" />
+          </g>
+
+          <!-- Person 3 (Right Seated Admin with Laptop) -->
+          <g>
+            <!-- Chair -->
+            <rect x="330" y="314" width="38" height="44" rx="10" fill="#1785B6" />
+            <path d="M338 358V380M360 358V380" stroke="#0E2B44" stroke-width="4" stroke-linecap="round" />
+            <!-- Legs -->
+            <path d="M322 332L292 374H304L332 344L334 374H346L344 332H322Z" fill="#081C2D" />
+            <!-- Top -->
+            <path d="M320 286C320 276 328 270 340 270H352C362 270 368 278 368 290V334H322L320 286Z" fill="#38A9DB" />
+            <!-- Laptop -->
+            <polygon points="292,318 332,318 326,296 286,296" fill="#0E2B44" />
+            <rect x="292" y="316" width="44" height="5" rx="2.5" fill="#1785B6" />
+            <!-- Head -->
+            <circle cx="342" cy="256" r="12.5" fill="#FDBA8C" />
+            <circle cx="352" cy="244" r="6" fill="#081C2D" />
+            <path d="M329 254C330 244 341 240 351 246C355 250 355 256 353 260C346 254 336 253 329 254Z" fill="#081C2D" />
+          </g>
+
+          <!-- Side Bag -->
+          <rect x="360" y="346" width="44" height="34" rx="6" fill="#126B93" />
+          <rect x="374" y="339" width="16" height="7" rx="3" stroke="#9AA3A8" stroke-width="2.5" />
+          <rect x="378" y="358" width="8" height="5" rx="1.5" fill="#F5F7FA" />
+        </svg>
+
+        <div class="mt-4 text-center max-w-sm">
+          <p class="text-sm font-bold text-[#F5F7FA]">
+            Panel Kendali PKBM Kampus Desa
+          </p>
+          <p class="mt-1 text-xs text-[#9AA3A8] leading-relaxed">
+            Kelola pendaftaran warga belajar, galeri, agenda, artikel blog, balasan komentar, dan kelas dalam satu dashboard terpadu.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Admin Login Form Panel -->
+    <section
+      class="relative flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16 bg-white"
+      aria-label="Form Masuk Admin Dashboard"
+    >
+      <!-- Top Right Back Link -->
+      <div class="flex items-center justify-end">
+        <a
+          href="/login"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#081C2D] transition-colors"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span>Kembali ke Login Warga PKBM</span>
+        </a>
+      </div>
+
+      <!-- Centered Form Container -->
+      <div class="w-full max-w-[400px] mx-auto my-auto py-8">
+        <!-- Brand Mark -->
+        <div class="flex flex-col items-center mb-9">
+          <a href="/" class="inline-flex items-center gap-3 group">
+            <div class="w-12 h-12 rounded-2xl bg-[#1785B6] flex items-center justify-center text-[#F5F7FA] shadow-md shadow-[#1785B6]/25 group-hover:scale-105 transition-transform">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-7 h-7"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path>
+                <path d="M22 10v6"></path>
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <span class="block font-black text-xl text-[#081C2D] tracking-wide">PKBM Kampus Desa</span>
+              <span class="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#1785B6]">Panel Admin</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Heading -->
+        <div>
+          <h1 class="text-2xl sm:text-[26px] font-extrabold text-[#081C2D] tracking-tight">
+            Masuk Ke Admin Dashboard
+          </h1>
+          <p class="mt-1.5 text-xs sm:text-[13px] text-slate-500 leading-relaxed">
+            Masukkan Gmail dan kata sandi yang Anda buat untuk masuk ke akun Admin Anda.
+          </p>
+        </div>
+
+        <!-- Status / Error Alert -->
+        <div
+          id="admin-login-alert"
+          role="alert"
+          class="hidden mt-5 rounded-xl px-4 py-3 text-xs font-medium leading-relaxed"
+        ></div>
+
+        <!-- Admin Login Form -->
+        <form id="admin-login-form" novalidate class="mt-6 space-y-4">
+          <!-- Gmail / Email -->
+          <div>
+            <label for="admin-login-email" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              GMAIL
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <input
+                id="admin-login-email"
+                name="email"
+                type="text"
+                autocomplete="username"
+                required
+                placeholder="Contoh: admin@pkbm.id"
+                class="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-4 text-xs sm:text-[13px] text-[#081C2D] placeholder:text-slate-400 focus:outline-none focus:border-[#081C2D] focus:ring-2 focus:ring-[#081C2D]/10 transition-colors"
+              />
+            </div>
+          </div>
+
+          <!-- Kata Sandi -->
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <label for="admin-login-password" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                KATA SANDI
+              </label>
+              <button
+                id="admin-forgot-password-btn"
+                type="button"
+                class="text-[11px] font-semibold text-[#1785B6] hover:text-[#126B93] transition-colors cursor-pointer"
+              >
+                Lupa Kata Sandi?
+              </button>
+            </div>
+
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input
+                id="admin-login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="••••••••••"
+                class="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-11 text-xs sm:text-[13px] text-[#081C2D] placeholder:text-slate-400 focus:outline-none focus:border-[#081C2D] focus:ring-2 focus:ring-[#081C2D]/10 transition-colors"
+              />
+              <button
+                id="admin-toggle-password-btn"
+                type="button"
+                aria-label="Tampilkan kata sandi"
+                aria-pressed="false"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 transition-colors cursor-pointer"
+              >
+                <svg id="admin-eye-open-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg id="admin-eye-closed-icon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Forgot Password Inline Notice -->
+          <div
+            id="admin-forgot-password-box"
+            class="hidden rounded-xl border border-[#B4DDEF] bg-[#E6F4FA]/70 px-3.5 py-2.5 text-[11.5px] text-slate-700 leading-relaxed"
+          >
+            Untuk reset kata sandi akun Admin, silakan hubungi Koordinator Utama melalui
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${resetWaMessage}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-bold text-[#1785B6] hover:underline"
+            >
+              WhatsApp Koordinator
+            </a>.
+          </div>
+
+          <!-- Remember Me -->
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none pt-0.5">
+            <input
+              id="admin-login-remember"
+              name="remember"
+              type="checkbox"
+              class="w-4 h-4 rounded border-slate-300 accent-[#081C2D] cursor-pointer"
+            />
+            <span class="text-xs text-slate-600">Ingat sesi admin di perangkat ini</span>
+          </label>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="mt-2 w-full inline-flex items-center justify-center gap-2 bg-[#081C2D] hover:bg-[#0E2B44] text-white font-bold text-xs sm:text-sm py-3.5 px-6 rounded-xl shadow-md shadow-[#081C2D]/15 transition-colors cursor-pointer"
+          >
+            <span>Masuk ke Admin Dashboard</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+
+          <!-- Demo Admin Account Helper -->
+          <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-600">
+            <div class="min-w-0">
+              <span class="font-bold text-[#081C2D]">Demo Admin:</span>
+              <span class="ml-1 font-mono text-[10.5px] text-slate-500">
+                {DUMMY_ADMIN_ACCOUNT.email} / {DUMMY_ADMIN_ACCOUNT.password}
+              </span>
+            </div>
+            <button
+              id="admin-fill-demo-btn"
+              type="button"
+              class="shrink-0 font-bold text-[#1785B6] hover:text-[#126B93] transition-colors cursor-pointer"
+            >
+              Isi Otomatis
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bottom Copyright -->
+      <p class="text-center text-[11px] text-slate-400">
+        &copy; {new Date().getFullYear()} PKBM Kampus Desa &mdash; Portal Administrator
+      </p>
+    </section>
+  </div>
+</MainLayout>
+
+<style is:global>
+  .admin-login-shell,
+  .admin-login-shell button,
+  .admin-login-shell input {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+</style>
+
+<script>
+  import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../../data/adminAuth';
+
+  const loginForm = document.getElementById('admin-login-form') as HTMLFormElement | null;
+  const emailInput = document.getElementById('admin-login-email') as HTMLInputElement | null;
+  const passwordInput = document.getElementById('admin-login-password') as HTMLInputElement | null;
+  const rememberInput = document.getElementById('admin-login-remember') as HTMLInputElement | null;
+  const fillDemoBtn = document.getElementById('admin-fill-demo-btn');
+  const toggleBtn = document.getElementById('admin-toggle-password-btn');
+  const eyeOpen = document.getElementById('admin-eye-open-icon');
+  const eyeClosed = document.getElementById('admin-eye-closed-icon');
+  const forgotBtn = document.getElementById('admin-forgot-password-btn');
+  const forgotBox = document.getElementById('admin-forgot-password-box');
+  const alertBox = document.getElementById('admin-login-alert');
+
+  function showAlert(message: string, variant: 'error' | 'info' | 'success') {
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    if (variant === 'error') {
+      alertBox.className =
+        'mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 leading-relaxed';
+    } else if (variant === 'success') {
+      alertBox.className =
+        'mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 leading-relaxed';
+    } else {
+      alertBox.className =
+        'mt-5 rounded-xl border border-[#B4DDEF] bg-[#E6F4FA]/70 px-4 py-3 text-xs font-medium text-[#081C2D] leading-relaxed';
+    }
+  }
+
+  // If already logged in as Admin, redirect straight to /admin
+  const existingSession =
+    localStorage.getItem(ADMIN_SESSION_KEY) ?? sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if (existingSession) {
+    try {
+      const parsed = JSON.parse(existingSession);
+      if (parsed?.email === DUMMY_ADMIN_ACCOUNT.email) {
+        window.location.replace('/admin');
+      }
+    } catch {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('auth') === 'required') {
+    showAlert('Silakan masuk menggunakan akun Admin PKBM untuk membuka Dashboard.', 'info');
+  } else if (params.get('logout') === '1') {
+    showAlert('Anda telah keluar dari Panel Admin PKBM Kampus Desa.', 'info');
+  }
+
+  fillDemoBtn?.addEventListener('click', () => {
+    if (emailInput) {
+      emailInput.value = DUMMY_ADMIN_ACCOUNT.email;
+      emailInput.classList.remove('!border-[#DC2626]');
+    }
+    if (passwordInput) {
+      passwordInput.value = DUMMY_ADMIN_ACCOUNT.password;
+      passwordInput.classList.remove('!border-[#DC2626]');
+    }
+    emailInput?.focus();
+  });
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!passwordInput) return;
+    const showing = passwordInput.type === 'text';
+    passwordInput.type = showing ? 'password' : 'text';
+    toggleBtn.setAttribute('aria-pressed', String(!showing));
+    toggleBtn.setAttribute('aria-label', showing ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
+    eyeOpen?.classList.toggle('hidden', !showing);
+    eyeClosed?.classList.toggle('hidden', showing);
+  });
+
+  forgotBtn?.addEventListener('click', () => {
+    forgotBox?.classList.toggle('hidden');
+  });
+
+  loginForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const emailVal = emailInput?.value.trim() ?? '';
+    const passVal = passwordInput?.value.trim() ?? '';
+
+    emailInput?.classList.toggle('!border-[#DC2626]', !emailVal);
+    passwordInput?.classList.toggle('!border-[#DC2626]', !passVal);
+
+    if (!emailVal || !passVal) {
+      showAlert('Mohon masukkan email Admin dan kata sandi terlebih dahulu.', 'error');
+      (!emailVal ? emailInput : passwordInput)?.focus();
+      return;
+    }
+
+    const isAdminEmailMatch =
+      emailVal.toLowerCase() === DUMMY_ADMIN_ACCOUNT.email.toLowerCase() ||
+      emailVal.toLowerCase() === DUMMY_ADMIN_ACCOUNT.username.toLowerCase();
+
+    if (isAdminEmailMatch && passVal === DUMMY_ADMIN_ACCOUNT.password) {
+      const sessionPayload = JSON.stringify({
+        id: DUMMY_ADMIN_ACCOUNT.id,
+        email: DUMMY_ADMIN_ACCOUNT.email,
+        name: DUMMY_ADMIN_ACCOUNT.name,
+        role: DUMMY_ADMIN_ACCOUNT.role,
+        initials: DUMMY_ADMIN_ACCOUNT.initials,
+        loggedInAt: new Date().toISOString(),
+      });
+
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+
+      if (rememberInput?.checked) {
+        localStorage.setItem(ADMIN_SESSION_KEY, sessionPayload);
+      } else {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, sessionPayload);
+      }
+
+      showAlert('Login berhasil! Mengarahkan ke Dashboard Admin PKBM...', 'success');
+      window.setTimeout(() => {
+        window.location.href = '/admin';
+      }, 350);
+      return;
+    }
+
+    emailInput?.classList.add('!border-[#DC2626]');
+    passwordInput?.classList.add('!border-[#DC2626]');
+    showAlert('Email atau kata sandi Admin tidak sesuai. Silakan periksa kembali.', 'error');
+  });
+</script>
