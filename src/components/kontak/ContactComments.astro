@@ -76,13 +76,20 @@
   <div id="contact-comments-list" class="hidden mt-6 space-y-6"></div>
 
   <!-- Cursor Pagination Footer -->
-  <div id="contact-comments-more-wrap" class="hidden mt-6 pt-4 border-t border-slate-100 text-center">
+  <div id="contact-comments-more-wrap" class="hidden mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-4">
     <button
       id="contact-comments-more-btn"
       type="button"
-      class="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE3EA] bg-white hover:bg-slate-50 px-4 py-2 text-xs font-semibold text-[#081C2D] disabled:opacity-60 transition-colors cursor-pointer"
+      class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs sm:text-[13px] font-medium text-[#64748B] hover:text-[#081C2D] disabled:opacity-60 transition-colors cursor-pointer"
     >
-      Muat Lebih Banyak
+      View 5 comment
+    </button>
+    <button
+      id="contact-comments-less-btn"
+      type="button"
+      class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs sm:text-[13px] font-medium text-[#9AA3A8] hover:text-[#081C2D] transition-colors cursor-pointer"
+    >
+      Tampilkan lebih sedikit
     </button>
   </div>
 </div>
@@ -99,7 +106,7 @@
     type ContactPesanItem,
   } from '../../lib/apiClient';
 
-  const PAGE_LIMIT = 15;
+  const PAGE_LIMIT = 5;
   const AVATAR_PALETTES = [
     'bg-sky-100 text-sky-700',
     'bg-[#E6F4FA] text-[#126B93]',
@@ -117,11 +124,13 @@
   const emptyEl = document.getElementById('contact-comments-empty');
   const moreWrapEl = document.getElementById('contact-comments-more-wrap');
   const moreBtn = document.getElementById('contact-comments-more-btn') as HTMLButtonElement | null;
+  const lessBtn = document.getElementById('contact-comments-less-btn') as HTMLButtonElement | null;
 
   let loadedItems: ContactPesanItem[] = [];
+  let visibleCount = PAGE_LIMIT;
   let seenIds = new Set<number>();
   let nextCursorId: number | null = null;
-  let hasMore = false;
+  let hasMoreFromServer = false;
   let isFetching = false;
 
   function renderReplyHtml(reply: ContactBalasanItem): string {
@@ -273,12 +282,27 @@
       return;
     }
 
+    const visibleItems = loadedItems.slice(0, visibleCount);
+    const hasHiddenLocal = loadedItems.length > visibleCount;
+    const canShowMore = hasHiddenLocal || hasMoreFromServer;
+    const canShowLess = visibleCount > PAGE_LIMIT && loadedItems.length > PAGE_LIMIT;
+
     emptyEl?.classList.add('hidden');
-    listEl.innerHTML = loadedItems
+    listEl.innerHTML = visibleItems
       .map((item, idx) => renderCommentItemHtml(item, idx))
       .join('');
     listEl.classList.remove('hidden');
-    moreWrapEl?.classList.toggle('hidden', !hasMore);
+
+    if (moreBtn) {
+      moreBtn.classList.toggle('hidden', !canShowMore);
+      if (canShowMore && !isFetching) {
+        const remainingLocal = Math.max(0, loadedItems.length - visibleCount);
+        const nextBatch = remainingLocal > 0 ? Math.min(PAGE_LIMIT, remainingLocal) : PAGE_LIMIT;
+        moreBtn.textContent = `View ${nextBatch} comment`;
+      }
+    }
+    lessBtn?.classList.toggle('hidden', !canShowLess);
+    moreWrapEl?.classList.toggle('hidden', !canShowMore && !canShowLess);
   }
 
   async function loadCommentsPage(reset = false) {
@@ -286,6 +310,7 @@
     isFetching = true;
 
     if (reset) {
+      visibleCount = PAGE_LIMIT;
       errorEl?.classList.add('hidden');
       if (loadedItems.length === 0) {
         loadingEl?.classList.remove('hidden');
@@ -318,9 +343,13 @@
         }
       }
 
+      if (!reset) {
+        visibleCount = loadedItems.length;
+      }
+
       const effectiveLimit = response?.limit || PAGE_LIMIT;
       nextCursorId = response?.nextCursorId ?? null;
-      hasMore = incoming.length >= effectiveLimit && nextCursorId !== null;
+      hasMoreFromServer = incoming.length >= effectiveLimit && nextCursorId !== null;
 
       loadingEl?.classList.add('hidden');
       errorEl?.classList.add('hidden');
@@ -337,8 +366,8 @@
       isFetching = false;
       if (moreBtn) {
         moreBtn.disabled = false;
-        moreBtn.textContent = 'Muat Lebih Banyak';
       }
+      renderList();
     }
   }
 
@@ -373,7 +402,17 @@
   });
 
   moreBtn?.addEventListener('click', () => {
+    if (loadedItems.length > visibleCount) {
+      visibleCount += PAGE_LIMIT;
+      renderList();
+      return;
+    }
     void loadCommentsPage(false);
+  });
+
+  lessBtn?.addEventListener('click', () => {
+    visibleCount = PAGE_LIMIT;
+    renderList();
   });
 
   retryBtn?.addEventListener('click', () => {
