@@ -42,13 +42,12 @@ const navItems: Array<{
     />
   </Fragment>
 
-  <!-- Instant Auth Guard Script -->
+  <!-- Panel Pengajar Temporarily Disabled -->
   <script is:inline define:vars={{ sessionKey: TEACHER_SESSION_KEY }}>
     (function () {
-      var raw = window.localStorage.getItem(sessionKey) || window.sessionStorage.getItem(sessionKey);
-      if (!raw) {
-        window.location.replace('/login?auth=required');
-      }
+      window.localStorage.removeItem(sessionKey);
+      window.sessionStorage.removeItem(sessionKey);
+      window.location.replace('/login');
     })();
   </script>
 
