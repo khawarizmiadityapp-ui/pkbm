@@ -1,0 +1,735 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="grade"
+  pageTitle="Grade / Nilai"
+  searchPlaceholder="Cari siswa, kelas, atau modul..."
+>
+  <section class="max-w-[1280px] mx-auto space-y-6">
+    <!-- Page Header -->
+    <div>
+      <h1 class="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] leading-tight">
+        Grade / Nilai
+      </h1>
+      <p class="mt-1.5 text-[14px] text-[#64748B]">
+        Kelola penilaian tugas, quiz, dan nilai akhir warga belajar per kelas pada Tahun Ajaran 2025/2026.
+      </p>
+    </div>
+
+    <!-- 4 KPI Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Siswa Dinilai -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Total Siswa Dinilai</p>
+          <p id="kpi-total-siswa" class="mt-2 text-[26px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Rata-rata Nilai Akhir -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Rata-rata Nilai Akhir</p>
+          <p id="kpi-rata-nilai" class="mt-2 text-[26px] font-bold tracking-tight text-[#4F6AF5] leading-none">0.0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M8 17v-5"></path>
+            <path d="M12 17V7"></path>
+            <path d="M16 17v-3"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tuntas KKM (>=75) -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Tuntas KKM (≥75)</p>
+          <p id="kpi-tuntas-kkm" class="mt-2 text-[26px] font-bold tracking-tight text-[#0F172A] leading-none">0%</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Perlu Remedial -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Perlu Remedial</p>
+          <p id="kpi-remedial" class="mt-2 text-[26px] font-bold tracking-tight text-[#64748B] leading-none">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-visible">
+      <!-- Filter & Search Toolbar -->
+      <div class="px-5 py-4 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+          <!-- Blue Class Filter Dropdown -->
+          <div class="relative shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-white/90 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M7 12h10"></path>
+              <path d="M10 18h4"></path>
+            </svg>
+            <select
+              id="grade-filter-kelas"
+              aria-label="Filter Kelas Nilai"
+              class="h-10 pl-9 pr-9 rounded-xl bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13px] font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6AF5]/30 transition-colors"
+            >
+              <option value="all" class="bg-white text-[#0F172A]">Semua Kelas</option>
+              <option value="Paket A - Kelas VI" class="bg-white text-[#0F172A]">Paket A - Kelas VI</option>
+              <option value="Paket B - Kelas IX B" class="bg-white text-[#0F172A]">Paket B - Kelas IX B</option>
+              <option value="Paket C - Kelas XII A" class="bg-white text-[#0F172A]">Paket C - Kelas XII A</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white/90 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+
+          <!-- Student Search Input -->
+          <div class="relative flex-1 max-w-sm">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="grade-search-input"
+              placeholder="Filter nama siswa..."
+              class="w-full h-10 pl-10 pr-4 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+            />
+          </div>
+        </div>
+
+        <p id="grade-count-label" class="text-[13px] text-[#64748B] shrink-0">
+          Menampilkan <span class="font-semibold text-[#0F172A]">0</span> data nilai
+        </p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="grade-loading" class="p-10 text-center">
+        <div class="w-8 h-8 mx-auto rounded-full border-2 border-slate-200 border-t-[#4F6AF5] animate-spin"></div>
+        <p class="mt-3 text-[13px] text-[#64748B]">Memuat data nilai warga belajar...</p>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div id="grade-table-wrap" class="hidden overflow-x-auto">
+        <table class="w-full min-w-[780px] text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200/80 text-[11.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <th class="py-3.5 pl-6 pr-4">Nama Siswa</th>
+              <th class="py-3.5 px-4">Kelas</th>
+              <th class="py-3.5 px-4">Nilai Terakhir Ananda</th>
+              <th class="py-3.5 px-4">UAS</th>
+              <th class="py-3.5 pl-4 pr-6 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="grade-table-body" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="grade-empty" class="hidden p-12 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M8 17v-5"></path>
+            <path d="M12 17V7"></path>
+            <path d="M16 17v-3"></path>
+          </svg>
+        </div>
+        <h2 class="mt-4 text-[16px] font-semibold text-[#0F172A]">Belum ada data nilai</h2>
+        <p id="grade-empty-desc" class="mt-1 text-[13.5px] text-[#64748B] max-w-md mx-auto">
+          Data penilaian tugas, quiz, UTS, dan UAS warga belajar akan tampil di sini setelah tersinkronisasi dengan API backend.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Edit Nilai -->
+  <dialog
+    id="grade-modal"
+    data-lenis-prevent
+    aria-labelledby="grade-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[2px] overflow-hidden overscroll-contain"
+  >
+    <!-- Modal Header -->
+    <div class="px-5 py-3.5 border-b border-slate-100 flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="grade-modal-title" class="text-[15px] font-bold text-[#0F172A] tracking-tight">
+          Edit Nilai
+        </h2>
+        <p id="grade-modal-subtitle" class="text-[11.5px] text-[#64748B] mt-0.5 truncate">-</p>
+      </div>
+      <button
+        type="button"
+        id="btn-close-grade-modal"
+        aria-label="Tutup modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Form -->
+    <form id="grade-form" class="max-h-[calc(90vh-68px)] overflow-y-auto overscroll-contain">
+      <input type="hidden" id="grade-id" />
+
+      <div class="px-5 py-4 space-y-3.5">
+        <!-- Pilih Skor -->
+        <div>
+          <label for="grade-score-type" class="block text-xs font-semibold text-[#1E293B] mb-1.5">
+            Pilih Skor
+          </label>
+          <div class="relative">
+            <select
+              id="grade-score-type"
+              required
+              class="w-full h-9.5 pl-3 pr-8 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] appearance-none focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all cursor-pointer"
+            >
+              <option value="tugasScore">Tugas</option>
+              <option value="quizScore">Quiz</option>
+              <option value="utsScore">UTS</option>
+              <option value="uasScore">UAS</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Skor -->
+        <div>
+          <label for="grade-score-value" class="block text-xs font-semibold text-[#1E293B] mb-1.5">
+            Skor
+          </label>
+          <input
+            type="number"
+            id="grade-score-value"
+            min="0"
+            max="100"
+            step="0.5"
+            required
+            placeholder="88"
+            class="w-full h-9.5 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+          />
+        </div>
+
+        <!-- Catatan -->
+        <div>
+          <label for="grade-notes" class="block text-xs font-semibold text-[#1E293B] mb-1.5">
+            Catatan
+          </label>
+          <textarea
+            id="grade-notes"
+            rows="3"
+            placeholder="Aktif berdiskusi dan mengumpulkan tugas tepat waktu."
+            class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all resize-y"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-white">
+        <button
+          type="button"
+          id="btn-cancel-grade-modal"
+          class="px-4 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-[#475569] transition-colors cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          id="btn-save-grade"
+          class="px-5 py-1.5 rounded-full bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+        >
+          Simpan
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import { escapeHtml, type AdminGradeItem } from '../../data/adminStore';
+
+  const API_BASE_URL = (import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api').replace(/\/+$/, '');
+  const ENDPOINT = `${API_BASE_URL}/admin/grades`;
+
+  type ScoreKey = 'tugasScore' | 'quizScore' | 'utsScore' | 'uasScore';
+
+  let grades: AdminGradeItem[] = [];
+  let openMenuId: string | null = null;
+  let globalSearchQuery = '';
+  let activeEditItem: AdminGradeItem | null = null;
+
+  const loadingEl = document.getElementById('grade-loading');
+  const tableWrapEl = document.getElementById('grade-table-wrap');
+  const tableBodyEl = document.getElementById('grade-table-body');
+  const emptyEl = document.getElementById('grade-empty');
+  const emptyDescEl = document.getElementById('grade-empty-desc');
+  const countLabelEl = document.getElementById('grade-count-label');
+
+  const kpiTotalEl = document.getElementById('kpi-total-siswa');
+  const kpiRataEl = document.getElementById('kpi-rata-nilai');
+  const kpiTuntasEl = document.getElementById('kpi-tuntas-kkm');
+  const kpiRemedialEl = document.getElementById('kpi-remedial');
+
+  const filterKelasEl = document.getElementById('grade-filter-kelas') as HTMLSelectElement | null;
+  const searchInputEl = document.getElementById('grade-search-input') as HTMLInputElement | null;
+
+  const modalEl = document.getElementById('grade-modal') as HTMLDialogElement | null;
+  const modalSubtitleEl = document.getElementById('grade-modal-subtitle');
+  const formEl = document.getElementById('grade-form') as HTMLFormElement | null;
+  const idInputEl = document.getElementById('grade-id') as HTMLInputElement | null;
+  const scoreTypeEl = document.getElementById('grade-score-type') as HTMLSelectElement | null;
+  const scoreValueEl = document.getElementById('grade-score-value') as HTMLInputElement | null;
+  const notesEl = document.getElementById('grade-notes') as HTMLTextAreaElement | null;
+  const saveBtnEl = document.getElementById('btn-save-grade') as HTMLButtonElement | null;
+
+  function showToast(message: string) {
+    window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message } }));
+  }
+
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'WB';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+
+  function computeFinalScore(item: AdminGradeItem): number {
+    if (typeof item.finalScore === 'number' && !Number.isNaN(item.finalScore)) {
+      return item.finalScore;
+    }
+    return Number(((item.tugasScore + item.quizScore + item.utsScore + item.uasScore) / 4).toFixed(1));
+  }
+
+  function normalizeItem(raw: Record<string, unknown>, idx: number): AdminGradeItem {
+    return {
+      id: String(raw.id ?? `grade-${idx}`),
+      studentName: String(raw.studentName ?? raw.namaSiswa ?? raw.name ?? 'Tanpa Nama'),
+      nis: String(raw.nis ?? raw.studentNis ?? '-'),
+      classLabel: String(raw.classLabel ?? raw.className ?? raw.kelas ?? 'Paket C - Kelas XII A'),
+      tugasScore: Number(raw.tugasScore ?? raw.tugas ?? 0) || 0,
+      quizScore: Number(raw.quizScore ?? raw.quiz ?? 0) || 0,
+      utsScore: Number(raw.utsScore ?? raw.uts ?? 0) || 0,
+      uasScore: Number(raw.uasScore ?? raw.uas ?? 0) || 0,
+      finalScore: typeof raw.finalScore === 'number' ? raw.finalScore : undefined,
+      notes: typeof raw.notes === 'string' ? raw.notes : typeof raw.catatan === 'string' ? raw.catatan : '',
+    };
+  }
+
+  function updateKpis() {
+    const total = grades.length;
+    if (total === 0) {
+      if (kpiTotalEl) kpiTotalEl.textContent = '0';
+      if (kpiRataEl) kpiRataEl.textContent = '0.0';
+      if (kpiTuntasEl) kpiTuntasEl.textContent = '0%';
+      if (kpiRemedialEl) kpiRemedialEl.textContent = '0';
+      return;
+    }
+
+    let sumFinal = 0;
+    let passedCount = 0;
+    let remedialCount = 0;
+
+    grades.forEach((item) => {
+      const score = computeFinalScore(item);
+      sumFinal += score;
+      if (score >= 75) {
+        passedCount += 1;
+      } else {
+        remedialCount += 1;
+      }
+    });
+
+    const avg = (sumFinal / total).toFixed(1);
+    const passPct = Math.round((passedCount / total) * 100);
+
+    if (kpiTotalEl) kpiTotalEl.textContent = String(total);
+    if (kpiRataEl) kpiRataEl.textContent = avg;
+    if (kpiTuntasEl) kpiTuntasEl.textContent = `${passPct}%`;
+    if (kpiRemedialEl) kpiRemedialEl.textContent = String(remedialCount);
+  }
+
+  function getFilteredItems(): AdminGradeItem[] {
+    const classFilter = filterKelasEl?.value || 'all';
+    const localQuery = (searchInputEl?.value || '').trim().toLowerCase();
+    const query = localQuery || globalSearchQuery;
+
+    return grades.filter((item) => {
+      if (classFilter !== 'all' && item.classLabel !== classFilter) return false;
+      if (query) {
+        const haystack = [item.studentName, item.nis, item.classLabel].join(' ').toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderTable() {
+    updateKpis();
+
+    const filtered = getFilteredItems();
+
+    if (loadingEl) loadingEl.classList.add('hidden');
+    if (countLabelEl) {
+      countLabelEl.innerHTML = `Menampilkan <span class="font-semibold text-[#0F172A]">${filtered.length}</span> data nilai`;
+    }
+
+    if (filtered.length === 0) {
+      if (tableWrapEl) tableWrapEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (emptyDescEl) {
+        emptyDescEl.textContent =
+          grades.length > 0
+            ? 'Tidak ada data nilai yang cocok dengan filter kelas atau pencarian siswa.'
+            : 'Data penilaian tugas, quiz, UTS, dan UAS warga belajar akan tampil di sini setelah tersinkronisasi dengan API backend.';
+      }
+      return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (tableWrapEl) tableWrapEl.classList.remove('hidden');
+
+    if (!tableBodyEl) return;
+
+    tableBodyEl.innerHTML = filtered
+      .map((item) => {
+        const initials = escapeHtml(getInitials(item.studentName));
+        const safeName = escapeHtml(item.studentName);
+        const safeNis = escapeHtml(item.nis);
+        const safeClass = escapeHtml(item.classLabel);
+        const isMenuOpen = openMenuId === item.id;
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 pl-6 pr-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#4F6AF5] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
+                  ${initials}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-[#0F172A] leading-snug truncate">${safeName}</p>
+                  <p class="text-[12px] text-[#94A3B8] mt-0.5 truncate">NIS: ${safeNis}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-[13px] font-medium text-[#334155] whitespace-nowrap">
+              ${safeClass}
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-semibold whitespace-nowrap">Tugas: ${item.tugasScore}</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-semibold whitespace-nowrap">Quiz: ${item.quizScore}</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-semibold whitespace-nowrap">UTS: ${item.utsScore}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center justify-center min-w-[38px] px-2.5 py-1 rounded-full bg-[#4F6AF5] text-white text-[12px] font-bold">
+                ${item.uasScore}
+              </span>
+            </td>
+            <td class="py-4 pl-4 pr-6 text-right relative">
+              <button
+                type="button"
+                data-action="toggle-menu"
+                data-id="${escapeHtml(item.id)}"
+                aria-label="Aksi untuk ${safeName}"
+                class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.6"></circle>
+                  <circle cx="12" cy="12" r="1.6"></circle>
+                  <circle cx="12" cy="19" r="1.6"></circle>
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                    <div
+                      data-menu-id="${escapeHtml(item.id)}"
+                      class="absolute right-6 top-12 z-30 w-40 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 text-left"
+                    >
+                      <button
+                        type="button"
+                        data-action="edit"
+                        data-id="${escapeHtml(item.id)}"
+                        class="w-full px-3.5 py-2 text-[13px] font-medium text-[#1E293B] hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                        </svg>
+                        <span>Edit Nilai</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-action="delete"
+                        data-id="${escapeHtml(item.id)}"
+                        class="w-full px-3.5 py-2 text-[13px] font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18"></path>
+                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        </svg>
+                        <span>Hapus Nilai</span>
+                      </button>
+                    </div>
+                  `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function fetchGrades() {
+    if (loadingEl) loadingEl.classList.remove('hidden');
+    if (tableWrapEl) tableWrapEl.classList.add('hidden');
+    if (emptyEl) emptyEl.classList.add('hidden');
+
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const payload = await response.json();
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
+
+      grades = list.map((item: Record<string, unknown>, idx: number) => normalizeItem(item, idx));
+    } catch {
+      grades = [];
+    } finally {
+      renderTable();
+    }
+  }
+
+  function syncScoreInput() {
+    if (!activeEditItem || !scoreTypeEl || !scoreValueEl) return;
+    const key = scoreTypeEl.value as ScoreKey;
+    scoreValueEl.value = String(activeEditItem[key] ?? 0);
+  }
+
+  function openModal(item: AdminGradeItem) {
+    if (!modalEl || !formEl) return;
+    activeEditItem = item;
+    formEl.reset();
+
+    if (idInputEl) idInputEl.value = item.id;
+    if (modalSubtitleEl) modalSubtitleEl.textContent = `${item.studentName} • ${item.classLabel}`;
+    if (scoreTypeEl) scoreTypeEl.value = 'tugasScore';
+    if (notesEl) notesEl.value = item.notes || '';
+    syncScoreInput();
+
+    if (!modalEl.open) modalEl.showModal();
+    scoreValueEl?.focus();
+  }
+
+  function closeModal() {
+    if (!modalEl) return;
+    activeEditItem = null;
+    if (modalEl.open) modalEl.close();
+  }
+
+  async function handleSave(event: SubmitEvent) {
+    event.preventDefault();
+    if (!activeEditItem || !scoreTypeEl || !scoreValueEl) return;
+
+    const scoreKey = scoreTypeEl.value as ScoreKey;
+    const numericScore = Number(scoreValueEl.value);
+
+    if (Number.isNaN(numericScore) || numericScore < 0 || numericScore > 100) {
+      showToast('Nilai skor harus di antara 0 sampai 100.');
+      return;
+    }
+
+    const updatedPayload: AdminGradeItem = {
+      ...activeEditItem,
+      [scoreKey]: numericScore,
+      notes: notesEl?.value.trim() || '',
+    };
+
+    if (saveBtnEl) {
+      saveBtnEl.disabled = true;
+      saveBtnEl.textContent = 'Menyimpan...';
+    }
+
+    try {
+      const response = await fetch(`${ENDPOINT}/${encodeURIComponent(activeEditItem.id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          [scoreKey]: numericScore,
+          notes: updatedPayload.notes,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const result = await response.json().catch(() => null);
+      const saved = normalizeItem(
+        (result?.data && typeof result.data === 'object' ? result.data : result) || updatedPayload,
+        0
+      );
+
+      grades = grades.map((g) => (g.id === activeEditItem?.id ? saved : g));
+      closeModal();
+      renderTable();
+      showToast('Nilai siswa berhasil diperbarui.');
+    } catch {
+      showToast('Gagal menyimpan perubahan nilai ke server API.');
+    } finally {
+      if (saveBtnEl) {
+        saveBtnEl.disabled = false;
+        saveBtnEl.textContent = 'Simpan';
+      }
+    }
+  }
+
+  async function handleDelete(id: string) {
+    const target = grades.find((item) => item.id === id);
+    if (!target) return;
+
+    const confirmed = window.confirm(`Hapus data nilai untuk "${target.studentName}"?`);
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${ENDPOINT}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      grades = grades.filter((item) => item.id !== id);
+      openMenuId = null;
+      renderTable();
+      showToast('Data nilai berhasil dihapus.');
+    } catch {
+      showToast('Gagal menghapus data nilai dari server API.');
+    }
+  }
+
+  // Event listeners
+  scoreTypeEl?.addEventListener('change', syncScoreInput);
+  document.getElementById('btn-close-grade-modal')?.addEventListener('click', closeModal);
+  document.getElementById('btn-cancel-grade-modal')?.addEventListener('click', closeModal);
+  formEl?.addEventListener('submit', handleSave);
+
+  modalEl?.addEventListener('click', (event) => {
+    if (event.target === modalEl) closeModal();
+  });
+
+  filterKelasEl?.addEventListener('change', renderTable);
+  searchInputEl?.addEventListener('input', renderTable);
+
+  window.addEventListener('admin:search', (event: Event) => {
+    const customEvent = event as CustomEvent<{ query?: string }>;
+    globalSearchQuery = (customEvent.detail?.query || '').trim().toLowerCase();
+    renderTable();
+  });
+
+  tableBodyEl?.addEventListener('click', (event) => {
+    const target = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+    if (!target) return;
+
+    const action = target.dataset.action;
+    const id = target.dataset.id || '';
+
+    if (action === 'toggle-menu') {
+      event.stopPropagation();
+      openMenuId = openMenuId === id ? null : id;
+      renderTable();
+      return;
+    }
+
+    if (action === 'edit') {
+      openMenuId = null;
+      renderTable();
+      const item = grades.find((g) => g.id === id);
+      if (item) openModal(item);
+      return;
+    }
+
+    if (action === 'delete') {
+      openMenuId = null;
+      renderTable();
+      void handleDelete(id);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!openMenuId) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest('[data-menu-id]') && !target.closest('[data-action="toggle-menu"]')) {
+      openMenuId = null;
+      renderTable();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openMenuId) {
+      openMenuId = null;
+      renderTable();
+    }
+  });
+
+  void fetchGrades();
+</script>
