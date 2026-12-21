@@ -1,0 +1,371 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="completion"
+  pageTitle="Activity Completion"
+  searchPlaceholder="Cari cepat..."
+>
+  <section class="max-w-[1280px] mx-auto space-y-6">
+    <!-- Page Header -->
+    <div>
+      <h1 class="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] leading-tight">
+        Activity Completion
+      </h1>
+      <p class="mt-1.5 text-[14px] text-[#64748B]">
+        Pantau progres penyelesaian materi, kuis, dan tugas siswa secara real-time di seluruh program kesetaraan.
+      </p>
+    </div>
+
+    <!-- 4 KPI Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Siswa Terpantau -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[12px] font-medium text-[#64748B]">Total Siswa Terpantau</p>
+          <p id="kpi-total-terpantau" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+          <p class="mt-2 text-[11.5px] text-[#94A3B8]">Paket A, B, dan C</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Rata-rata Penyelesaian -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[12px] font-medium text-[#64748B]">Rata-rata Penyelesaian</p>
+          <p id="kpi-rata-selesai" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#4F6AF5] leading-none">0%</p>
+          <p class="mt-2 text-[11.5px] text-[#94A3B8]">Progres seluruh program</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Selesai 100% -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[12px] font-medium text-[#64748B]">Selesai 100%</p>
+          <p id="kpi-selesai-100" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+          <p class="mt-2 text-[11.5px] text-[#94A3B8]">Siswa telah menuntaskan modul</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Dalam Progres -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[12px] font-medium text-[#64748B]">Dalam Progres</p>
+          <p id="kpi-dalam-progres" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#64748B] leading-none">0</p>
+          <p class="mt-2 text-[11.5px] text-[#94A3B8]">Aktif mengerjakan tugas</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <circle cx="12" cy="14" r="3"></circle>
+            <path d="M12 12.5V14l1 1"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+      <!-- Search & Filter Toolbar -->
+      <div class="px-5 py-4 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+          <!-- Student Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="completion-search-input"
+              placeholder="Cari nama siswa..."
+              class="w-full h-10 pl-10 pr-4 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+            />
+          </div>
+
+          <!-- Blue Class Filter Dropdown -->
+          <div class="relative shrink-0">
+            <select
+              id="completion-filter-kelas"
+              aria-label="Filter Kelas Activity Completion"
+              class="h-10 pl-4 pr-9 rounded-xl bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13px] font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6AF5]/30 transition-colors"
+            >
+              <option value="all" class="bg-white text-[#0F172A]">Semua Kelas</option>
+              <option value="Paket A - Setara SD" class="bg-white text-[#0F172A]">Paket A - Setara SD</option>
+              <option value="Paket B - Setara SMP" class="bg-white text-[#0F172A]">Paket B - Setara SMP</option>
+              <option value="Paket C - Setara SMA" class="bg-white text-[#0F172A]">Paket C - Setara SMA</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white/90 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </div>
+
+        <p id="completion-count-label" class="text-[13px] text-[#64748B] shrink-0">
+          Menampilkan <span class="font-semibold text-[#0F172A]">0</span> dari <span class="font-semibold text-[#0F172A]">0</span> siswa
+        </p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="completion-loading" class="p-10 text-center">
+        <div class="w-8 h-8 mx-auto rounded-full border-2 border-slate-200 border-t-[#4F6AF5] animate-spin"></div>
+        <p class="mt-3 text-[13px] text-[#64748B]">Memuat progres penyelesaian siswa...</p>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div id="completion-table-wrap" class="hidden overflow-x-auto">
+        <table class="w-full min-w-[720px] text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200/80 text-[12px] font-semibold text-[#64748B]">
+              <th class="py-3.5 pl-6 pr-4">Nama Siswa</th>
+              <th class="py-3.5 px-4">Kelas</th>
+              <th class="py-3.5 px-4">Persentase Selesai</th>
+              <th class="py-3.5 pl-4 pr-6 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="completion-table-body" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="completion-empty" class="hidden p-12 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <h2 class="mt-4 text-[16px] font-semibold text-[#0F172A]">Belum ada data progres siswa</h2>
+        <p id="completion-empty-desc" class="mt-1 text-[13.5px] text-[#64748B] max-w-md mx-auto">
+          Progres penyelesaian materi, kuis, dan tugas siswa akan tampil di sini setelah tersinkronisasi dengan API Moodle LMS.
+        </p>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { escapeHtml, type AdminCompletionItem } from '../../data/adminStore';
+
+  const API_BASE_URL = (import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api').replace(/\/+$/, '');
+  const ENDPOINT = `${API_BASE_URL}/admin/activity-completion`;
+
+  let completions: AdminCompletionItem[] = [];
+  let globalSearchQuery = '';
+
+  const loadingEl = document.getElementById('completion-loading');
+  const tableWrapEl = document.getElementById('completion-table-wrap');
+  const tableBodyEl = document.getElementById('completion-table-body');
+  const emptyEl = document.getElementById('completion-empty');
+  const emptyDescEl = document.getElementById('completion-empty-desc');
+  const countLabelEl = document.getElementById('completion-count-label');
+
+  const kpiTotalEl = document.getElementById('kpi-total-terpantau');
+  const kpiRataEl = document.getElementById('kpi-rata-selesai');
+  const kpiSelesaiEl = document.getElementById('kpi-selesai-100');
+  const kpiProgresEl = document.getElementById('kpi-dalam-progres');
+
+  const searchInputEl = document.getElementById('completion-search-input') as HTMLInputElement | null;
+  const filterKelasEl = document.getElementById('completion-filter-kelas') as HTMLSelectElement | null;
+
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'WB';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+
+  function normalizeItem(raw: Record<string, unknown>, idx: number): AdminCompletionItem {
+    const rawPct = Number(raw.completionPercent ?? raw.percentage ?? raw.progress ?? 0);
+    const pct = Number.isNaN(rawPct) ? 0 : Math.max(0, Math.min(100, Math.round(rawPct)));
+    return {
+      id: String(raw.id ?? `completion-${idx}`),
+      studentName: String(raw.studentName ?? raw.namaSiswa ?? raw.name ?? 'Tanpa Nama'),
+      nis: String(raw.nis ?? raw.studentNis ?? '-'),
+      classLabel: String(raw.classLabel ?? raw.className ?? raw.kelas ?? 'Paket C - Setara SMA'),
+      completionPercent: pct,
+      status: pct >= 100 ? 'Selesai' : 'Dalam Progres',
+    };
+  }
+
+  function updateKpis() {
+    const total = completions.length;
+    if (total === 0) {
+      if (kpiTotalEl) kpiTotalEl.textContent = '0';
+      if (kpiRataEl) kpiRataEl.textContent = '0%';
+      if (kpiSelesaiEl) kpiSelesaiEl.textContent = '0';
+      if (kpiProgresEl) kpiProgresEl.textContent = '0';
+      return;
+    }
+
+    const totalPct = completions.reduce((sum, item) => sum + item.completionPercent, 0);
+    const avgPct = Math.round(totalPct / total);
+    const doneCount = completions.filter((item) => item.completionPercent >= 100).length;
+    const inProgressCount = total - doneCount;
+
+    if (kpiTotalEl) kpiTotalEl.textContent = String(total);
+    if (kpiRataEl) kpiRataEl.textContent = `${avgPct}%`;
+    if (kpiSelesaiEl) kpiSelesaiEl.textContent = String(doneCount);
+    if (kpiProgresEl) kpiProgresEl.textContent = String(inProgressCount);
+  }
+
+  function getFilteredItems(): AdminCompletionItem[] {
+    const classFilter = filterKelasEl?.value || 'all';
+    const localQuery = (searchInputEl?.value || '').trim().toLowerCase();
+    const query = localQuery || globalSearchQuery;
+
+    return completions.filter((item) => {
+      if (classFilter !== 'all' && item.classLabel !== classFilter) return false;
+      if (query) {
+        const haystack = [item.studentName, item.nis, item.classLabel].join(' ').toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderTable() {
+    updateKpis();
+
+    const filtered = getFilteredItems();
+
+    if (loadingEl) loadingEl.classList.add('hidden');
+    if (countLabelEl) {
+      countLabelEl.innerHTML = `Menampilkan <span class="font-semibold text-[#0F172A]">${filtered.length}</span> dari <span class="font-semibold text-[#0F172A]">${completions.length}</span> siswa`;
+    }
+
+    if (filtered.length === 0) {
+      if (tableWrapEl) tableWrapEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (emptyDescEl) {
+        emptyDescEl.textContent =
+          completions.length > 0
+            ? 'Tidak ada siswa yang cocok dengan filter kelas atau pencarian nama.'
+            : 'Progres penyelesaian materi, kuis, dan tugas siswa akan tampil di sini setelah tersinkronisasi dengan API Moodle LMS.';
+      }
+      return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (tableWrapEl) tableWrapEl.classList.remove('hidden');
+
+    if (!tableBodyEl) return;
+
+    tableBodyEl.innerHTML = filtered
+      .map((item) => {
+        const initials = escapeHtml(getInitials(item.studentName));
+        const safeName = escapeHtml(item.studentName);
+        const safeNis = escapeHtml(item.nis);
+        const safeClass = escapeHtml(item.classLabel);
+        const isDone = item.completionPercent >= 100;
+        const barColor = isDone ? 'bg-[#34D399]' : 'bg-[#4F6AF5]';
+        const statusLabel = isDone ? 'Selesai' : 'Dalam Progres';
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 pl-6 pr-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#4F6AF5] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
+                  ${initials}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-[#0F172A] leading-snug truncate">${safeName}</p>
+                  <p class="text-[12px] text-[#94A3B8] mt-0.5 truncate">NIS: ${safeNis}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-[13px] font-medium text-[#334155] whitespace-nowrap">
+              ${safeClass}
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex items-center gap-3 max-w-[220px]">
+                <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${item.completionPercent}%"></div>
+                </div>
+                <span class="text-[12.5px] font-semibold text-[#334155] w-10 text-right shrink-0">${item.completionPercent}%</span>
+              </div>
+            </td>
+            <td class="py-4 pl-4 pr-6 text-center">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-semibold whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                ${statusLabel}
+              </span>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function fetchCompletions() {
+    if (loadingEl) loadingEl.classList.remove('hidden');
+    if (tableWrapEl) tableWrapEl.classList.add('hidden');
+    if (emptyEl) emptyEl.classList.add('hidden');
+
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const payload = await response.json();
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
+
+      completions = list.map((item: Record<string, unknown>, idx: number) => normalizeItem(item, idx));
+    } catch {
+      completions = [];
+    } finally {
+      renderTable();
+    }
+  }
+
+  searchInputEl?.addEventListener('input', renderTable);
+  filterKelasEl?.addEventListener('change', renderTable);
+
+  window.addEventListener('admin:search', (event: Event) => {
+    const customEvent = event as CustomEvent<{ query?: string }>;
+    globalSearchQuery = (customEvent.detail?.query || '').trim().toLowerCase();
+    renderTable();
+  });
+
+  void fetchCompletions();
+</script>

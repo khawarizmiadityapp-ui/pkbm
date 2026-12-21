@@ -187,6 +187,28 @@ export interface AdminAssignmentItem {
   totalStudents: number;
 }
 
+export interface AdminGradeItem {
+  id: string;
+  studentName: string;
+  nis: string;
+  classLabel: string;
+  tugasScore: number;
+  quizScore: number;
+  utsScore: number;
+  uasScore: number;
+  finalScore?: number;
+  notes?: string;
+}
+
+export interface AdminCompletionItem {
+  id: string;
+  studentName: string;
+  nis: string;
+  classLabel: string;
+  completionPercent: number;
+  status?: 'Selesai' | 'Dalam Progres';
+}
+
 const KEYS = {
   registrations: 'pkbm_admin_registrations',
   gallery: 'pkbm_admin_gallery',
