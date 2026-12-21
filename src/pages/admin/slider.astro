@@ -1,0 +1,541 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="slider"
+  pageTitle="Slider Beranda"
+  title="PKBM Kampus Desa - Slider Beranda (Admin)"
+  searchPlaceholder="Cari slide, menu, atau data..."
+>
+  <section class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-[22px] font-extrabold text-[#0F172A] tracking-tight">
+          Slider Beranda
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500 max-w-2xl">
+          Kelola gambar banner utama, judul, dan tautan ajakan (CTA) yang tampil di halaman depan website PKBM Kampus Desa.
+        </p>
+      </div>
+
+      <button
+        id="sl-open-add-btn"
+        type="button"
+        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold shadow-sm transition-colors cursor-pointer shrink-0"
+      >
+        + Tambah Slide Beranda
+      </button>
+    </div>
+
+    <!-- Slides List -->
+    <div id="sl-list" class="space-y-4"></div>
+  </section>
+
+  <!-- Modal: Tambah / Edit Slide Beranda -->
+  <dialog
+    id="sl-modal"
+    aria-labelledby="sl-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[2px]"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <div>
+        <h3 id="sl-modal-title" class="text-sm font-extrabold text-[#0F172A]">
+          Tambah Slide Beranda
+        </h3>
+        <p class="text-[11px] text-slate-400">
+          Lengkapi gambar banner, judul utama, dan status penayangan slide.
+        </p>
+      </div>
+      <button
+        id="sl-modal-close"
+        type="button"
+        aria-label="Tutup modal"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="sl-form" class="p-6 space-y-4">
+      <input id="sl-in-id" type="hidden" name="id" />
+
+      <div>
+        <label for="sl-in-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Judul Slide <span class="text-rose-500">*</span>
+        </label>
+        <input
+          id="sl-in-title"
+          name="title"
+          type="text"
+          required
+          placeholder="Contoh: Wujudkan Pendidikan Setara & Berkualitas untuk Masyarakat Desa"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="sl-in-desc" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Deskripsi Singkat <span class="text-rose-500">*</span>
+        </label>
+        <textarea
+          id="sl-in-desc"
+          name="description"
+          rows="3"
+          required
+          placeholder="Tuliskan ringkasan program atau ajakan singkat yang tampil di bawah judul..."
+          class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] resize-y"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="sl-in-cta-label" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Teks Tombol CTA
+          </label>
+          <input
+            id="sl-in-cta-label"
+            name="ctaLabel"
+            type="text"
+            placeholder="Contoh: Daftar Sekarang"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+        <div>
+          <label for="sl-in-cta-url" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Tautan CTA
+          </label>
+          <input
+            id="sl-in-cta-url"
+            name="ctaUrl"
+            type="text"
+            placeholder="Contoh: /konsultasi"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+        <div>
+          <label for="sl-in-order" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Urutan Tampil
+          </label>
+          <input
+            id="sl-in-order"
+            name="order"
+            type="number"
+            min="1"
+            value="1"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+
+        <label class="h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 flex items-center justify-between gap-2 cursor-pointer">
+          <span class="text-xs font-semibold text-[#0F172A]">Status Aktif</span>
+          <input
+            id="sl-in-active"
+            name="active"
+            type="checkbox"
+            checked
+            class="w-4 h-4 accent-[#4F6AF5] cursor-pointer"
+          />
+        </label>
+      </div>
+
+      <div>
+        <label for="sl-in-image" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+          Gambar Banner (16:9)
+        </label>
+        <input
+          id="sl-in-image"
+          type="file"
+          accept="image/*"
+          class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#EEF2FF] file:text-[#4F6AF5] hover:file:bg-indigo-100 cursor-pointer"
+        />
+        <div id="sl-img-preview-wrap" class="hidden mt-2.5 rounded-xl overflow-hidden border border-slate-200 aspect-[16/9] max-h-40 bg-slate-100">
+          <img id="sl-img-preview" src="" alt="Preview slide" class="w-full h-full object-cover" />
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button
+          id="sl-modal-cancel"
+          type="button"
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          id="sl-submit-btn"
+          type="submit"
+          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+        >
+          Simpan Slide
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import { escapeHtml, type AdminSliderItem } from '../../data/adminStore';
+
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
+
+  let slides: AdminSliderItem[] = [];
+  let searchQuery = '';
+  let openMenuId: string | null = null;
+  let pendingImageUrl = '';
+
+  const listEl = document.getElementById('sl-list');
+  const globalSearchInput = document.getElementById('admin-global-search') as HTMLInputElement | null;
+
+  const modal = document.getElementById('sl-modal') as HTMLDialogElement | null;
+  const modalTitle = document.getElementById('sl-modal-title');
+  const openAddBtn = document.getElementById('sl-open-add-btn');
+  const closeBtn = document.getElementById('sl-modal-close');
+  const cancelBtn = document.getElementById('sl-modal-cancel');
+  const form = document.getElementById('sl-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('sl-submit-btn');
+
+  const idInput = document.getElementById('sl-in-id') as HTMLInputElement | null;
+  const titleInput = document.getElementById('sl-in-title') as HTMLInputElement | null;
+  const descInput = document.getElementById('sl-in-desc') as HTMLTextAreaElement | null;
+  const ctaLabelInput = document.getElementById('sl-in-cta-label') as HTMLInputElement | null;
+  const ctaUrlInput = document.getElementById('sl-in-cta-url') as HTMLInputElement | null;
+  const orderInput = document.getElementById('sl-in-order') as HTMLInputElement | null;
+  const activeInput = document.getElementById('sl-in-active') as HTMLInputElement | null;
+  const imageInput = document.getElementById('sl-in-image') as HTMLInputElement | null;
+  const imgPreviewWrap = document.getElementById('sl-img-preview-wrap');
+  const imgPreview = document.getElementById('sl-img-preview') as HTMLImageElement | null;
+
+  function renderSlides() {
+    if (!listEl) return;
+
+    const q = searchQuery.trim().toLowerCase();
+    const sorted = [...slides]
+      .sort((a, b) => a.order - b.order)
+      .filter(
+        (item) =>
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q),
+      );
+
+    if (sorted.length === 0) {
+      listEl.innerHTML = `
+        <div class="bg-white rounded-2xl border border-dashed border-slate-200 px-6 py-16 text-center">
+          <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="6" y="4" width="12" height="16" rx="2" />
+              <line x1="2" y1="7" x2="2" y2="17" />
+              <line x1="22" y1="7" x2="22" y2="17" />
+            </svg>
+          </div>
+          <p class="mt-3 text-sm font-bold text-[#0F172A]">Belum ada data slide beranda</p>
+          <p class="mt-1 text-xs text-slate-400 max-w-md mx-auto">
+            ${
+              slides.length === 0
+                ? 'Daftar slide banner utama masih kosong. Klik tombol <strong>+ Tambah Slide Beranda</strong> di kanan atas untuk menambahkan slide baru.'
+                : 'Tidak ada slide yang cocok dengan kata kunci pencarian saat ini.'
+            }
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = sorted
+      .map((item, idx) => {
+        const isMenuOpen = openMenuId === item.id;
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col lg:flex-row lg:items-center gap-4 sm:gap-5">
+            <!-- Thumbnail + Urutan Badge -->
+            <div class="relative w-full lg:w-[250px] aspect-[16/9] rounded-xl overflow-hidden bg-slate-100 border border-slate-100 shrink-0">
+              <img
+                src="${escapeHtml(item.imageUrl || '/images/carosel/MIT_Banner.jpg')}"
+                alt="${escapeHtml(item.title)}"
+                class="w-full h-full object-cover block"
+              />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#4F6AF5] text-white text-[10.5px] font-bold shadow-sm">
+                Urutan #${item.order || idx + 1}
+              </span>
+            </div>
+
+            <!-- Middle Content -->
+            <div class="min-w-0 flex-1 space-y-2">
+              <div class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200/90 text-slate-400" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="5" r="1.6" />
+                  <circle cx="12" cy="12" r="1.6" />
+                  <circle cx="12" cy="19" r="1.6" />
+                </svg>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-[#0F172A] leading-snug">
+                ${escapeHtml(item.title)}
+              </h3>
+              <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                ${escapeHtml(item.description)}
+              </p>
+            </div>
+
+            <!-- Right Controls: Status Aktif Toggle + 3-Dot Action Menu -->
+            <div class="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0 relative">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xs font-medium text-slate-400">
+                  ${item.active ? 'Status Aktif' : 'Nonaktif'}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked="${String(item.active)}"
+                  data-sl-toggle="${item.id}"
+                  aria-label="Ubah status aktif ${escapeHtml(item.title)}"
+                  class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                    item.active ? 'bg-[#0F172A]' : 'bg-slate-200'
+                  }"
+                >
+                  <span
+                    class="inline-block h-4 w-4 transform rounded-full bg-[#4F6AF5] transition-transform ${
+                      item.active ? 'translate-x-6' : 'translate-x-1 bg-white'
+                    }"
+                  ></span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                data-sl-menu-toggle="${item.id}"
+                aria-label="Aksi untuk ${escapeHtml(item.title)}"
+                class="w-8 h-8 rounded-lg border border-slate-200/90 text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 inline-flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.6" />
+                  <circle cx="12" cy="12" r="1.6" />
+                  <circle cx="12" cy="19" r="1.6" />
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                <div class="absolute right-0 top-11 z-30 w-40 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl text-left">
+                  <button
+                    type="button"
+                    data-sl-edit="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                    </svg>
+                    <span>Edit Slide</span>
+                  </button>
+                  <div class="my-1 border-t border-slate-100"></div>
+                  <button
+                    type="button"
+                    data-sl-delete="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+                    </svg>
+                    <span>Hapus Slide</span>
+                  </button>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  async function fetchSlides() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/sliders`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as AdminSliderItem[] | { data?: AdminSliderItem[] };
+      slides = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+    } catch {
+      slides = [];
+    } finally {
+      renderSlides();
+    }
+  }
+
+  globalSearchInput?.addEventListener('input', () => {
+    searchQuery = globalSearchInput.value;
+    renderSlides();
+  });
+
+  imageInput?.addEventListener('change', () => {
+    const file = imageInput.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingImageUrl = String(reader.result || '');
+      if (imgPreview && pendingImageUrl) {
+        imgPreview.src = pendingImageUrl;
+        imgPreviewWrap?.classList.remove('hidden');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  openAddBtn?.addEventListener('click', () => {
+    form?.reset();
+    if (idInput) idInput.value = '';
+    if (orderInput) orderInput.value = String(slides.length + 1);
+    if (activeInput) activeInput.checked = true;
+    pendingImageUrl = '';
+    imgPreviewWrap?.classList.add('hidden');
+    if (imgPreview) imgPreview.src = '';
+    if (modalTitle) modalTitle.textContent = 'Tambah Slide Beranda';
+    if (submitBtn) submitBtn.textContent = 'Simpan Slide';
+    modal?.showModal();
+  });
+
+  closeBtn?.addEventListener('click', () => modal?.close());
+  cancelBtn?.addEventListener('click', () => modal?.close());
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const editId = idInput?.value.trim() ?? '';
+    const title = titleInput?.value.trim() ?? '';
+    const description = descInput?.value.trim() ?? '';
+    if (!title || !description) return;
+
+    const payload = {
+      title,
+      description,
+      ctaLabel: ctaLabelInput?.value.trim() || undefined,
+      ctaUrl: ctaUrlInput?.value.trim() || undefined,
+      order: Math.max(1, Number(orderInput?.value || 1)),
+      active: Boolean(activeInput?.checked),
+      imageUrl: pendingImageUrl || '/images/carosel/MIT_Banner.jpg',
+    };
+
+    try {
+      const url = editId
+        ? `${API_BASE_URL}/admin/sliders/${encodeURIComponent(editId)}`
+        : `${API_BASE_URL}/admin/sliders`;
+      const res = await fetch(url, {
+        method: editId ? 'PUT' : 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchSlides();
+      openMenuId = null;
+      modal?.close();
+    } catch {
+      window.alert('Endpoint Slider Beranda belum tersedia di server API.');
+    }
+  });
+
+  document.addEventListener('click', async (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const toggleBtn = target?.closest<HTMLButtonElement>('[data-sl-toggle]');
+    if (toggleBtn) {
+      const id = toggleBtn.dataset.slToggle;
+      const current = slides.find((s) => s.id === id);
+      if (!id || !current) return;
+      const nextActive = !current.active;
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/sliders/${encodeURIComponent(id)}/status`, {
+          method: 'PATCH',
+          headers: getAuthHeaders(true),
+          body: JSON.stringify({ active: nextActive }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        slides = slides.map((s) => (s.id === id ? { ...s, active: nextActive } : s));
+        renderSlides();
+      } catch {
+        window.alert('Gagal memperbarui status slide di server API.');
+      }
+      return;
+    }
+
+    const menuToggle = target?.closest<HTMLButtonElement>('[data-sl-menu-toggle]');
+    if (menuToggle) {
+      const id = menuToggle.dataset.slMenuToggle ?? null;
+      openMenuId = openMenuId === id ? null : id;
+      renderSlides();
+      return;
+    }
+
+    const editBtn = target?.closest<HTMLButtonElement>('[data-sl-edit]');
+    if (editBtn) {
+      const item = slides.find((s) => s.id === editBtn.dataset.slEdit);
+      openMenuId = null;
+      renderSlides();
+      if (item) {
+        if (idInput) idInput.value = item.id;
+        if (titleInput) titleInput.value = item.title;
+        if (descInput) descInput.value = item.description;
+        if (ctaLabelInput) ctaLabelInput.value = item.ctaLabel || '';
+        if (ctaUrlInput) ctaUrlInput.value = item.ctaUrl || '';
+        if (orderInput) orderInput.value = String(item.order);
+        if (activeInput) activeInput.checked = item.active;
+        pendingImageUrl = item.imageUrl || '';
+        if (item.imageUrl && imgPreview) {
+          imgPreview.src = item.imageUrl;
+          imgPreviewWrap?.classList.remove('hidden');
+        } else {
+          imgPreviewWrap?.classList.add('hidden');
+        }
+        if (modalTitle) modalTitle.textContent = 'Edit Slide Beranda';
+        if (submitBtn) submitBtn.textContent = 'Simpan Perubahan';
+        modal?.showModal();
+      }
+      return;
+    }
+
+    const delBtn = target?.closest<HTMLButtonElement>('[data-sl-delete]');
+    if (delBtn) {
+      const id = delBtn.dataset.slDelete;
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/sliders/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        slides = slides.filter((s) => s.id !== id);
+      } catch {
+        window.alert('Gagal menghapus slide di server API.');
+      }
+      openMenuId = null;
+      renderSlides();
+      return;
+    }
+
+    if (openMenuId) {
+      openMenuId = null;
+      renderSlides();
+    }
+  });
+
+  renderSlides();
+  void fetchSlides();
+</script>
