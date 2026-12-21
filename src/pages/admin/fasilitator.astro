@@ -1,0 +1,849 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="fasilitator"
+  pageTitle="Fasilitator / Pengajar"
+  searchPlaceholder="Cari data, modul, atau akun..."
+>
+  <section class="max-w-[1280px] mx-auto space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] leading-tight">
+          Fasilitator / Pengajar
+        </h1>
+        <p class="mt-1.5 text-[14px] text-[#64748B]">
+          Kelola data tutor, sinkronisasi akun Moodle LMS, dan penugasan kelas Paket A, B, serta C.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="btn-add-fasilitator"
+        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#4F6AF5] hover:bg-[#3F5AE5] active:scale-[0.99] text-white text-[13.5px] font-semibold shadow-sm transition-all cursor-pointer shrink-0 self-start"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="M12 5v14"></path>
+        </svg>
+        <span>Tambah Fasilitator</span>
+      </button>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Total Fasilitator -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[12.5px] font-medium text-[#64748B]">Total Fasilitator</p>
+          <p id="kpi-total-fasilitator" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Status Aktif -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[12.5px] font-medium text-[#64748B]">Status Aktif</p>
+          <p id="kpi-status-aktif" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Kelas Terampu -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[12.5px] font-medium text-[#64748B]">Kelas Terampu</p>
+          <p id="kpi-kelas-terampu" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-visible">
+      <!-- Search & Filter Toolbar -->
+      <div class="px-5 py-4 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Search Box -->
+        <div class="relative flex-1 max-w-md">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="fasilitator-search-input"
+            placeholder="Cari nama fasilitator, email, atau username Moodle..."
+            class="w-full h-10 pl-10 pr-4 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+          />
+        </div>
+
+        <!-- Blue Filter Dropdowns -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <select
+              id="fasilitator-filter-status"
+              aria-label="Filter Status Fasilitator"
+              class="h-10 pl-4 pr-9 rounded-xl bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13px] font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6AF5]/30 transition-colors"
+            >
+              <option value="all" class="bg-white text-[#0F172A]">Semua Status</option>
+              <option value="active" class="bg-white text-[#0F172A]">Aktif</option>
+              <option value="inactive" class="bg-white text-[#0F172A]">Nonaktif</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white/90 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+
+          <div class="relative">
+            <select
+              id="fasilitator-filter-kelas"
+              aria-label="Filter Kelas atau Mapel"
+              class="h-10 pl-4 pr-9 rounded-xl bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13px] font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6AF5]/30 transition-colors"
+            >
+              <option value="all" class="bg-white text-[#0F172A]">Semua Kelas / Mapel</option>
+              <option value="Paket C - Bahasa Indonesia" class="bg-white text-[#0F172A]">Paket C - Bahasa Indonesia</option>
+              <option value="Paket C - Matematika" class="bg-white text-[#0F172A]">Paket C - Matematika</option>
+              <option value="Paket B - Literasi & Numerasi" class="bg-white text-[#0F172A]">Paket B - Literasi &amp; Numerasi</option>
+              <option value="Paket A - Tematik Dasar" class="bg-white text-[#0F172A]">Paket A - Tematik Dasar</option>
+              <option value="Keterampilan - TIK Desa" class="bg-white text-[#0F172A]">Keterampilan - TIK Desa</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white/90 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="fasilitator-loading" class="p-10 text-center">
+        <div class="w-8 h-8 mx-auto rounded-full border-2 border-slate-200 border-t-[#4F6AF5] animate-spin"></div>
+        <p class="mt-3 text-[13px] text-[#64748B]">Memuat data fasilitator...</p>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div id="fasilitator-table-wrap" class="hidden overflow-x-auto">
+        <table class="w-full min-w-[760px] text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200/80 text-[11.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <th class="py-3.5 pl-6 pr-4">Nama Fasilitator</th>
+              <th class="py-3.5 px-4">Email/Username Moodle</th>
+              <th class="py-3.5 px-4">Kelas/Mapel Diampu</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 pl-4 pr-6 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="fasilitator-table-body" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="fasilitator-empty" class="hidden p-12 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <h2 class="mt-4 text-[16px] font-semibold text-[#0F172A]">Belum ada data fasilitator</h2>
+        <p id="fasilitator-empty-desc" class="mt-1 text-[13.5px] text-[#64748B] max-w-md mx-auto">
+          Tambahkan tutor atau fasilitator baru untuk sinkronisasi akun Moodle LMS dan penugasan kelas.
+        </p>
+        <button
+          type="button"
+          id="btn-empty-add-fasilitator"
+          class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path>
+          </svg>
+          <span>Tambah Fasilitator</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: + Tambah / Edit Fasilitator -->
+  <div
+    id="fasilitator-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="fasilitator-modal-title"
+  >
+    <div
+      data-lenis-prevent
+      class="bg-white w-full max-w-[560px] max-h-[90vh] flex flex-col rounded-2xl border border-slate-200/80 shadow-2xl overflow-hidden overscroll-contain"
+    >
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0">
+        <h2 id="fasilitator-modal-title" class="text-[18px] font-bold text-[#0F172A]">
+          + Tambah / Edit Fasilitator
+        </h2>
+        <button
+          type="button"
+          id="btn-close-fasilitator-modal"
+          aria-label="Tutup modal"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="fasilitator-form" class="flex-1 overflow-y-auto overscroll-contain">
+        <input type="hidden" id="fasilitator-id" />
+
+        <div class="px-6 py-5 space-y-4">
+          <!-- Nama Lengkap -->
+          <div>
+            <label for="fasilitator-name" class="block text-[12.5px] font-semibold text-[#1E293B] mb-1.5">
+              Nama Lengkap
+            </label>
+            <input
+              type="text"
+              id="fasilitator-name"
+              required
+              placeholder="Siti Rahmawati, S.Pd."
+              class="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[13.5px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+            />
+          </div>
+
+          <!-- Email & Username Moodle -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fasilitator-email" class="block text-[12.5px] font-semibold text-[#1E293B] mb-1.5">
+                Email
+              </label>
+              <input
+                type="email"
+                id="fasilitator-email"
+                required
+                placeholder="siti.rahma@kampusdesa.id"
+                class="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[13.5px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+              />
+            </div>
+
+            <div>
+              <label for="fasilitator-username" class="block text-[12.5px] font-semibold text-[#1E293B] mb-1.5">
+                Username Moodle
+              </label>
+              <input
+                type="text"
+                id="fasilitator-username"
+                required
+                placeholder="siti.rahma_lms"
+                class="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[13.5px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Pilih Kelas Diampu -->
+          <div>
+            <span class="block text-[12.5px] font-semibold text-[#1E293B] mb-1.5">
+              Pilih Kelas Diampu
+            </span>
+            <div class="rounded-xl bg-[#F8FAFC] border border-slate-200 p-2.5 space-y-1 max-h-40 overflow-y-auto overscroll-contain">
+              <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-white text-[13px] text-[#1E293B] cursor-pointer transition-colors">
+                <input type="checkbox" name="fasilitator-classes" value="Paket C - Bahasa Indonesia" class="w-4 h-4 rounded border-slate-300 text-[#4F6AF5] focus:ring-[#4F6AF5]" />
+                <span>Paket C - Bahasa Indonesia</span>
+              </label>
+              <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-white text-[13px] text-[#1E293B] cursor-pointer transition-colors">
+                <input type="checkbox" name="fasilitator-classes" value="Paket C - Matematika" class="w-4 h-4 rounded border-slate-300 text-[#4F6AF5] focus:ring-[#4F6AF5]" />
+                <span>Paket C - Matematika</span>
+              </label>
+              <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-white text-[13px] text-[#1E293B] cursor-pointer transition-colors">
+                <input type="checkbox" name="fasilitator-classes" value="Paket B - Literasi & Numerasi" class="w-4 h-4 rounded border-slate-300 text-[#4F6AF5] focus:ring-[#4F6AF5]" />
+                <span>Paket B - Literasi &amp; Numerasi</span>
+              </label>
+              <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-white text-[13px] text-[#1E293B] cursor-pointer transition-colors">
+                <input type="checkbox" name="fasilitator-classes" value="Paket A - Tematik Dasar" class="w-4 h-4 rounded border-slate-300 text-[#4F6AF5] focus:ring-[#4F6AF5]" />
+                <span>Paket A - Tematik Dasar</span>
+              </label>
+              <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-white text-[13px] text-[#1E293B] cursor-pointer transition-colors">
+                <input type="checkbox" name="fasilitator-classes" value="Keterampilan - TIK Desa" class="w-4 h-4 rounded border-slate-300 text-[#4F6AF5] focus:ring-[#4F6AF5]" />
+                <span>Keterampilan - TIK Desa</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Role LMS -->
+          <div>
+            <label for="fasilitator-role" class="block text-[12.5px] font-semibold text-[#1E293B] mb-1.5">
+              Role LMS
+            </label>
+            <div class="relative">
+              <select
+                id="fasilitator-role"
+                required
+                class="w-full h-10 pl-3.5 pr-9 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[13.5px] text-[#0F172A] appearance-none focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all cursor-pointer"
+              >
+                <option value="Editing Teacher">Editing Teacher (Pengajar &amp; Pengelola Materi)</option>
+                <option value="Course Creator">Course Creator (Pembuat Kelas &amp; Kurikulum)</option>
+                <option value="Non-editing Teacher">Non-editing Teacher (Pendamping &amp; Penilai)</option>
+              </select>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Status Aktif -->
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <p class="text-[12.5px] font-semibold text-[#1E293B]">Status Akun</p>
+              <p class="text-[12px] text-[#64748B]">Aktifkan agar fasilitator dapat mengakses kelas di Moodle LMS.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="fasilitator-active" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-[#4F6AF5] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 shadow-inner"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-2.5 bg-white">
+          <button
+            type="button"
+            id="btn-cancel-fasilitator-modal"
+            class="px-5 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[13.5px] font-medium text-[#475569] transition-colors cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            id="btn-save-fasilitator"
+            class="px-6 py-2 rounded-full bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13.5px] font-semibold shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+          >
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { escapeHtml, type AdminFacilitatorItem } from '../../data/adminStore';
+
+  const API_BASE_URL = (import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api').replace(/\/+$/, '');
+  const ENDPOINT = `${API_BASE_URL}/admin/fasilitator`;
+
+  let facilitators: AdminFacilitatorItem[] = [];
+  let openMenuId: string | null = null;
+  let globalSearchQuery = '';
+
+  const loadingEl = document.getElementById('fasilitator-loading');
+  const tableWrapEl = document.getElementById('fasilitator-table-wrap');
+  const tableBodyEl = document.getElementById('fasilitator-table-body');
+  const emptyEl = document.getElementById('fasilitator-empty');
+  const emptyDescEl = document.getElementById('fasilitator-empty-desc');
+
+  const kpiTotalEl = document.getElementById('kpi-total-fasilitator');
+  const kpiAktifEl = document.getElementById('kpi-status-aktif');
+  const kpiKelasEl = document.getElementById('kpi-kelas-terampu');
+
+  const searchInputEl = document.getElementById('fasilitator-search-input') as HTMLInputElement | null;
+  const filterStatusEl = document.getElementById('fasilitator-filter-status') as HTMLSelectElement | null;
+  const filterKelasEl = document.getElementById('fasilitator-filter-kelas') as HTMLSelectElement | null;
+
+  const modalEl = document.getElementById('fasilitator-modal');
+  const modalTitleEl = document.getElementById('fasilitator-modal-title');
+  const formEl = document.getElementById('fasilitator-form') as HTMLFormElement | null;
+  const idInputEl = document.getElementById('fasilitator-id') as HTMLInputElement | null;
+  const nameInputEl = document.getElementById('fasilitator-name') as HTMLInputElement | null;
+  const emailInputEl = document.getElementById('fasilitator-email') as HTMLInputElement | null;
+  const usernameInputEl = document.getElementById('fasilitator-username') as HTMLInputElement | null;
+  const roleSelectEl = document.getElementById('fasilitator-role') as HTMLSelectElement | null;
+  const activeCheckboxEl = document.getElementById('fasilitator-active') as HTMLInputElement | null;
+  const saveBtnEl = document.getElementById('btn-save-fasilitator') as HTMLButtonElement | null;
+
+  function showToast(message: string) {
+    window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message } }));
+  }
+
+  function getInitials(name: string): string {
+    const parts = name
+      .replace(/,.*$/, '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (parts.length === 0) return 'FP';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+
+  function normalizeItem(raw: Record<string, unknown>, idx: number): AdminFacilitatorItem {
+    const rawClasses = Array.isArray(raw.classes)
+      ? raw.classes.map((c) => String(c))
+      : typeof raw.className === 'string' && raw.className.trim()
+        ? [raw.className.trim()]
+        : [];
+    const statusStr = typeof raw.status === 'string' ? raw.status.toLowerCase() : '';
+    const isActive =
+      typeof raw.active === 'boolean'
+        ? raw.active
+        : statusStr
+          ? statusStr === 'aktif' || statusStr === 'active'
+          : true;
+
+    return {
+      id: String(raw.id ?? `fasilitator-${idx}`),
+      name: String(raw.name ?? raw.nama ?? 'Tanpa Nama'),
+      email: String(raw.email ?? ''),
+      moodleUsername: String(raw.moodleUsername ?? raw.usernameMoodle ?? raw.username ?? '').replace(/^@/, ''),
+      roleLms: String(raw.roleLms ?? raw.role ?? 'Editing Teacher'),
+      classes: rawClasses,
+      active: isActive,
+    };
+  }
+
+  function updateKpis() {
+    const total = facilitators.length;
+    const activeCount = facilitators.filter((item) => item.active).length;
+    const uniqueClasses = new Set<string>();
+    facilitators.forEach((item) => {
+      item.classes.forEach((cls) => {
+        if (cls.trim()) uniqueClasses.add(cls.trim());
+      });
+    });
+
+    if (kpiTotalEl) kpiTotalEl.textContent = String(total);
+    if (kpiAktifEl) kpiAktifEl.textContent = String(activeCount);
+    if (kpiKelasEl) kpiKelasEl.textContent = String(uniqueClasses.size);
+  }
+
+  function getFilteredItems(): AdminFacilitatorItem[] {
+    const localQuery = (searchInputEl?.value || '').trim().toLowerCase();
+    const combinedQuery = localQuery || globalSearchQuery;
+    const statusFilter = filterStatusEl?.value || 'all';
+    const classFilter = filterKelasEl?.value || 'all';
+
+    return facilitators.filter((item) => {
+      if (statusFilter === 'active' && !item.active) return false;
+      if (statusFilter === 'inactive' && item.active) return false;
+      if (classFilter !== 'all' && !item.classes.includes(classFilter)) return false;
+
+      if (combinedQuery) {
+        const haystack = [
+          item.name,
+          item.email,
+          item.moodleUsername,
+          item.roleLms,
+          ...item.classes,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(combinedQuery)) return false;
+      }
+
+      return true;
+    });
+  }
+
+  function renderTable() {
+    updateKpis();
+
+    const filtered = getFilteredItems();
+
+    if (loadingEl) loadingEl.classList.add('hidden');
+
+    if (filtered.length === 0) {
+      if (tableWrapEl) tableWrapEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (emptyDescEl) {
+        emptyDescEl.textContent =
+          facilitators.length > 0
+            ? 'Tidak ada fasilitator yang cocok dengan pencarian atau filter yang dipilih.'
+            : 'Tambahkan tutor atau fasilitator baru untuk sinkronisasi akun Moodle LMS dan penugasan kelas.';
+      }
+      return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (tableWrapEl) tableWrapEl.classList.remove('hidden');
+
+    if (!tableBodyEl) return;
+
+    tableBodyEl.innerHTML = filtered
+      .map((item) => {
+        const initials = escapeHtml(getInitials(item.name));
+        const safeName = escapeHtml(item.name);
+        const safeRole = escapeHtml(item.roleLms);
+        const safeEmail = escapeHtml(item.email);
+        const safeUsername = escapeHtml(item.moodleUsername ? `@${item.moodleUsername}` : '-');
+        const classesHtml =
+          item.classes.length > 0
+            ? item.classes
+                .map(
+                  (cls) =>
+                    `<span class="inline-flex items-center px-3 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-medium whitespace-nowrap">${escapeHtml(cls)}</span>`
+                )
+                .join('')
+            : `<span class="text-[12.5px] text-slate-400">Belum ditugaskan</span>`;
+
+        const statusBadge = item.active
+          ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-semibold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Aktif</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6366F1]/80 text-white text-[11.5px] font-semibold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>Nonaktif</span>`;
+
+        const isMenuOpen = openMenuId === item.id;
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 pl-6 pr-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#4F6AF5] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
+                  ${initials}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-[#0F172A] leading-snug truncate">${safeName}</p>
+                  <p class="text-[12px] text-[#64748B] mt-0.5 truncate">${safeRole}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <p class="text-[13px] font-medium text-[#1E293B] break-all">${safeEmail || '-'}</p>
+              <p class="text-[12px] text-[#94A3B8] mt-0.5">${safeUsername}</p>
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex flex-wrap gap-1.5">
+                ${classesHtml}
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              ${statusBadge}
+            </td>
+            <td class="py-4 pl-4 pr-6 text-right relative">
+              <button
+                type="button"
+                data-action="toggle-menu"
+                data-id="${escapeHtml(item.id)}"
+                aria-label="Aksi untuk ${safeName}"
+                class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.6"></circle>
+                  <circle cx="12" cy="12" r="1.6"></circle>
+                  <circle cx="12" cy="19" r="1.6"></circle>
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                    <div
+                      data-menu-id="${escapeHtml(item.id)}"
+                      class="absolute right-6 top-12 z-30 w-44 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 text-left"
+                    >
+                      <button
+                        type="button"
+                        data-action="edit"
+                        data-id="${escapeHtml(item.id)}"
+                        class="w-full px-3.5 py-2 text-[13px] font-medium text-[#1E293B] hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                        </svg>
+                        <span>Edit Fasilitator</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-action="delete"
+                        data-id="${escapeHtml(item.id)}"
+                        class="w-full px-3.5 py-2 text-[13px] font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18"></path>
+                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        </svg>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function fetchFacilitators() {
+    if (loadingEl) loadingEl.classList.remove('hidden');
+    if (tableWrapEl) tableWrapEl.classList.add('hidden');
+    if (emptyEl) emptyEl.classList.add('hidden');
+
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const payload = await response.json();
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
+
+      facilitators = list.map((item: Record<string, unknown>, idx: number) => normalizeItem(item, idx));
+    } catch {
+      facilitators = [];
+    } finally {
+      renderTable();
+    }
+  }
+
+  function setCheckedClasses(selected: string[]) {
+    const checkboxes = document.querySelectorAll<HTMLInputElement>('input[name="fasilitator-classes"]');
+    checkboxes.forEach((cb) => {
+      cb.checked = selected.includes(cb.value);
+    });
+  }
+
+  function getCheckedClasses(): string[] {
+    const checkboxes = document.querySelectorAll<HTMLInputElement>('input[name="fasilitator-classes"]:checked');
+    return Array.from(checkboxes).map((cb) => cb.value);
+  }
+
+  function openModal(item?: AdminFacilitatorItem) {
+    if (!modalEl || !formEl) return;
+
+    formEl.reset();
+    if (item) {
+      if (modalTitleEl) modalTitleEl.textContent = 'Edit Fasilitator';
+      if (idInputEl) idInputEl.value = item.id;
+      if (nameInputEl) nameInputEl.value = item.name;
+      if (emailInputEl) emailInputEl.value = item.email;
+      if (usernameInputEl) usernameInputEl.value = item.moodleUsername;
+      if (roleSelectEl) roleSelectEl.value = item.roleLms;
+      if (activeCheckboxEl) activeCheckboxEl.checked = item.active;
+      setCheckedClasses(item.classes);
+    } else {
+      if (modalTitleEl) modalTitleEl.textContent = '+ Tambah / Edit Fasilitator';
+      if (idInputEl) idInputEl.value = '';
+      if (activeCheckboxEl) activeCheckboxEl.checked = true;
+      setCheckedClasses([]);
+    }
+
+    modalEl.classList.remove('hidden');
+    modalEl.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    nameInputEl?.focus();
+  }
+
+  function closeModal() {
+    if (!modalEl) return;
+    modalEl.classList.add('hidden');
+    modalEl.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  async function handleSave(event: SubmitEvent) {
+    event.preventDefault();
+    if (!nameInputEl || !emailInputEl || !usernameInputEl || !roleSelectEl) return;
+
+    const existingId = idInputEl?.value.trim() || '';
+    const payload = {
+      name: nameInputEl.value.trim(),
+      email: emailInputEl.value.trim(),
+      moodleUsername: usernameInputEl.value.trim().replace(/^@/, ''),
+      roleLms: roleSelectEl.value,
+      classes: getCheckedClasses(),
+      active: activeCheckboxEl ? activeCheckboxEl.checked : true,
+    };
+
+    if (!payload.name || !payload.email || !payload.moodleUsername) {
+      showToast('Lengkapi nama lengkap, email, dan username Moodle.');
+      return;
+    }
+
+    if (saveBtnEl) {
+      saveBtnEl.disabled = true;
+      saveBtnEl.textContent = 'Menyimpan...';
+    }
+
+    try {
+      const url = existingId ? `${ENDPOINT}/${encodeURIComponent(existingId)}` : ENDPOINT;
+      const method = existingId ? 'PATCH' : 'POST';
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const result = await response.json().catch(() => null);
+      const saved = normalizeItem(
+        (result?.data && typeof result.data === 'object' ? result.data : result) || {
+          ...payload,
+          id: existingId || `fasilitator-${Date.now()}`,
+        },
+        0
+      );
+
+      if (existingId) {
+        facilitators = facilitators.map((f) => (f.id === existingId ? saved : f));
+        showToast('Data fasilitator berhasil diperbarui.');
+      } else {
+        facilitators = [saved, ...facilitators];
+        showToast('Fasilitator baru berhasil ditambahkan.');
+      }
+
+      closeModal();
+      renderTable();
+    } catch {
+      showToast('Gagal menyimpan ke server API. Periksa koneksi backend.');
+    } finally {
+      if (saveBtnEl) {
+        saveBtnEl.disabled = false;
+        saveBtnEl.textContent = 'Simpan';
+      }
+    }
+  }
+
+  async function handleDelete(id: string) {
+    const target = facilitators.find((item) => item.id === id);
+    if (!target) return;
+
+    const confirmed = window.confirm(`Hapus fasilitator "${target.name}" dari daftar?`);
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${ENDPOINT}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      facilitators = facilitators.filter((item) => item.id !== id);
+      openMenuId = null;
+      renderTable();
+      showToast('Fasilitator berhasil dihapus.');
+    } catch {
+      showToast('Gagal menghapus fasilitator dari server API.');
+    }
+  }
+
+  // Event listeners
+  document.getElementById('btn-add-fasilitator')?.addEventListener('click', () => openModal());
+  document.getElementById('btn-empty-add-fasilitator')?.addEventListener('click', () => openModal());
+  document.getElementById('btn-close-fasilitator-modal')?.addEventListener('click', closeModal);
+  document.getElementById('btn-cancel-fasilitator-modal')?.addEventListener('click', closeModal);
+  formEl?.addEventListener('submit', handleSave);
+
+  modalEl?.addEventListener('click', (event) => {
+    if (event.target === modalEl) closeModal();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (modalEl && !modalEl.classList.contains('hidden')) {
+        closeModal();
+      } else if (openMenuId) {
+        openMenuId = null;
+        renderTable();
+      }
+    }
+  });
+
+  searchInputEl?.addEventListener('input', renderTable);
+  filterStatusEl?.addEventListener('change', renderTable);
+  filterKelasEl?.addEventListener('change', renderTable);
+
+  window.addEventListener('admin:search', (event: Event) => {
+    const customEvent = event as CustomEvent<{ query?: string }>;
+    globalSearchQuery = (customEvent.detail?.query || '').trim().toLowerCase();
+    renderTable();
+  });
+
+  tableBodyEl?.addEventListener('click', (event) => {
+    const target = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+    if (!target) return;
+
+    const action = target.dataset.action;
+    const id = target.dataset.id || '';
+
+    if (action === 'toggle-menu') {
+      event.stopPropagation();
+      openMenuId = openMenuId === id ? null : id;
+      renderTable();
+      return;
+    }
+
+    if (action === 'edit') {
+      openMenuId = null;
+      renderTable();
+      const item = facilitators.find((f) => f.id === id);
+      if (item) openModal(item);
+      return;
+    }
+
+    if (action === 'delete') {
+      openMenuId = null;
+      renderTable();
+      void handleDelete(id);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!openMenuId) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest('[data-menu-id]') && !target.closest('[data-action="toggle-menu"]')) {
+      openMenuId = null;
+      renderTable();
+    }
+  });
+
+  void fetchFacilitators();
+</script>

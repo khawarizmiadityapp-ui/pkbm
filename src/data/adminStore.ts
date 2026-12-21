@@ -165,6 +165,16 @@ export interface AdminQuizItem {
   averageScore: number;
 }
 
+export interface AdminFacilitatorItem {
+  id: string;
+  name: string;
+  email: string;
+  moodleUsername: string;
+  roleLms: string;
+  classes: string[];
+  active: boolean;
+}
+
 const KEYS = {
   registrations: 'pkbm_admin_registrations',
   gallery: 'pkbm_admin_gallery',
