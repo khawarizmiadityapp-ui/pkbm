@@ -140,6 +140,17 @@ export interface AdminClassItem {
   status: ClassStatus;
 }
 
+export interface AdminSliderItem {
+  id: string;
+  order: number;
+  title: string;
+  description: string;
+  imageUrl: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  active: boolean;
+}
+
 const KEYS = {
   registrations: 'pkbm_admin_registrations',
   gallery: 'pkbm_admin_gallery',

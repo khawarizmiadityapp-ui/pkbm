@@ -4,13 +4,20 @@ import { ADMIN_SESSION_KEY, DUMMY_ADMIN_ACCOUNT } from '../data/adminAuth';
 
 export type AdminNavId =
   | 'dashboard'
-  | 'pendaftaran'
-  | 'galeri'
-  | 'agenda'
-  | 'blog'
   | 'komentar'
-  | 'akun'
-  | 'kelas';
+  | 'slider'
+  | 'galeri'
+  | 'blog'
+  | 'agenda'
+  | 'pendaftaran'
+  | 'fasilitator'
+  | 'modul'
+  | 'kelas'
+  | 'tugas'
+  | 'quiz'
+  | 'completion'
+  | 'grade'
+  | 'akun';
 
 interface Props {
   activeNav: AdminNavId;
@@ -28,21 +35,33 @@ const {
   searchPlaceholder = 'Cari siswa, modul, atau agenda...',
 } = Astro.props;
 
-const navItems: Array<{
+interface AdminNavItem {
   id: AdminNavId;
   label: string;
   href: string;
   icon: string;
   badge?: string;
-}> = [
+}
+
+const mainNavItems: AdminNavItem[] = [
   { id: 'dashboard', label: 'Dashboard', href: '/admin', icon: 'dashboard' },
-  { id: 'pendaftaran', label: 'Pendaftaran Siswa', href: '/admin/pendaftaran', icon: 'users' },
-  { id: 'galeri', label: 'Kelola Galeri & Suasana PKBM', href: '/admin/galeri', icon: 'image' },
-  { id: 'agenda', label: 'Kelola Agenda', href: '/admin/agenda', icon: 'calendar' },
-  { id: 'blog', label: 'Kelola Blog', href: '/admin/blog', icon: 'doc' },
   { id: 'komentar', label: 'Balasan Komentar', href: '/admin/komentar', icon: 'chat', badge: '0' },
-  { id: 'akun', label: 'Kelola Akun', href: '/admin/akun', icon: 'shield' },
+  { id: 'slider', label: 'Slider Beranda', href: '/admin/slider', icon: 'slider' },
+  { id: 'galeri', label: 'Kelola Galeri & Suasana PKBM', href: '/admin/galeri', icon: 'image' },
+  { id: 'blog', label: 'Kelola Blog', href: '/admin/blog', icon: 'doc' },
+  { id: 'agenda', label: 'Kelola Agenda', href: '/admin/agenda', icon: 'calendar' },
+];
+
+const moodleNavItems: AdminNavItem[] = [
+  { id: 'pendaftaran', label: 'Pendaftaran Siswa', href: '/admin/pendaftaran', icon: 'users' },
+  { id: 'fasilitator', label: 'Fasilitator / Pengajar', href: '#', icon: 'tutor' },
+  { id: 'modul', label: 'Modul LMS', href: '#', icon: 'book' },
   { id: 'kelas', label: 'Manajemen Kelas', href: '/admin/kelas', icon: 'cap' },
+  { id: 'tugas', label: 'Tugas', href: '#', icon: 'clipboard' },
+  { id: 'quiz', label: 'Quiz', href: '#', icon: 'quiz' },
+  { id: 'completion', label: 'Activity Completion', href: '#', icon: 'check' },
+  { id: 'grade', label: 'Grade / Nilai', href: '#', icon: 'grade' },
+  { id: 'akun', label: 'Kelola Akun', href: '/admin/akun', icon: 'shield' },
 ];
 ---
 
@@ -73,8 +92,9 @@ const navItems: Array<{
     <!-- Left Sidebar -->
     <aside
       id="admin-sidebar"
+      data-lenis-prevent
       aria-label="Navigasi Panel Admin"
-      class="admin-sidebar bg-white border-r border-slate-200/80"
+      class="admin-sidebar bg-white border-r border-slate-200/80 overscroll-contain"
     >
       <div class="flex flex-col flex-1 min-h-0">
         <!-- Brand Header -->
@@ -120,8 +140,8 @@ const navItems: Array<{
         </div>
 
         <!-- Navigation Menu -->
-        <nav class="px-3.5 py-2 space-y-1 overflow-y-auto flex-1">
-          {navItems.map((item) => {
+        <nav data-lenis-prevent class="px-3.5 py-2 space-y-1 overflow-y-auto overscroll-contain flex-1">
+          {mainNavItems.map((item) => {
             const isActive = item.id === activeNav;
             return (
               <a
@@ -131,7 +151,7 @@ const navItems: Array<{
                   'w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors text-left',
                   isActive
                     ? 'admin-nav-active'
-                    : 'text-slate-500 hover:bg-slate-50 hover:text-[#0F172A]',
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-[#0F172A]',
                 ]}
               >
                 <span class="flex items-center gap-3 min-w-0">
@@ -143,12 +163,16 @@ const navItems: Array<{
                       <rect x="14" y="14" width="7" height="7" rx="1.5" />
                     </svg>
                   )}
-                  {item.icon === 'users' && (
+                  {item.icon === 'chat' && (
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                  )}
+                  {item.icon === 'slider' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="6" y="4" width="12" height="16" rx="2" />
+                      <line x1="2" y1="7" x2="2" y2="17" />
+                      <line x1="22" y1="7" x2="22" y2="17" />
                     </svg>
                   )}
                   {item.icon === 'image' && (
@@ -156,14 +180,6 @@ const navItems: Array<{
                       <rect x="3" y="3" width="18" height="18" rx="2" />
                       <circle cx="8.5" cy="8.5" r="1.5" />
                       <path d="m21 15-5-5L5 21" />
-                    </svg>
-                  )}
-                  {item.icon === 'calendar' && (
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
                     </svg>
                   )}
                   {item.icon === 'doc' && (
@@ -174,21 +190,12 @@ const navItems: Array<{
                       <line x1="16" y1="17" x2="8" y2="17" />
                     </svg>
                   )}
-                  {item.icon === 'chat' && (
+                  {item.icon === 'calendar' && (
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                  )}
-                  {item.icon === 'shield' && (
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    </svg>
-                  )}
-                  {item.icon === 'cap' && (
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
-                      <path d="M22 10v6" />
-                      <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
                     </svg>
                   )}
                   <span class="leading-snug">{item.label}</span>
@@ -197,11 +204,110 @@ const navItems: Array<{
                 {item.badge !== undefined && (
                   <span
                     id={item.id === 'komentar' ? 'admin-nav-komentar-badge' : undefined}
-                    class="w-5 h-5 rounded-full bg-[#EEF2FF] text-[#4F6AF5] text-[10px] font-bold inline-flex items-center justify-center tabular-nums shrink-0"
+                    class:list={[
+                      'w-5 h-5 rounded-full text-[10px] font-bold inline-flex items-center justify-center tabular-nums shrink-0',
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#EEF2FF] text-[#4F6AF5]',
+                    ]}
                   >
                     {item.badge}
                   </span>
                 )}
+              </a>
+            );
+          })}
+
+          <!-- Moodle Feature Group Divider -->
+          <div class="pt-3 pb-1 px-3.5">
+            <div class="border-t border-slate-100 mb-3"></div>
+            <p class="text-[11px] font-semibold text-slate-400 tracking-wide">
+              Moodle Feature
+            </p>
+          </div>
+
+          {moodleNavItems.map((item) => {
+            const isActive = item.id === activeNav;
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors text-left',
+                  isActive
+                    ? 'admin-nav-active'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-[#0F172A]',
+                ]}
+              >
+                <span class="flex items-center gap-3 min-w-0">
+                  {item.icon === 'users' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <line x1="19" y1="8" x2="19" y2="14" />
+                      <line x1="22" y1="11" x2="16" y2="11" />
+                    </svg>
+                  )}
+                  {item.icon === 'tutor' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <circle cx="9" cy="10" r="2" />
+                      <path d="M15 8h2" />
+                      <path d="M15 12h2" />
+                      <path d="M7 16h10" />
+                    </svg>
+                  )}
+                  {item.icon === 'book' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                  )}
+                  {item.icon === 'cap' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="4" y="3" width="16" height="18" rx="2" />
+                      <path d="M9 12h6" />
+                      <path d="M9 8h6" />
+                      <path d="M9 16h3" />
+                    </svg>
+                  )}
+                  {item.icon === 'clipboard' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="8" y="2" width="8" height="4" rx="1" />
+                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                      <path d="M9 12h6" />
+                      <path d="M9 16h6" />
+                    </svg>
+                  )}
+                  {item.icon === 'quiz' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                  )}
+                  {item.icon === 'check' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  )}
+                  {item.icon === 'grade' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <line x1="4" y1="6" x2="20" y2="6" />
+                      <line x1="4" y1="12" x2="20" y2="12" />
+                      <line x1="4" y1="18" x2="14" y2="18" />
+                    </svg>
+                  )}
+                  {item.icon === 'shield' && (
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <circle cx="19" cy="11" r="2" />
+                    </svg>
+                  )}
+                  <span class="leading-snug">{item.label}</span>
+                </span>
               </a>
             );
           })}
@@ -615,8 +721,8 @@ const navItems: Array<{
   }
 
   .admin-nav-active {
-    background-color: #eef2ff !important;
-    color: #4f6af5 !important;
+    background-color: #4f6af5 !important;
+    color: #ffffff !important;
   }
 
   .admin-segmented-track {
