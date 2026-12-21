@@ -1,0 +1,524 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="quiz"
+  pageTitle="Quiz"
+  title="PKBM Kampus Desa - Quiz (Admin)"
+  searchPlaceholder="Cari quiz, kelas, atau siswa..."
+>
+  <section class="space-y-5">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-[22px] font-extrabold text-[#0F172A] tracking-tight">
+          Manajemen Quiz
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Kelola jadwal, durasi, dan hasil evaluasi pembelajaran siswa PKBM.
+        </p>
+      </div>
+
+      <button
+        id="qz-open-add-btn"
+        type="button"
+        class="admin-btn-primary px-5 py-2.5 rounded-full text-xs font-bold shadow-sm transition-colors cursor-pointer shrink-0"
+      >
+        + Tambah Quiz
+      </button>
+    </div>
+
+    <!-- Filter Bar Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+          <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="7" y1="12" x2="17" y2="12" />
+            <line x1="10" y1="18" x2="14" y2="18" />
+          </svg>
+          <span>Filter Kelas:</span>
+        </span>
+
+        <select
+          id="qz-class-filter"
+          aria-label="Filter berdasarkan kelas"
+          class="h-9 rounded-xl border border-slate-200 bg-white px-3 pr-8 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+        >
+          <option value="ALL">Semua Kelas</option>
+          <option value="Paket A (Setara SD)">Paket A (Setara SD)</option>
+          <option value="Paket B (Setara SMP)">Paket B (Setara SMP)</option>
+          <option value="Paket C - IPS">Paket C - IPS</option>
+          <option value="Paket C - IPA">Paket C - IPA</option>
+        </select>
+      </div>
+
+      <p id="qz-count-label" class="text-xs text-slate-400 tabular-nums">
+        Menampilkan <strong class="text-[#0F172A]">0</strong> dari <strong class="text-[#0F172A]">0</strong> quiz
+      </p>
+    </div>
+
+    <!-- Quiz Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-[11px] font-semibold text-slate-500">
+              <th class="py-3.5 px-6">Nama Quiz</th>
+              <th class="py-3.5 px-4">Kelas</th>
+              <th class="py-3.5 px-4">Jadwal/Durasi</th>
+              <th class="py-3.5 px-4">Jumlah Peserta Mengerjakan</th>
+              <th class="py-3.5 px-4">Rata-rata Nilai</th>
+              <th class="py-3.5 px-6 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="qz-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: + Tambah / Edit Quiz -->
+  <dialog
+    id="qz-modal"
+    data-lenis-prevent
+    aria-labelledby="qz-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[2px] overflow-hidden"
+  >
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h3 id="qz-modal-title" class="text-[15px] font-extrabold text-[#0F172A] tracking-tight">
+        + Tambah / Edit Quiz
+      </h3>
+      <button
+        id="qz-modal-close"
+        type="button"
+        aria-label="Tutup modal"
+        class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="qz-form">
+      <div class="p-6 space-y-4">
+        <input id="qz-in-id" type="hidden" name="id" />
+
+        <!-- Pilih Kelas -->
+        <div>
+          <label for="qz-in-class" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Pilih Kelas
+          </label>
+          <select
+            id="qz-in-class"
+            name="classLabel"
+            required
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] cursor-pointer"
+          >
+            <option value="Paket B (Setara SMP)">Paket B (Setara SMP)</option>
+            <option value="Paket A (Setara SD)">Paket A (Setara SD)</option>
+            <option value="Paket C - IPS">Paket C - IPS</option>
+            <option value="Paket C - IPA">Paket C - IPA</option>
+          </select>
+        </div>
+
+        <!-- Judul Quiz -->
+        <div>
+          <label for="qz-in-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Judul Quiz
+          </label>
+          <input
+            id="qz-in-title"
+            name="title"
+            type="text"
+            required
+            placeholder="Evaluasi Tengah Semester - Matematika Dasar"
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+
+        <!-- Waktu Mulai & Waktu Selesai -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="qz-in-start" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Waktu Mulai
+            </label>
+            <input
+              id="qz-in-start"
+              name="startAt"
+              type="datetime-local"
+              required
+              class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+            />
+          </div>
+          <div>
+            <label for="qz-in-end" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Waktu Selesai
+            </label>
+            <input
+              id="qz-in-end"
+              name="endAt"
+              type="datetime-local"
+              required
+              class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+            />
+          </div>
+        </div>
+
+        <!-- Durasi (menit) -->
+        <div>
+          <label for="qz-in-duration" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Durasi (menit)
+          </label>
+          <input
+            id="qz-in-duration"
+            name="durationMinutes"
+            type="number"
+            min="5"
+            max="300"
+            value="90"
+            required
+            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+          />
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button
+          id="qz-modal-cancel"
+          type="button"
+          class="px-5 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          id="qz-submit-btn"
+          type="submit"
+          class="admin-btn-primary px-6 py-2 rounded-full text-xs font-bold shadow-xs transition-colors cursor-pointer"
+        >
+          Simpan
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import { escapeHtml, type AdminQuizItem } from '../../data/adminStore';
+
+  const API_BASE_URL = (
+    import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api'
+  ).replace(/\/+$/, '');
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
+
+  let quizzes: AdminQuizItem[] = [];
+  let activeClassFilter = 'ALL';
+  let searchQuery = '';
+  let openMenuId: string | null = null;
+
+  const classFilterSelect = document.getElementById('qz-class-filter') as HTMLSelectElement | null;
+  const globalSearchInput = document.getElementById('admin-global-search') as HTMLInputElement | null;
+  const countLabel = document.getElementById('qz-count-label');
+  const tbody = document.getElementById('qz-table-tbody');
+
+  const modal = document.getElementById('qz-modal') as HTMLDialogElement | null;
+  const modalTitle = document.getElementById('qz-modal-title');
+  const openAddBtn = document.getElementById('qz-open-add-btn');
+  const closeBtn = document.getElementById('qz-modal-close');
+  const cancelBtn = document.getElementById('qz-modal-cancel');
+  const form = document.getElementById('qz-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('qz-submit-btn');
+
+  const idInput = document.getElementById('qz-in-id') as HTMLInputElement | null;
+  const classInput = document.getElementById('qz-in-class') as HTMLSelectElement | null;
+  const titleInput = document.getElementById('qz-in-title') as HTMLInputElement | null;
+  const startInput = document.getElementById('qz-in-start') as HTMLInputElement | null;
+  const endInput = document.getElementById('qz-in-end') as HTMLInputElement | null;
+  const durationInput = document.getElementById('qz-in-duration') as HTMLInputElement | null;
+
+  function formatScheduleRange(startIso: string, endIso: string): string {
+    const start = new Date(startIso);
+    const end = new Date(endIso);
+    if (Number.isNaN(start.getTime())) return '-';
+    const datePart = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(start);
+    const startTime = new Intl.DateTimeFormat('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(start);
+    const endTime = Number.isNaN(end.getTime())
+      ? ''
+      : ` - ${new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(end)}`;
+    return `${datePart}, ${startTime}${endTime}`;
+  }
+
+  function renderQuizzes() {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = quizzes.filter((item) => {
+      const matchClass = activeClassFilter === 'ALL' || item.classLabel === activeClassFilter;
+      const matchSearch =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.classLabel.toLowerCase().includes(q);
+      return matchClass && matchSearch;
+    });
+
+    if (countLabel) {
+      countLabel.innerHTML = `Menampilkan <strong class="text-[#0F172A]">${filtered.length}</strong> dari <strong class="text-[#0F172A]">${quizzes.length}</strong> quiz`;
+    }
+
+    if (!tbody) return;
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="py-16 px-6 text-center">
+            <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <p class="mt-3 text-sm font-bold text-[#0F172A]">Belum ada data quiz</p>
+            <p class="mt-1 text-xs text-slate-400 max-w-md mx-auto">
+              ${
+                quizzes.length === 0
+                  ? 'Daftar quiz masih kosong. Klik tombol <strong>+ Tambah Quiz</strong> di pojok kanan atas untuk membuat jadwal quiz baru.'
+                  : 'Tidak ada quiz yang cocok dengan filter kelas atau pencarian saat ini.'
+              }
+            </p>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((item) => {
+        const isMenuOpen = openMenuId === item.id;
+        const scheduleText = item.scheduleLabel || formatScheduleRange(item.startAt, item.endAt);
+        const avgText = Number.isFinite(item.averageScore) ? item.averageScore.toFixed(1) : '0.0';
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 px-6">
+              <p class="font-bold text-[#0F172A] leading-snug">${escapeHtml(item.title)}</p>
+              ${
+                item.questionMeta
+                  ? `<p class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(item.questionMeta)}</p>`
+                  : ''
+              }
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex px-3 py-1 rounded-full bg-[#4F6AF5] text-white text-[11px] font-semibold whitespace-nowrap">
+                ${escapeHtml(item.classLabel)}
+              </span>
+            </td>
+            <td class="py-4 px-4">
+              <p class="font-medium text-[#0F172A] leading-snug">${escapeHtml(scheduleText)}</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">${item.durationMinutes} Menit</p>
+            </td>
+            <td class="py-4 px-4 font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
+              ${item.submittedCount} / ${item.totalParticipants} Peserta
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex px-3 py-1 rounded-full bg-[#4F6AF5] text-white text-[11px] font-bold tabular-nums">
+                ${avgText}
+              </span>
+            </td>
+            <td class="py-4 px-6 text-right relative">
+              <button
+                type="button"
+                data-qz-menu-toggle="${item.id}"
+                aria-label="Aksi untuk ${escapeHtml(item.title)}"
+                class="w-8 h-8 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.6" />
+                  <circle cx="12" cy="12" r="1.6" />
+                  <circle cx="12" cy="19" r="1.6" />
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                <div class="absolute right-6 top-12 z-30 w-36 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl text-left">
+                  <button
+                    type="button"
+                    data-qz-edit="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                    </svg>
+                    <span>Edit Quiz</span>
+                  </button>
+                  <div class="my-1 border-t border-slate-100"></div>
+                  <button
+                    type="button"
+                    data-qz-delete="${item.id}"
+                    class="w-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+                    </svg>
+                    <span>Hapus Quiz</span>
+                  </button>
+                </div>
+              `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function fetchQuizzes() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/quizzes`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as AdminQuizItem[] | { data?: AdminQuizItem[] };
+      quizzes = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+    } catch {
+      quizzes = [];
+    } finally {
+      renderQuizzes();
+    }
+  }
+
+  classFilterSelect?.addEventListener('change', () => {
+    activeClassFilter = classFilterSelect.value;
+    renderQuizzes();
+  });
+
+  globalSearchInput?.addEventListener('input', () => {
+    searchQuery = globalSearchInput.value;
+    renderQuizzes();
+  });
+
+  openAddBtn?.addEventListener('click', () => {
+    form?.reset();
+    if (idInput) idInput.value = '';
+    if (durationInput) durationInput.value = '90';
+    if (modalTitle) modalTitle.textContent = '+ Tambah / Edit Quiz';
+    if (submitBtn) submitBtn.textContent = 'Simpan';
+    modal?.showModal();
+  });
+
+  closeBtn?.addEventListener('click', () => modal?.close());
+  cancelBtn?.addEventListener('click', () => modal?.close());
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const editId = idInput?.value.trim() ?? '';
+    const classLabel = classInput?.value ?? 'Paket B (Setara SMP)';
+    const title = titleInput?.value.trim() ?? '';
+    const startAt = startInput?.value ?? '';
+    const endAt = endInput?.value ?? '';
+    const durationMinutes = Math.max(5, Number(durationInput?.value || 90));
+    if (!title || !startAt || !endAt) return;
+
+    const payload = {
+      classLabel,
+      title,
+      startAt,
+      endAt,
+      durationMinutes,
+    };
+
+    try {
+      const url = editId
+        ? `${API_BASE_URL}/admin/quizzes/${encodeURIComponent(editId)}`
+        : `${API_BASE_URL}/admin/quizzes`;
+      const res = await fetch(url, {
+        method: editId ? 'PUT' : 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchQuizzes();
+      openMenuId = null;
+      modal?.close();
+    } catch {
+      window.alert('Endpoint Manajemen Quiz belum tersedia di server API.');
+    }
+  });
+
+  document.addEventListener('click', async (event) => {
+    const target = event.target as HTMLElement | null;
+
+    const menuToggle = target?.closest<HTMLButtonElement>('[data-qz-menu-toggle]');
+    if (menuToggle) {
+      const id = menuToggle.dataset.qzMenuToggle ?? null;
+      openMenuId = openMenuId === id ? null : id;
+      renderQuizzes();
+      return;
+    }
+
+    const editBtn = target?.closest<HTMLButtonElement>('[data-qz-edit]');
+    if (editBtn) {
+      const item = quizzes.find((q) => q.id === editBtn.dataset.qzEdit);
+      openMenuId = null;
+      renderQuizzes();
+      if (item) {
+        if (idInput) idInput.value = item.id;
+        if (classInput) classInput.value = item.classLabel;
+        if (titleInput) titleInput.value = item.title;
+        if (startInput) startInput.value = item.startAt.slice(0, 16);
+        if (endInput) endInput.value = item.endAt.slice(0, 16);
+        if (durationInput) durationInput.value = String(item.durationMinutes);
+        if (modalTitle) modalTitle.textContent = '+ Tambah / Edit Quiz';
+        if (submitBtn) submitBtn.textContent = 'Simpan';
+        modal?.showModal();
+      }
+      return;
+    }
+
+    const delBtn = target?.closest<HTMLButtonElement>('[data-qz-delete]');
+    if (delBtn) {
+      const id = delBtn.dataset.qzDelete;
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/quizzes/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        quizzes = quizzes.filter((q) => q.id !== id);
+      } catch {
+        window.alert('Gagal menghapus quiz di server API.');
+      }
+      openMenuId = null;
+      renderQuizzes();
+      return;
+    }
+
+    if (openMenuId) {
+      openMenuId = null;
+      renderQuizzes();
+    }
+  });
+
+  renderQuizzes();
+  void fetchQuizzes();
+</script>

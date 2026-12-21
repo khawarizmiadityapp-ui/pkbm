@@ -33,26 +33,22 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     <div id="sl-list" class="space-y-4"></div>
   </section>
 
-  <!-- Modal: Tambah / Edit Slide Beranda -->
+  <!-- Modal: + Tambah / Edit Slide Beranda -->
   <dialog
     id="sl-modal"
+    data-lenis-prevent
     aria-labelledby="sl-modal-title"
-    class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[2px]"
+    class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-slate-200 bg-[#F8FAFC] p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[2px] overflow-hidden"
   >
-    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-      <div>
-        <h3 id="sl-modal-title" class="text-sm font-extrabold text-[#0F172A]">
-          Tambah Slide Beranda
-        </h3>
-        <p class="text-[11px] text-slate-400">
-          Lengkapi gambar banner, judul utama, dan status penayangan slide.
-        </p>
-      </div>
+    <div class="px-6 py-4 bg-white border-b border-slate-200/80 flex items-center justify-between gap-3">
+      <h3 id="sl-modal-title" class="text-[15px] font-extrabold text-[#0F172A] tracking-tight">
+        + Tambah / Edit Slide Beranda
+      </h3>
       <button
         id="sl-modal-close"
         type="button"
         aria-label="Tutup modal"
-        class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+        class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M18 6 6 18M6 6l12 12" />
@@ -60,120 +56,138 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       </button>
     </div>
 
-    <form id="sl-form" class="p-6 space-y-4">
-      <input id="sl-in-id" type="hidden" name="id" />
+    <form id="sl-form">
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto overscroll-contain">
+        <input id="sl-in-id" type="hidden" name="id" />
 
-      <div>
-        <label for="sl-in-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-          Judul Slide <span class="text-rose-500">*</span>
-        </label>
-        <input
-          id="sl-in-title"
-          name="title"
-          type="text"
-          required
-          placeholder="Contoh: Wujudkan Pendidikan Setara & Berkualitas untuk Masyarakat Desa"
-          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
-        />
-      </div>
-
-      <div>
-        <label for="sl-in-desc" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-          Deskripsi Singkat <span class="text-rose-500">*</span>
-        </label>
-        <textarea
-          id="sl-in-desc"
-          name="description"
-          rows="3"
-          required
-          placeholder="Tuliskan ringkasan program atau ajakan singkat yang tampil di bawah judul..."
-          class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] resize-y"
-        ></textarea>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Gambar Banner (Rasio 16:9) Dropzone -->
         <div>
-          <label for="sl-in-cta-label" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-            Teks Tombol CTA
+          <label for="sl-in-image" class="block text-xs font-bold text-[#0F172A] mb-2">
+            Gambar Banner (Rasio 16:9)
+          </label>
+          <input id="sl-in-image" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+          <div
+            id="sl-dropzone"
+            role="button"
+            tabindex="0"
+            class="relative rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 hover:border-[#4F6AF5] hover:bg-[#EEF2FF]/30 transition-colors min-h-[164px] flex flex-col items-center justify-center text-center p-5 cursor-pointer overflow-hidden"
+          >
+            <div id="sl-dropzone-placeholder" class="space-y-1">
+              <p class="text-xs sm:text-[13px] font-bold text-[#0F172A]">
+                Klik untuk unggah atau seret gambar ke sini
+              </p>
+              <p class="text-[11px] text-slate-400">
+                Format JPG, PNG, atau WebP (Maks. 2MB, disarankan 1920&times;1080px)
+              </p>
+            </div>
+            <div id="sl-img-preview-wrap" class="hidden absolute inset-0 bg-slate-100">
+              <img id="sl-img-preview" src="" alt="Preview banner slide" class="w-full h-full object-cover" />
+              <span class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#0F172A]/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                Ganti Gambar
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Judul Utama -->
+        <div>
+          <label for="sl-in-title" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Judul Utama
           </label>
           <input
-            id="sl-in-cta-label"
-            name="ctaLabel"
+            id="sl-in-title"
+            name="title"
             type="text"
-            placeholder="Contoh: Daftar Sekarang"
-            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+            required
+            placeholder="Wujudkan Pendidikan Setara & Berkualitas untuk Masyarakat Desa"
+            class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs sm:text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15"
           />
         </div>
+
+        <!-- Sub-judul -->
         <div>
-          <label for="sl-in-cta-url" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-            Tautan CTA
+          <label for="sl-in-desc" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Sub-judul
           </label>
-          <input
-            id="sl-in-cta-url"
-            name="ctaUrl"
-            type="text"
-            placeholder="Contoh: /konsultasi"
-            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
-          />
+          <textarea
+            id="sl-in-desc"
+            name="description"
+            rows="3"
+            required
+            placeholder="Program Paket A, Paket B, dan Paket C dengan sistem pembelajaran fleksibel berbasis komunitas dan dukungan modul digital interaktif."
+            class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs sm:text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Teks Tombol & Link CTA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="sl-in-cta-label" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Teks Tombol
+            </label>
+            <input
+              id="sl-in-cta-label"
+              name="ctaLabel"
+              type="text"
+              placeholder="Daftar Sekarang"
+              class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs sm:text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15"
+            />
+          </div>
+          <div>
+            <label for="sl-in-cta-url" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Link CTA
+            </label>
+            <input
+              id="sl-in-cta-url"
+              name="ctaUrl"
+              type="text"
+              placeholder="/pendaftaran"
+              class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs sm:text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15"
+            />
+          </div>
+        </div>
+
+        <!-- Urutan & Status Aktif -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+          <div>
+            <label for="sl-in-order" class="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Urutan
+            </label>
+            <input
+              id="sl-in-order"
+              name="order"
+              type="number"
+              min="1"
+              value="1"
+              class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs sm:text-[13px] text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15"
+            />
+          </div>
+
+          <div class="h-11 flex items-center justify-between sm:justify-start gap-3">
+            <span class="text-xs font-bold text-[#0F172A]">Status Aktif</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="sl-in-active" name="active" type="checkbox" checked class="sr-only peer" />
+              <span class="w-11 h-6 rounded-full bg-slate-200 peer-checked:bg-[#0F172A] transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white peer-checked:after:bg-[#4F6AF5] peer-checked:after:translate-x-5 after:transition-transform"></span>
+            </label>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
-        <div>
-          <label for="sl-in-order" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-            Urutan Tampil
-          </label>
-          <input
-            id="sl-in-order"
-            name="order"
-            type="number"
-            min="1"
-            value="1"
-            class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
-          />
-        </div>
-
-        <label class="h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 flex items-center justify-between gap-2 cursor-pointer">
-          <span class="text-xs font-semibold text-[#0F172A]">Status Aktif</span>
-          <input
-            id="sl-in-active"
-            name="active"
-            type="checkbox"
-            checked
-            class="w-4 h-4 accent-[#4F6AF5] cursor-pointer"
-          />
-        </label>
-      </div>
-
-      <div>
-        <label for="sl-in-image" class="block text-xs font-bold text-[#0F172A] mb-1.5">
-          Gambar Banner (16:9)
-        </label>
-        <input
-          id="sl-in-image"
-          type="file"
-          accept="image/*"
-          class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#EEF2FF] file:text-[#4F6AF5] hover:file:bg-indigo-100 cursor-pointer"
-        />
-        <div id="sl-img-preview-wrap" class="hidden mt-2.5 rounded-xl overflow-hidden border border-slate-200 aspect-[16/9] max-h-40 bg-slate-100">
-          <img id="sl-img-preview" src="" alt="Preview slide" class="w-full h-full object-cover" />
-        </div>
-      </div>
-
-      <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-white border-t border-slate-200/80 flex items-center justify-end gap-2.5">
         <button
           id="sl-modal-cancel"
           type="button"
-          class="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+          class="px-5 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
         >
           Batal
         </button>
         <button
           id="sl-submit-btn"
           type="submit"
-          class="admin-btn-primary px-5 py-2 rounded-full text-xs font-bold cursor-pointer"
+          class="admin-btn-primary px-6 py-2.5 rounded-full text-xs font-bold shadow-xs transition-colors cursor-pointer"
         >
-          Simpan Slide
+          Simpan
         </button>
       </div>
     </form>
@@ -221,8 +235,30 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   const orderInput = document.getElementById('sl-in-order') as HTMLInputElement | null;
   const activeInput = document.getElementById('sl-in-active') as HTMLInputElement | null;
   const imageInput = document.getElementById('sl-in-image') as HTMLInputElement | null;
+  const dropzoneEl = document.getElementById('sl-dropzone');
+  const dropzonePlaceholder = document.getElementById('sl-dropzone-placeholder');
   const imgPreviewWrap = document.getElementById('sl-img-preview-wrap');
   const imgPreview = document.getElementById('sl-img-preview') as HTMLImageElement | null;
+
+  function setPreviewImage(url: string) {
+    pendingImageUrl = url;
+    if (url && imgPreview) {
+      imgPreview.src = url;
+      imgPreviewWrap?.classList.remove('hidden');
+      dropzonePlaceholder?.classList.add('hidden');
+    } else {
+      if (imgPreview) imgPreview.src = '';
+      imgPreviewWrap?.classList.add('hidden');
+      dropzonePlaceholder?.classList.remove('hidden');
+    }
+  }
+
+  function handleBannerFile(file: File | undefined) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => setPreviewImage(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  }
 
   function renderSlides() {
     if (!listEl) return;
@@ -387,18 +423,28 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     renderSlides();
   });
 
+  dropzoneEl?.addEventListener('click', () => imageInput?.click());
+  dropzoneEl?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      imageInput?.click();
+    }
+  });
+  dropzoneEl?.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    dropzoneEl.classList.add('border-[#4F6AF5]', 'bg-[#EEF2FF]/40');
+  });
+  dropzoneEl?.addEventListener('dragleave', () => {
+    dropzoneEl.classList.remove('border-[#4F6AF5]', 'bg-[#EEF2FF]/40');
+  });
+  dropzoneEl?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropzoneEl.classList.remove('border-[#4F6AF5]', 'bg-[#EEF2FF]/40');
+    handleBannerFile(event.dataTransfer?.files?.[0]);
+  });
+
   imageInput?.addEventListener('change', () => {
-    const file = imageInput.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      pendingImageUrl = String(reader.result || '');
-      if (imgPreview && pendingImageUrl) {
-        imgPreview.src = pendingImageUrl;
-        imgPreviewWrap?.classList.remove('hidden');
-      }
-    };
-    reader.readAsDataURL(file);
+    handleBannerFile(imageInput.files?.[0]);
   });
 
   openAddBtn?.addEventListener('click', () => {
@@ -406,11 +452,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (idInput) idInput.value = '';
     if (orderInput) orderInput.value = String(slides.length + 1);
     if (activeInput) activeInput.checked = true;
-    pendingImageUrl = '';
-    imgPreviewWrap?.classList.add('hidden');
-    if (imgPreview) imgPreview.src = '';
-    if (modalTitle) modalTitle.textContent = 'Tambah Slide Beranda';
-    if (submitBtn) submitBtn.textContent = 'Simpan Slide';
+    setPreviewImage('');
+    if (modalTitle) modalTitle.textContent = '+ Tambah / Edit Slide Beranda';
+    if (submitBtn) submitBtn.textContent = 'Simpan';
     modal?.showModal();
   });
 
@@ -497,15 +541,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         if (ctaUrlInput) ctaUrlInput.value = item.ctaUrl || '';
         if (orderInput) orderInput.value = String(item.order);
         if (activeInput) activeInput.checked = item.active;
-        pendingImageUrl = item.imageUrl || '';
-        if (item.imageUrl && imgPreview) {
-          imgPreview.src = item.imageUrl;
-          imgPreviewWrap?.classList.remove('hidden');
-        } else {
-          imgPreviewWrap?.classList.add('hidden');
-        }
-        if (modalTitle) modalTitle.textContent = 'Edit Slide Beranda';
-        if (submitBtn) submitBtn.textContent = 'Simpan Perubahan';
+        setPreviewImage(item.imageUrl || '');
+        if (modalTitle) modalTitle.textContent = '+ Tambah / Edit Slide Beranda';
+        if (submitBtn) submitBtn.textContent = 'Simpan';
         modal?.showModal();
       }
       return;

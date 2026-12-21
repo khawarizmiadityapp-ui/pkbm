@@ -151,6 +151,20 @@ export interface AdminSliderItem {
   active: boolean;
 }
 
+export interface AdminQuizItem {
+  id: string;
+  title: string;
+  questionMeta?: string;
+  classLabel: string;
+  startAt: string;
+  endAt: string;
+  scheduleLabel?: string;
+  durationMinutes: number;
+  submittedCount: number;
+  totalParticipants: number;
+  averageScore: number;
+}
+
 const KEYS = {
   registrations: 'pkbm_admin_registrations',
   gallery: 'pkbm_admin_gallery',
