@@ -175,6 +175,18 @@ export interface AdminFacilitatorItem {
   active: boolean;
 }
 
+export interface AdminAssignmentItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  description: string;
+  classLabel: string;
+  deadline: string;
+  deadlineLabel?: string;
+  submittedCount: number;
+  totalStudents: number;
+}
+
 const KEYS = {
   registrations: 'pkbm_admin_registrations',
   gallery: 'pkbm_admin_gallery',

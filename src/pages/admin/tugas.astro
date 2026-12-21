@@ -1,0 +1,717 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeNav="tugas"
+  pageTitle="Tugas"
+  searchPlaceholder="Cari tugas, kelas, atau siswa..."
+>
+  <section class="max-w-[1280px] mx-auto space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] leading-tight">
+          Manajemen Tugas
+        </h1>
+        <p class="mt-1.5 text-[14px] text-[#64748B]">
+          Kelola penugasan kelas, tenggat waktu, dan pantau progres pengumpulan siswa.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="btn-add-tugas"
+        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#4F6AF5] hover:bg-[#3F5AE5] active:scale-[0.99] text-white text-[13.5px] font-semibold shadow-sm transition-all cursor-pointer shrink-0 self-start"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="M12 5v14"></path>
+        </svg>
+        <span>Tambah Tugas</span>
+      </button>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Total Tugas Aktif -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[12.5px] font-medium text-[#64748B]">Total Tugas Aktif</p>
+          <p id="kpi-total-tugas" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <path d="M12 11h4"></path>
+            <path d="M12 16h4"></path>
+            <path d="M8 11h.01"></path>
+            <path d="M8 16h.01"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Rata-rata Pengumpulan -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[12.5px] font-medium text-[#64748B]">Rata-rata Pengumpulan</p>
+          <p id="kpi-rata-pengumpulan" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0%</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Mendekati Tenggat -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[12.5px] font-medium text-[#64748B]">Mendekati Tenggat</p>
+          <p id="kpi-mendekati-tenggat" class="mt-1.5 text-[28px] font-bold tracking-tight text-[#0F172A] leading-none">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-[#4F6AF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-visible">
+      <!-- Filter Bar -->
+      <div class="px-5 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-[13px] font-medium text-[#64748B]">Filter Kelas:</span>
+          <div class="relative">
+            <select
+              id="tugas-filter-kelas"
+              aria-label="Filter Kelas Tugas"
+              class="h-9 pl-4 pr-9 rounded-xl bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13px] font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6AF5]/30 transition-colors"
+            >
+              <option value="all" class="bg-white text-[#0F172A]">Semua Kelas</option>
+              <option value="Paket A - Kelas 6" class="bg-white text-[#0F172A]">Paket A - Kelas 6</option>
+              <option value="Paket B - Kelas 8" class="bg-white text-[#0F172A]">Paket B - Kelas 8</option>
+              <option value="Paket C - Kelas 11" class="bg-white text-[#0F172A]">Paket C - Kelas 11</option>
+              <option value="Paket C - Kelas 12" class="bg-white text-[#0F172A]">Paket C - Kelas 12</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white/90 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </div>
+
+        <p id="tugas-count-label" class="text-[13px] text-[#64748B]">
+          Menampilkan <span class="font-semibold text-[#0F172A]">0</span> tugas aktif
+        </p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="tugas-loading" class="p-10 text-center">
+        <div class="w-8 h-8 mx-auto rounded-full border-2 border-slate-200 border-t-[#4F6AF5] animate-spin"></div>
+        <p class="mt-3 text-[13px] text-[#64748B]">Memuat data tugas...</p>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div id="tugas-table-wrap" class="hidden overflow-x-auto">
+        <table class="w-full min-w-[740px] text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200/80 text-[12px] font-semibold text-[#64748B]">
+              <th class="py-3.5 pl-6 pr-4">Judul Tugas</th>
+              <th class="py-3.5 px-4">Kelas</th>
+              <th class="py-3.5 px-4">Tenggat Waktu</th>
+              <th class="py-3.5 px-4">Status Pengumpulan</th>
+              <th class="py-3.5 pl-4 pr-6 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tugas-table-body" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="tugas-empty" class="hidden p-12 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#EEF2FF] text-[#4F6AF5] flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+          </svg>
+        </div>
+        <h2 class="mt-4 text-[16px] font-semibold text-[#0F172A]">Belum ada data tugas</h2>
+        <p id="tugas-empty-desc" class="mt-1 text-[13.5px] text-[#64748B] max-w-md mx-auto">
+          Buat penugasan baru untuk kelas Paket A, B, atau C agar warga belajar dapat mulai mengumpulkan tugas.
+        </p>
+        <button
+          type="button"
+          id="btn-empty-add-tugas"
+          class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path>
+          </svg>
+          <span>Tambah Tugas</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: + Tambah / Edit Tugas -->
+  <dialog
+    id="tugas-modal"
+    data-lenis-prevent
+    aria-labelledby="tugas-modal-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[2px] overflow-hidden overscroll-contain"
+  >
+    <!-- Modal Header -->
+    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+      <h2 id="tugas-modal-title" class="text-[15px] font-bold text-[#0F172A] tracking-tight">
+        + Tambah / Edit Tugas
+      </h2>
+      <button
+        type="button"
+        id="btn-close-tugas-modal"
+        aria-label="Tutup modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Form -->
+    <form id="tugas-form" class="max-h-[calc(90vh-60px)] overflow-y-auto overscroll-contain">
+      <input type="hidden" id="tugas-id" />
+
+      <div class="px-5 py-4 space-y-3.5">
+        <!-- Pilih Kelas -->
+        <div>
+          <label for="tugas-class" class="block text-xs font-semibold text-[#1E293B] mb-1.5">
+            Pilih Kelas
+          </label>
+          <div class="relative">
+            <select
+              id="tugas-class"
+              required
+              class="w-full h-9.5 pl-3 pr-8 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] appearance-none focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all cursor-pointer"
+            >
+              <option value="Paket C - Kelas 11">Paket C - Kelas 11</option>
+              <option value="Paket C - Kelas 12">Paket C - Kelas 12</option>
+              <option value="Paket B - Kelas 8">Paket B - Kelas 8</option>
+              <option value="Paket A - Kelas 6">Paket A - Kelas 6</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Judul Tugas -->
+        <div>
+          <label for="tugas-title" class="block text-xs font-semibold text-[#1E293B] mb-1.5">
+            Judul Tugas
+          </label>
+          <input
+            type="text"
+            id="tugas-title"
+            required
+            placeholder="Esai Ekonomi Kerakyatan Desa"
+            class="w-full h-9.5 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+          />
+        </div>
+
+        <!-- Deskripsi / Instruksi -->
+        <div>
+          <label for="tugas-description" class="block text-xs font-semibold text-[#1E293B] mb-1.5">
+            Deskripsi/Instruksi
+          </label>
+          <textarea
+            id="tugas-description"
+            rows="3"
+            required
+            placeholder="Buat esai minimal 500 kata mengenai potensi ekonomi kerakyatan di desa masing-masing beserta contoh usaha lokal."
+            class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Deadline -->
+        <div>
+          <label for="tugas-deadline" class="block text-xs font-semibold text-[#1E293B] mb-1.5">
+            Deadline
+          </label>
+          <input
+            type="datetime-local"
+            id="tugas-deadline"
+            required
+            class="w-full h-9.5 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#4F6AF5] focus:ring-2 focus:ring-[#4F6AF5]/15 transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-white">
+        <button
+          type="button"
+          id="btn-cancel-tugas-modal"
+          class="px-4 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-[#475569] transition-colors cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          id="btn-save-tugas"
+          class="px-5 py-1.5 rounded-full bg-[#4F6AF5] hover:bg-[#3F5AE5] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+        >
+          Simpan
+        </button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import { escapeHtml, type AdminAssignmentItem } from '../../data/adminStore';
+
+  const API_BASE_URL = (import.meta.env.PUBLIC_API_BASE_URL || 'https://pkbm-api.rafliaditya.my.id/api').replace(/\/+$/, '');
+  const ENDPOINT = `${API_BASE_URL}/admin/tugas`;
+
+  let assignments: AdminAssignmentItem[] = [];
+  let openMenuId: string | null = null;
+  let globalSearchQuery = '';
+
+  const loadingEl = document.getElementById('tugas-loading');
+  const tableWrapEl = document.getElementById('tugas-table-wrap');
+  const tableBodyEl = document.getElementById('tugas-table-body');
+  const emptyEl = document.getElementById('tugas-empty');
+  const emptyDescEl = document.getElementById('tugas-empty-desc');
+  const countLabelEl = document.getElementById('tugas-count-label');
+
+  const kpiTotalEl = document.getElementById('kpi-total-tugas');
+  const kpiRataEl = document.getElementById('kpi-rata-pengumpulan');
+  const kpiTenggatEl = document.getElementById('kpi-mendekati-tenggat');
+
+  const filterKelasEl = document.getElementById('tugas-filter-kelas') as HTMLSelectElement | null;
+
+  const modalEl = document.getElementById('tugas-modal') as HTMLDialogElement | null;
+  const modalTitleEl = document.getElementById('tugas-modal-title');
+  const formEl = document.getElementById('tugas-form') as HTMLFormElement | null;
+  const idInputEl = document.getElementById('tugas-id') as HTMLInputElement | null;
+  const classSelectEl = document.getElementById('tugas-class') as HTMLSelectElement | null;
+  const titleInputEl = document.getElementById('tugas-title') as HTMLInputElement | null;
+  const descInputEl = document.getElementById('tugas-description') as HTMLTextAreaElement | null;
+  const deadlineInputEl = document.getElementById('tugas-deadline') as HTMLInputElement | null;
+  const saveBtnEl = document.getElementById('btn-save-tugas') as HTMLButtonElement | null;
+
+  function showToast(message: string) {
+    window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message } }));
+  }
+
+  function formatDeadline(iso: string, fallback?: string): string {
+    if (fallback && fallback.trim()) return fallback;
+    if (!iso) return '-';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return iso;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    return `${day} ${month} ${year}, ${hh}:${mm}`;
+  }
+
+  function toDatetimeLocalValue(iso: string): string {
+    if (!iso) return '';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return iso.slice(0, 16);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function normalizeItem(raw: Record<string, unknown>, idx: number): AdminAssignmentItem {
+    return {
+      id: String(raw.id ?? `tugas-${idx}`),
+      title: String(raw.title ?? raw.judul ?? 'Tanpa Judul'),
+      subtitle: typeof raw.subtitle === 'string' ? raw.subtitle : undefined,
+      description: String(raw.description ?? raw.deskripsi ?? raw.instructions ?? ''),
+      classLabel: String(raw.classLabel ?? raw.className ?? raw.kelas ?? 'Paket C - Kelas 11'),
+      deadline: String(raw.deadline ?? raw.dueDate ?? ''),
+      deadlineLabel: typeof raw.deadlineLabel === 'string' ? raw.deadlineLabel : undefined,
+      submittedCount: Number(raw.submittedCount ?? raw.terkumpul ?? 0) || 0,
+      totalStudents: Number(raw.totalStudents ?? raw.totalSiswa ?? 0) || 0,
+    };
+  }
+
+  function updateKpis() {
+    const total = assignments.length;
+
+    let totalSubmitted = 0;
+    let totalExpected = 0;
+    let nearDeadlineCount = 0;
+    const now = Date.now();
+    const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+
+    assignments.forEach((item) => {
+      totalSubmitted += item.submittedCount;
+      totalExpected += item.totalStudents;
+      if (item.deadline) {
+        const dueMs = new Date(item.deadline).getTime();
+        if (!Number.isNaN(dueMs) && dueMs >= now && dueMs - now <= threeDaysMs) {
+          nearDeadlineCount += 1;
+        }
+      }
+    });
+
+    const avgPct = totalExpected > 0 ? Math.round((totalSubmitted / totalExpected) * 100) : 0;
+
+    if (kpiTotalEl) kpiTotalEl.textContent = String(total);
+    if (kpiRataEl) kpiRataEl.textContent = `${avgPct}%`;
+    if (kpiTenggatEl) kpiTenggatEl.textContent = String(nearDeadlineCount);
+  }
+
+  function getFilteredItems(): AdminAssignmentItem[] {
+    const classFilter = filterKelasEl?.value || 'all';
+    return assignments.filter((item) => {
+      if (classFilter !== 'all' && item.classLabel !== classFilter) return false;
+      if (globalSearchQuery) {
+        const haystack = [item.title, item.subtitle || '', item.description, item.classLabel]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(globalSearchQuery)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderTable() {
+    updateKpis();
+
+    const filtered = getFilteredItems();
+
+    if (loadingEl) loadingEl.classList.add('hidden');
+    if (countLabelEl) {
+      countLabelEl.innerHTML = `Menampilkan <span class="font-semibold text-[#0F172A]">${filtered.length}</span> tugas aktif`;
+    }
+
+    if (filtered.length === 0) {
+      if (tableWrapEl) tableWrapEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (emptyDescEl) {
+        emptyDescEl.textContent =
+          assignments.length > 0
+            ? 'Tidak ada tugas yang cocok dengan filter kelas atau kata kunci pencarian.'
+            : 'Buat penugasan baru untuk kelas Paket A, B, atau C agar warga belajar dapat mulai mengumpulkan tugas.';
+      }
+      return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (tableWrapEl) tableWrapEl.classList.remove('hidden');
+
+    if (!tableBodyEl) return;
+
+    tableBodyEl.innerHTML = filtered
+      .map((item) => {
+        const safeTitle = escapeHtml(item.title);
+        const metaText = item.subtitle?.trim() || item.description.trim();
+        const safeMeta = escapeHtml(metaText.length > 64 ? `${metaText.slice(0, 64)}...` : metaText);
+        const safeClass = escapeHtml(item.classLabel);
+        const safeDeadline = escapeHtml(formatDeadline(item.deadline, item.deadlineLabel));
+        const progressLabel = `${item.submittedCount}/${item.totalStudents} Terkumpul`;
+        const isMenuOpen = openMenuId === item.id;
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-4 pl-6 pr-4">
+              <p class="font-semibold text-[#0F172A] leading-snug">${safeTitle}</p>
+              ${safeMeta ? `<p class="text-[12px] text-[#94A3B8] mt-0.5">${safeMeta}</p>` : ''}
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-semibold whitespace-nowrap">
+                ${safeClass}
+              </span>
+            </td>
+            <td class="py-4 px-4 text-[13px] font-medium text-[#334155] whitespace-nowrap">
+              ${safeDeadline}
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#4F6AF5] text-white text-[11.5px] font-semibold whitespace-nowrap">
+                ${escapeHtml(progressLabel)}
+              </span>
+            </td>
+            <td class="py-4 pl-4 pr-6 text-right relative">
+              <button
+                type="button"
+                data-action="toggle-menu"
+                data-id="${escapeHtml(item.id)}"
+                aria-label="Aksi untuk ${safeTitle}"
+                class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.6"></circle>
+                  <circle cx="12" cy="12" r="1.6"></circle>
+                  <circle cx="12" cy="19" r="1.6"></circle>
+                </svg>
+              </button>
+
+              ${
+                isMenuOpen
+                  ? `
+                    <div
+                      data-menu-id="${escapeHtml(item.id)}"
+                      class="absolute right-6 top-12 z-30 w-40 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 text-left"
+                    >
+                      <button
+                        type="button"
+                        data-action="edit"
+                        data-id="${escapeHtml(item.id)}"
+                        class="w-full px-3.5 py-2 text-[13px] font-medium text-[#1E293B] hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                        </svg>
+                        <span>Edit Tugas</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-action="delete"
+                        data-id="${escapeHtml(item.id)}"
+                        class="w-full px-3.5 py-2 text-[13px] font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18"></path>
+                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        </svg>
+                        <span>Hapus Tugas</span>
+                      </button>
+                    </div>
+                  `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function fetchAssignments() {
+    if (loadingEl) loadingEl.classList.remove('hidden');
+    if (tableWrapEl) tableWrapEl.classList.add('hidden');
+    if (emptyEl) emptyEl.classList.add('hidden');
+
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const payload = await response.json();
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
+
+      assignments = list.map((item: Record<string, unknown>, idx: number) => normalizeItem(item, idx));
+    } catch {
+      assignments = [];
+    } finally {
+      renderTable();
+    }
+  }
+
+  function openModal(item?: AdminAssignmentItem) {
+    if (!modalEl || !formEl) return;
+
+    formEl.reset();
+    if (item) {
+      if (modalTitleEl) modalTitleEl.textContent = 'Edit Tugas';
+      if (idInputEl) idInputEl.value = item.id;
+      if (classSelectEl) classSelectEl.value = item.classLabel;
+      if (titleInputEl) titleInputEl.value = item.title;
+      if (descInputEl) descInputEl.value = item.description;
+      if (deadlineInputEl) deadlineInputEl.value = toDatetimeLocalValue(item.deadline);
+    } else {
+      if (modalTitleEl) modalTitleEl.textContent = '+ Tambah / Edit Tugas';
+      if (idInputEl) idInputEl.value = '';
+    }
+
+    if (!modalEl.open) modalEl.showModal();
+    titleInputEl?.focus();
+  }
+
+  function closeModal() {
+    if (!modalEl) return;
+    if (modalEl.open) modalEl.close();
+  }
+
+  async function handleSave(event: SubmitEvent) {
+    event.preventDefault();
+    if (!classSelectEl || !titleInputEl || !descInputEl || !deadlineInputEl) return;
+
+    const existingId = idInputEl?.value.trim() || '';
+    const payload = {
+      classLabel: classSelectEl.value,
+      title: titleInputEl.value.trim(),
+      description: descInputEl.value.trim(),
+      deadline: deadlineInputEl.value,
+    };
+
+    if (!payload.title || !payload.description || !payload.deadline) {
+      showToast('Lengkapi judul tugas, deskripsi, dan deadline.');
+      return;
+    }
+
+    if (saveBtnEl) {
+      saveBtnEl.disabled = true;
+      saveBtnEl.textContent = 'Menyimpan...';
+    }
+
+    try {
+      const url = existingId ? `${ENDPOINT}/${encodeURIComponent(existingId)}` : ENDPOINT;
+      const method = existingId ? 'PATCH' : 'POST';
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const result = await response.json().catch(() => null);
+      const saved = normalizeItem(
+        (result?.data && typeof result.data === 'object' ? result.data : result) || {
+          ...payload,
+          id: existingId || `tugas-${Date.now()}`,
+        },
+        0
+      );
+
+      if (existingId) {
+        assignments = assignments.map((item) => (item.id === existingId ? saved : item));
+        showToast('Tugas berhasil diperbarui.');
+      } else {
+        assignments = [saved, ...assignments];
+        showToast('Tugas baru berhasil ditambahkan.');
+      }
+
+      closeModal();
+      renderTable();
+    } catch {
+      showToast('Gagal menyimpan ke server API. Periksa koneksi backend.');
+    } finally {
+      if (saveBtnEl) {
+        saveBtnEl.disabled = false;
+        saveBtnEl.textContent = 'Simpan';
+      }
+    }
+  }
+
+  async function handleDelete(id: string) {
+    const target = assignments.find((item) => item.id === id);
+    if (!target) return;
+
+    const confirmed = window.confirm(`Hapus tugas "${target.title}"?`);
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${ENDPOINT}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      assignments = assignments.filter((item) => item.id !== id);
+      openMenuId = null;
+      renderTable();
+      showToast('Tugas berhasil dihapus.');
+    } catch {
+      showToast('Gagal menghapus tugas dari server API.');
+    }
+  }
+
+  // Event listeners
+  document.getElementById('btn-add-tugas')?.addEventListener('click', () => openModal());
+  document.getElementById('btn-empty-add-tugas')?.addEventListener('click', () => openModal());
+  document.getElementById('btn-close-tugas-modal')?.addEventListener('click', closeModal);
+  document.getElementById('btn-cancel-tugas-modal')?.addEventListener('click', closeModal);
+  formEl?.addEventListener('submit', handleSave);
+
+  modalEl?.addEventListener('click', (event) => {
+    if (event.target === modalEl) closeModal();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openMenuId) {
+      openMenuId = null;
+      renderTable();
+    }
+  });
+
+  filterKelasEl?.addEventListener('change', renderTable);
+
+  window.addEventListener('admin:search', (event: Event) => {
+    const customEvent = event as CustomEvent<{ query?: string }>;
+    globalSearchQuery = (customEvent.detail?.query || '').trim().toLowerCase();
+    renderTable();
+  });
+
+  tableBodyEl?.addEventListener('click', (event) => {
+    const target = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+    if (!target) return;
+
+    const action = target.dataset.action;
+    const id = target.dataset.id || '';
+
+    if (action === 'toggle-menu') {
+      event.stopPropagation();
+      openMenuId = openMenuId === id ? null : id;
+      renderTable();
+      return;
+    }
+
+    if (action === 'edit') {
+      openMenuId = null;
+      renderTable();
+      const item = assignments.find((t) => t.id === id);
+      if (item) openModal(item);
+      return;
+    }
+
+    if (action === 'delete') {
+      openMenuId = null;
+      renderTable();
+      void handleDelete(id);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!openMenuId) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest('[data-menu-id]') && !target.closest('[data-action="toggle-menu"]')) {
+      openMenuId = null;
+      renderTable();
+    }
+  });
+
+  void fetchAssignments();
+</script>
