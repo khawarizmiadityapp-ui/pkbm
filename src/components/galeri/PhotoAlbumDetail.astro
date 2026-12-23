@@ -250,15 +250,6 @@ const { albumTitle, photos, whatsappNumber = WHATSAPP_NUMBER } = Astro.props;
                 </svg>
                 <span id="lightbox-location">PKBM Kampus Desa</span>
               </li>
-              <li class="flex items-center gap-2.5">
-                <svg class="w-3.5 h-3.5 text-[#1785B6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                <span id="lightbox-team">Tim Dokumentasi PKBM</span>
-              </li>
             </ul>
           </div>
 
@@ -297,7 +288,6 @@ const { albumTitle, photos, whatsappNumber = WHATSAPP_NUMBER } = Astro.props;
   const captionEl = document.getElementById('lightbox-caption');
   const dateEl = document.getElementById('lightbox-date');
   const locationEl = document.getElementById('lightbox-location');
-  const teamEl = document.getElementById('lightbox-team');
   const infoCardEl = document.getElementById('lightbox-info-card');
   const toggleInfoBtn = document.getElementById('lightbox-toggle-info');
   const eyeOffIcon = document.getElementById('lightbox-eye-off');
@@ -337,7 +327,6 @@ const { albumTitle, photos, whatsappNumber = WHATSAPP_NUMBER } = Astro.props;
     if (captionEl) captionEl.textContent = current.caption || current.alt;
     if (dateEl) dateEl.textContent = current.date || '2026';
     if (locationEl) locationEl.textContent = current.location || 'PKBM Kampus Desa';
-    if (teamEl) teamEl.textContent = current.team || 'Tim Dokumentasi PKBM';
   }
 
   for (const trigger of document.querySelectorAll('[data-album-photo]')) {

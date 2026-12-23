@@ -261,8 +261,9 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
   <!-- Modal 1: Folder Baru -->
   <dialog
     id="gal-folder-modal"
+    data-lenis-prevent
     aria-labelledby="gal-folder-modal-title"
-    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px] overscroll-contain"
   >
     <form id="gal-folder-form" class="p-6 space-y-4">
       <div class="flex items-center justify-between gap-3">
@@ -308,6 +309,18 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
       </div>
 
       <div>
+        <label for="gal-folder-date" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Tanggal
+        </label>
+        <input
+          id="gal-folder-date"
+          name="date"
+          type="date"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
         <label for="gal-folder-desc" class="block text-xs font-medium text-slate-500 mb-1.5">
           Deskripsi
         </label>
@@ -341,8 +354,9 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
   <!-- Modal 2: Upload Foto ke Folder -->
   <dialog
     id="gal-upload-modal"
+    data-lenis-prevent
     aria-labelledby="gal-upload-modal-title"
-    class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px]"
+    class="m-auto w-[calc(100%-2rem)] max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-[1px] overscroll-contain"
   >
     <form id="gal-upload-form" class="p-6 space-y-4">
       <div class="flex items-center justify-between gap-3">
@@ -372,6 +386,31 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
         ></select>
       </div>
 
+      <div>
+        <label for="gal-upload-date" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Tanggal
+        </label>
+        <input
+          id="gal-upload-date"
+          name="date"
+          type="date"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
+      <div>
+        <label for="gal-upload-location" class="block text-xs font-medium text-slate-500 mb-1.5">
+          Tempat
+        </label>
+        <input
+          id="gal-upload-location"
+          name="location"
+          type="text"
+          placeholder="Contoh: Aula PKBM Kampus Desa"
+          class="w-full h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F6AF5]"
+        />
+      </div>
+
       <!-- Drag & Drop Zone -->
       <div
         id="gal-dropzone"
@@ -384,7 +423,7 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
           multiple
           class="sr-only"
         />
-        <div class="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6AF5] mx-auto flex items-center justify-center">
+        <div class="w-11 h-11 rounded-full bg-[#4F6AF5] text-white mx-auto flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
             <path d="M12 12v9" />
@@ -948,6 +987,7 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     const fd = new FormData(folderForm);
     const name = String(fd.get('name') || '').trim();
     const targetSec = (String(fd.get('category') || 'foto') as GalSection);
+    const date = String(fd.get('date') || '').trim();
     const description = String(fd.get('description') || '').trim();
     if (!name) return;
 
@@ -959,6 +999,7 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
           name,
           section: targetSec,
           category: targetSec === 'suasana' ? 'Suasana PKBM' : 'Kegiatan Belajar',
+          date: date || undefined,
           description,
         }),
       });
@@ -976,10 +1017,15 @@ const galleryTypeTabs = ['Semua', 'Foto', 'Video'];
     event.preventDefault();
     if (queuedPhotos.length === 0) return;
 
+    const fd = new FormData(uploadForm);
     const folderId = uploadFolderSelect?.value || '__new__';
+    const date = String(fd.get('date') || '').trim();
+    const location = String(fd.get('location') || '').trim();
     const showInSuasana = Boolean(uploadSuasanaToggle?.checked);
     const formData = new FormData();
     formData.append('folderId', folderId);
+    if (date) formData.append('date', date);
+    if (location) formData.append('location', location);
     formData.append('showInSuasana', String(showInSuasana));
     queuedPhotos.forEach((item) => {
       formData.append('photos', item.file, item.name);
