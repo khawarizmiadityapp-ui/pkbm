@@ -194,6 +194,10 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
               >
                 Tidak Ada
               </span>
+              <div id="det-special-needs-note-wrap" class="hidden mt-2.5 rounded-xl bg-slate-50 border border-slate-200/70 p-3">
+                <p class="text-[10.5px] font-semibold text-slate-400">Catatan Pendampingan</p>
+                <p id="det-special-needs-note" class="mt-1 text-xs text-[#0F172A] leading-relaxed">-</p>
+              </div>
             </div>
           </div>
 
@@ -505,6 +509,16 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
     if (parentNameEl) parentNameEl.textContent = currentStudent.parentName || 'Belum dilengkapi';
     if (parentPhoneEl) parentPhoneEl.textContent = currentStudent.parentPhone || 'Belum dilengkapi';
     if (specialNeedsEl) specialNeedsEl.textContent = currentStudent.specialNeeds || 'Tidak Ada';
+    const specialNeedsNoteWrap = document.getElementById('det-special-needs-note-wrap');
+    const specialNeedsNoteEl = document.getElementById('det-special-needs-note');
+    if (specialNeedsNoteWrap && specialNeedsNoteEl) {
+      if (currentStudent.specialNeedsNote?.trim()) {
+        specialNeedsNoteEl.textContent = currentStudent.specialNeedsNote;
+        specialNeedsNoteWrap.classList.remove('hidden');
+      } else {
+        specialNeedsNoteWrap.classList.add('hidden');
+      }
+    }
     if (addressEl) addressEl.textContent = currentStudent.address || 'Belum dilengkapi';
 
     if (programBannerEl) {

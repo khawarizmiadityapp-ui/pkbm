@@ -31,6 +31,7 @@ export interface StudentRegistration {
   parentName?: string;
   parentPhone?: string;
   specialNeeds?: string;
+  specialNeedsNote?: string;
   address?: string;
   major?: string;
   lastEducation?: string;
@@ -105,6 +106,7 @@ export interface AdminCommentItem {
   message: string;
   timeLabel: string;
   replied: boolean;
+  replyId?: string;
   replyText?: string;
   replyTimeLabel?: string;
   hidden: boolean;

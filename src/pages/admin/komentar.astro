@@ -280,9 +280,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   let comments: AdminCommentItem[] = [];
   let activeTab: 'unread' | 'replied' = 'unread';
   let selectedId = '';
+  let editingReplyForId = '';
   let searchQuery = '';
   let isLoadingList = false;
   let fetchError = '';
+
+  function getAuthHeaders(withJson = false): HeadersInit {
+    const token =
+      window.localStorage.getItem('pkbm_auth_token') ||
+      window.sessionStorage.getItem('pkbm_auth_token');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }
 
   const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-kom-tab]'));
   const countUnreadEl = document.getElementById('kom-count-unread');
@@ -350,6 +361,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       message: msg.isiPesan || '',
       timeLabel: formatTimeId(msg.createdAt),
       replied: Boolean(replyText),
+      replyId: latestReply?.id != null ? String(latestReply.id) : undefined,
       replyText: replyText || undefined,
       replyTimeLabel: latestReply ? formatTimeId(latestReply.createdAt) : undefined,
       hidden: false,
@@ -534,12 +546,68 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         ${
           item.replied && item.replyText
             ? `
-          <div class="rounded-xl bg-[#EEF2FF]/70 border border-indigo-100 p-4">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-bold text-[#4F6AF5]">Balasan Admin PKBM</span>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <p class="text-[10.5px] font-bold uppercase tracking-wider text-[#4F6AF5]">
+                BALASAN ADMIN PKBM
+              </p>
               <span class="text-[10.5px] text-slate-400">${escapeHtml(item.replyTimeLabel || 'Baru saja')}</span>
             </div>
-            <p class="text-xs text-[#0F172A] leading-relaxed whitespace-pre-line">${escapeHtml(item.replyText)}</p>
+            <div class="rounded-xl bg-white border border-indigo-200/80 p-4 space-y-3">
+              ${
+                editingReplyForId === item.id
+                  ? `
+                <form id="kom-edit-reply-form" data-pesan-id="${escapeHtml(item.id)}" data-balasan-id="${escapeHtml(item.replyId || '')}" class="space-y-3">
+                  <div id="kom-edit-reply-status" class="hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
+                  <textarea
+                    id="kom-edit-reply-input"
+                    name="isiBalasan"
+                    rows="3"
+                    required
+                    minlength="3"
+                    maxlength="1000"
+                    class="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white p-3 text-xs sm:text-[13px] text-[#0F172A] focus:outline-none focus:border-[#4F6AF5] resize-y"
+                  >${escapeHtml(item.replyText)}</textarea>
+                  <div class="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      data-kom-cancel-edit
+                      class="px-4 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      id="kom-edit-reply-submit"
+                      type="submit"
+                      class="admin-btn-primary px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      Simpan
+                    </button>
+                  </div>
+                </form>
+              `
+                  : `
+                <p class="text-xs sm:text-[13px] text-[#0F172A] leading-relaxed whitespace-pre-line">"${escapeHtml(item.replyText)}"</p>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    data-kom-edit-reply="${escapeHtml(item.id)}"
+                    class="px-4 py-1 rounded-full border border-slate-400 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition-colors cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    data-kom-delete-reply="${escapeHtml(item.id)}"
+                    data-balasan-id="${escapeHtml(item.replyId || '')}"
+                    class="px-4 py-1 rounded-full border border-rose-300 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-500 transition-colors cursor-pointer"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              `
+              }
+            </div>
           </div>
         `
             : ''
@@ -711,20 +779,132 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-kom-select]');
     if (!btn) return;
     selectedId = btn.dataset.komSelect ?? '';
+    editingReplyForId = '';
     renderInbox();
   });
 
-  detailCardEl?.addEventListener('click', (event) => {
+  detailCardEl?.addEventListener('click', async (event) => {
     const target = event.target as HTMLElement | null;
+
     const hideBtn = target?.closest<HTMLButtonElement>('[data-kom-toggle-hide]');
     if (hideBtn) {
       const id = hideBtn.dataset.komToggleHide;
       comments = comments.map((c) => (c.id === id ? { ...c, hidden: !c.hidden } : c));
       renderInbox();
+      return;
+    }
+
+    const editReplyBtn = target?.closest<HTMLButtonElement>('[data-kom-edit-reply]');
+    if (editReplyBtn) {
+      editingReplyForId = editReplyBtn.dataset.komEditReply || '';
+      renderInbox();
+      const editInput = detailCardEl.querySelector<HTMLTextAreaElement>('#kom-edit-reply-input');
+      editInput?.focus();
+      return;
+    }
+
+    const cancelEditBtn = target?.closest<HTMLButtonElement>('[data-kom-cancel-edit]');
+    if (cancelEditBtn) {
+      editingReplyForId = '';
+      renderInbox();
+      return;
+    }
+
+    const deleteReplyBtn = target?.closest<HTMLButtonElement>('[data-kom-delete-reply]');
+    if (deleteReplyBtn) {
+      const pesanId = deleteReplyBtn.dataset.komDeleteReply || '';
+      const balasanId = deleteReplyBtn.dataset.balasanId || '';
+      if (!pesanId) return;
+
+      const confirmed = window.confirm('Hapus balasan Admin PKBM ini?');
+      if (!confirmed) return;
+
+      deleteReplyBtn.disabled = true;
+      deleteReplyBtn.textContent = 'Menghapus...';
+
+      try {
+        const endpoint = balasanId
+          ? `${API_BASE_URL}/contact/${encodeURIComponent(pesanId)}/balasan/${encodeURIComponent(balasanId)}`
+          : `${API_BASE_URL}/contact/${encodeURIComponent(pesanId)}/balasan`;
+
+        const res = await fetch(endpoint, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+
+        if (!res.ok) {
+          throw new Error(await extractErrorMessage(res));
+        }
+
+        editingReplyForId = '';
+        await fetchCommentsFromApi();
+      } catch (err) {
+        window.alert(
+          err instanceof Error ? err.message : 'Gagal menghapus balasan dari server API.',
+        );
+        deleteReplyBtn.disabled = false;
+        deleteReplyBtn.textContent = 'Hapus';
+      }
     }
   });
 
   detailCardEl?.addEventListener('submit', async (event) => {
+    const editForm = (event.target as HTMLElement | null)?.closest<HTMLFormElement>('#kom-edit-reply-form');
+    if (editForm) {
+      event.preventDefault();
+      const pesanId = editForm.dataset.pesanId || '';
+      const balasanId = editForm.dataset.balasanId || '';
+      const inputEl = editForm.querySelector<HTMLTextAreaElement>('#kom-edit-reply-input');
+      const submitBtn = editForm.querySelector<HTMLButtonElement>('#kom-edit-reply-submit');
+      const statusBox = editForm.querySelector<HTMLElement>('#kom-edit-reply-status');
+      const isiBalasan = inputEl?.value.trim() ?? '';
+
+      if (!pesanId || isiBalasan.length < 3) {
+        if (statusBox) {
+          statusBox.textContent = 'Balasan minimal 3 karakter.';
+          statusBox.className = 'rounded-xl px-3 py-2 text-xs font-medium bg-rose-50 text-rose-600 border border-rose-200';
+        }
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menyimpan...';
+      }
+      if (statusBox) statusBox.className = 'hidden';
+
+      try {
+        const endpoint = balasanId
+          ? `${API_BASE_URL}/contact/${encodeURIComponent(pesanId)}/balasan/${encodeURIComponent(balasanId)}`
+          : `${API_BASE_URL}/contact/${encodeURIComponent(pesanId)}/balasan`;
+
+        const res = await fetch(endpoint, {
+          method: 'PATCH',
+          headers: getAuthHeaders(true),
+          body: JSON.stringify({ isiBalasan }),
+        });
+
+        if (!res.ok) {
+          throw new Error(await extractErrorMessage(res));
+        }
+
+        editingReplyForId = '';
+        await fetchCommentsFromApi();
+      } catch (err) {
+        if (statusBox) {
+          statusBox.textContent =
+            err instanceof Error ? err.message : 'Gagal menyimpan perubahan balasan ke server.';
+          statusBox.className = 'rounded-xl px-3 py-2 text-xs font-medium bg-rose-50 text-rose-600 border border-rose-200';
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Simpan';
+        }
+      }
+      return;
+    }
+
     const form = (event.target as HTMLElement | null)?.closest<HTMLFormElement>('#kom-reply-form');
     if (!form) return;
     event.preventDefault();
