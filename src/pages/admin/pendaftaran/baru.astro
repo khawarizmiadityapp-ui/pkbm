@@ -175,14 +175,32 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
               <label for="rf-special" class="block text-[11.5px] font-semibold text-slate-600 mb-1.5">
                 Berkebutuhan Khusus
               </label>
-              <input
-                id="rf-special"
-                name="specialNeeds"
-                type="text"
-                value="Tidak Ada"
-                placeholder="Tidak Ada"
-                class="w-full h-10 rounded-xl border border-sky-300/80 bg-white px-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-              />
+              <div class="relative">
+                <select
+                  id="rf-special"
+                  name="specialNeeds"
+                  class="appearance-none w-full h-10 rounded-xl border border-sky-300/80 bg-white pl-3.5 pr-9 text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 cursor-pointer"
+                >
+                  <option value="Tidak Ada">Tidak Ada</option>
+                  <option value="Ada">Ada</option>
+                </select>
+                <svg class="pointer-events-none w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="rf-special-note" class="sr-only">
+                Catatan Pendampingan Berkebutuhan Khusus
+              </label>
+              <textarea
+                id="rf-special-note"
+                name="specialNeedsNote"
+                rows="3"
+                placeholder="Catatan Pendampingan: Harus pakai kursi roda, dan sebagainya..."
+                class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 resize-y leading-relaxed"
+              ></textarea>
             </div>
           </div>
 
@@ -507,6 +525,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       birthPlaceDate: String(fd.get('birthPlaceDate') || '').trim() || undefined,
       parentName: String(fd.get('parentName') || '').trim() || undefined,
       specialNeeds: String(fd.get('specialNeeds') || '').trim() || 'Tidak Ada',
+      specialNeedsNote: String(fd.get('specialNeedsNote') || '').trim() || undefined,
       address: String(fd.get('address') || '').trim() || undefined,
       lastEducation: String(fd.get('lastEducation') || '').trim() || undefined,
       previousSchool: String(fd.get('previousSchool') || '').trim() || undefined,
